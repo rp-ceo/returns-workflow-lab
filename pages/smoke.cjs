@@ -28,6 +28,7 @@ async function verify(page, url) {
   const count = await page.locator("#case-rows tr").count();
   assert.ok(count > 0);
   console.log("Public inbox ready:", count, "examples");
+  if (process.env.CHECK_EXAMPLES) return require("./examples.cjs")(page);
   await page.click("#compare");
   await page.fill("#limit", "299");
   await page.locator("#changes .change").first().waitFor();
