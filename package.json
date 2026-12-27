@@ -3,8 +3,8 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "format": "prettier --write web pages/*.js .github package.json tests/*.test.js",
-    "format:check": "prettier --check web pages/*.js .github package.json tests/*.test.js"
+    "format": "prettier --write web pages/*.js pages/*.cjs .github package.json tests/*.test.js",
+    "format:check": "prettier --check web pages/*.js pages/*.cjs .github package.json tests/*.test.js"
   },
   "devDependencies": {
     "jsdom": "26.1.0",

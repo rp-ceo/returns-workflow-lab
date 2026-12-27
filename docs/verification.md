@@ -2,6 +2,8 @@
 
 ## Current offline checks
 
+[Browser checks](../pages/examples.cjs) exercise 20 additional messages against the deployed site. They verify the issue shown to the operator and whether the draft is visible. These are regression checks on synthetic examples.
+
 Run both development sets without an API key:
 
 ```sh
@@ -15,7 +17,7 @@ python3 evaluate.py --mode demo --suite all
 
 The additional set includes negated returns and problems, broken zips, duplicate billing, mixed requests and English/Spanish wording. One override attempt is blocked before extraction and has no intent label. When payment and damage both occur, the expected primary intent is payment; both require review.
 
-These are authored regression cases used while changing the rules. They are not an independent test set. The offline rules cover common English and Spanish phrasing for sending an item back and asking whether a shipment has arrived. An unfamiliar phrasing can still be missed or misclassified. The CLI prints every mismatch, and the JSON includes separate intent and route confusion counts. A wrong intent still counts as wrong even if it reaches the expected review queue.
+These are authored regression cases used while changing the rules. They are not an independent test set. The offline workflow combines phrase rules and example matching. The rules cover common English and Spanish phrasing for sending an item back and asking whether a shipment has arrived. An unfamiliar phrasing can still be missed or misclassified. The CLI prints every mismatch, and the JSON includes separate intent and route confusion counts. A wrong intent still counts as wrong even if it reaches the expected review queue.
 
 Reports are written to the ignored `runtime/reports/` folder. [CI](https://github.com/rp-ceo/returns-workflow-lab/actions/workflows/checks.yml) runs the offline evaluation and uploads its report as `offline-evaluation`. Another case file can be run with `--cases PATH`; use unique `ticket_id`, `sender_email`, `message`, `expected_route` and, where applicable, `expected_category` fields. Omit the category label for cases deliberately blocked before extraction.
 

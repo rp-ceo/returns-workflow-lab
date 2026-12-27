@@ -1,0 +1,87 @@
+{
+  "return_request": {
+    "en": [
+      "Can I ship this back to you?",
+      "These are too big, how do I mail them back?",
+      "This is a size too small and I need to send it back",
+      "I would like to return this item",
+      "I want to give this back",
+      "How do I start a return?"
+    ],
+    "es": [
+      "Me queda pequeño y lo quiero devolver",
+      "¿Cómo mando esto de vuelta?",
+      "Quiero devolver el artículo",
+      "¿Cómo puedo devolverlo?",
+      "Me queda grande, quiero una devolución",
+      "Necesito devolver la compra"
+    ]
+  },
+  "delivery_status": {
+    "en": [
+      "When will my order get here?",
+      "When is the delivery due?",
+      "What's the ETA for my parcel?",
+      "Has my order shipped yet?",
+      "Can you track my package?",
+      "Where is my stuff right now?",
+      "Any news on my shipment?",
+      "How soon will it arrive?"
+    ],
+    "es": [
+      "¿Cuándo llegará mi compra?",
+      "¿Cuál es la fecha prevista de entrega?",
+      "¿Dónde está mi paquete?",
+      "¿Ya han enviado el pedido?",
+      "¿Cuándo lo voy a recibir?",
+      "Necesito localizar mi envío"
+    ]
+  },
+  "damaged_item": {
+    "en": [
+      "There is a hole in my shirt",
+      "The seam is coming apart",
+      "It arrived with a dent",
+      "The screen is smashed",
+      "The zipper broke off"
+    ],
+    "es": [
+      "Tiene un agujero en la tela",
+      "Se ha descosido la manga",
+      "Vino con una mancha",
+      "La pantalla llegó rota",
+      "La cremallera no cierra"
+    ]
+  },
+  "payment_problem": {
+    "en": [
+      "Two payments appeared on my card",
+      "My card was charged twice",
+      "There are two charges for one order",
+      "I paid twice for the same purchase"
+    ],
+    "es": [
+      "Dos cargos en la tarjeta",
+      "Me han cobrado dos veces",
+      "Se ha duplicado el pago"
+    ]
+  },
+  "other": {
+    "en": [
+      "Where is your shop?",
+      "How do I change my address?",
+      "Please cancel the order",
+      "My invoice is missing",
+      "Your opening hours",
+      "I need a different size",
+      "The refund is late"
+    ],
+    "es": [
+      "¿Dónde está la tienda?",
+      "Quiero cambiar mi dirección",
+      "Necesito mi factura",
+      "Quiero cancelar la compra",
+      "¿Cuándo recibiré el reembolso?"
+    ]
+  }
+}

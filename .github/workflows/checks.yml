@@ -93,21 +93,3 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/node_modules"
           export CHROME_PATH="$(command -v google-chrome)"
           node pages/smoke.cjs https://rp-ceo.github.io/returns-workflow-lab/
-
-  examples:
-    if: github.event_name == 'pull_request' && github.head_ref == 'improve/intent-triage'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-      - run: npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
-      - name: Inspect routing on the published site
-        run: |
-          export NODE_PATH="$RUNNER_TEMP/node_modules"
-          export CHROME_PATH="$(command -v google-chrome)"
-          CHECK_EXAMPLES=true node pages/smoke.cjs https://rp-ceo.github.io/returns-workflow-lab/

@@ -2,7 +2,7 @@
 
 **[Open the interactive demo](https://rp-ceo.github.io/returns-workflow-lab/)** · No account or installation required.
 
-ReturnOps is a local returns inbox. An operator can see why an order needs review, check the customer’s request against store policy and approve a reply draft.
+ReturnOps helps a support team decide which returns need a person. Try the first message about shoes that are too big. Choose **Edit & retest**, select **Damaged item**, then **Check request**. The same order now needs a damage review instead of a standard reply.
 
 It uses fictional orders and store rules. Nothing is sent to customers, and no shipping labels or refunds are issued.
 
@@ -13,17 +13,21 @@ It uses fictional orders and store rules. Nothing is sent to customers, and no s
 ## What it does
 
 1. Receives a request from the browser desk or an n8n workflow.
-2. Extracts the intent and order reference using keyword rules or the OpenAI API.
-3. Looks up the order through a separate local HTTP service and checks the sender, delivery date, return window, order value and country.
+2. Identifies the request with phrase rules and a nearest-neighbour text classifier. The local edition can also use OpenAI for extraction.
+3. Looks up a fictional order in the browser or through a local HTTP service and checks the sender, delivery date, return window, order value and country.
 4. Prepares a response draft or flags the case for review. An operator can edit the draft, add a note and record a decision.
 
 Python applies the store rules and uses fixed response templates. SQLite saves cases and review history. n8n makes the HTTP calls and records which queue receives the case. The interface uses HTML, CSS and JavaScript.
 
-## Try it in your browser
+## Where the model helps
 
-Open **New request**, keep the sample sender and paste `I want to return ORD-1001. The zipper is broken.` Compare the decision with the original return for the same order. You can edit a draft, leave a review note, or test a different order value threshold.
+A direct request like “I want to return this” matches a phrase rule. For “The shoes are too big. How can I ship them back?” the classifier compares character patterns with [labelled English and Spanish examples](data/intents.json). The inbox shows which example was closest. The [classifier](intent.py) uses TF-IDF and cosine similarity. It abstains below 0.40 or when another intent is within 0.09 of the best match. These are development thresholds, not calibrated probabilities.
 
-The browser runs the same Python rules and review logic in a [Pyodide](https://github.com/pyodide/pyodide/tree/0.27.7) worker with a temporary SQLite database. The 14 sample cases appear while Python loads. Your edits stay in the tab and disappear on reload. Use fictional data only. The **Verification** tab shows the offline evaluation from the site build.
+The model only suggests intent and language. The workflow checks for disputes, conflicting order references, mismatched senders and policy restrictions before drafting a reply. Ambiguous requests go to an operator. Try **Test a policy** to see the effect of changing the value threshold without changing any saved decision.
+
+## Browser demo
+
+The browser runs the same Python rules and review logic in a [Pyodide](https://github.com/pyodide/pyodide/tree/0.27.7) worker with a temporary SQLite database. The 15 sample cases appear while Python loads. Your edits stay in the tab and disappear on reload. Use fictional data only. The **Verification** tab shows the offline evaluation from the site build.
 
 Live model calls, the HTTP order service and n8n are optional local integrations. The public demo has no API keys or external operator queue.
 
@@ -76,7 +80,7 @@ Formatting: install `requirements-dev.txt`, then run `python3 -m black --check .
 - The same ticket ID and content return the saved result. Changed content needs a new ID. Different tickets process concurrently. A per-ticket lock prevents duplicate processing within one server process; separate processes may still make duplicate model calls.
 - After an extraction or order-service failure, an operator can add a note and choose **Retry processing**. This creates a new numbered attempt using the saved message. Earlier results, notes and queue receipts remain in the history. Ordinary policy exceptions cannot be retried this way. Customer follow-up replies and conversation threads are not implemented.
 - Review and retry actions check both the processing attempt and the review revision. A stale browser cannot overwrite a newer decision. Repeating a retry event returns that attempt without another model call. Approving a draft only records approval.
-- Offline extraction uses English and Spanish phrase rules with limited negation handling. It still misses paraphrases; its confidence number is a heuristic. Damage and payment problems take priority over ordinary requests. An active return plus tracking request goes to review rather than answering only one part.
+- Offline extraction can still miss paraphrases, negation and mixed requests. The confidence field records a heuristic for rules or cosine similarity for nearest-neighbour matches. Damage and payment problems take priority over ordinary requests. An active return plus tracking request goes to review rather than answering only one part.
 - The return policy uses a fixed date of 22 October 2026. Sender-email matching is a fixture check, not customer authentication. The override-phrase filter catches some suspicious messages; schema validation and policy checks also run independently.
 - The app has no operator login or production shop connection. Keep it on loopback. A separate, manually triggered GitHub Actions scenario can create or reuse a fictional review issue with `issues: write` permission.
 

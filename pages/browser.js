@@ -33,7 +33,7 @@ window.demoRequest = (() => {
       if (data.ready) {
         clearTimeout(timeout);
         status.textContent =
-          "Rules run in this tab. Reload to reset. Use fictional data only.";
+          "When rules miss a phrase, AI suggests the intent. You review every reply.";
         resolve();
         return;
       }
