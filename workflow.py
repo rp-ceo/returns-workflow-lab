@@ -17,6 +17,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from settings import load_local_env
 import drafts
+from intent import predict
 
 load_local_env()
 
@@ -94,6 +95,7 @@ INTENT_PATTERNS = (
     (
         "payment_problem",
         r"\b(?:charged|billed|debited)\s+(?:me\s+)?(?:twice|(?:two|2)\s+times)\b"
+        r"|\b(?:(?:two|2) (?:charges|payments|debits)|paid twice|dos cargos|dos cobros)\b"
         r"|\b(?:duplicate|duplicated|double)\s+(?:charge|payment|billing)\b"
         r"|\b(?:payment|card|billing)\s+(?:has\s+|was\s+|is\s+)?"
         r"(?:failed|declined|pending|problem|error|issue)\b"
@@ -105,6 +107,8 @@ INTENT_PATTERNS = (
     (
         "damaged_item",
         r"\b(?:broken|damaged|defective|faulty|cracked|torn|ripped|leaking"
+        r"|missing (?:a |the )?(?:button|part|piece|strap|screw|zipper)|falta (?:un |una )?(?:bot[oó]n|pieza)"
+        r"|holes?|smashed|shattered|stained|dented|agujero|manchado|manchada"
         r"|fell apart|came apart|se rompi[oó]|rot[oa]|dañad[oa]|danad[oa]|defectuos[oa])\b"
         r"|\b(?:zip(?:per)?|strap|handle|seam|button)\s+"
         r"(?:has\s+|is\s+|was\s+)?(?:snapped|split|stuck|jammed|failed)\b"
@@ -122,9 +126,11 @@ INTENT_PATTERNS = (
         "delivery_status",
         r"\b(?:has|have) (?:it|they|ord-\d+|(?:my|the) (?:package|parcel|order)) (?:already )?arrived\b"
         r"|\b(?:ya )?ha llegado\b|\bwhere (?:it is|they are)\b"
-        r"|\bwhere\s+(?:is|are)\b|\btracking\b|\btrack (?:my|the)\b"
+        r"|\bcu[aá]ndo (?:recibir[eé]|llegar[aá]) (?:el |mi )?(?:pedido|paquete|env[ií]o)\b"
+        r"|\bwhere\s+(?:is|are)\s+(?:(?:my|the|our) )?(?:ord-\d+|it|they|order|parcel|package|shipment|delivery|items?)\b"
+        r"|\btracking\b|\btrack (?:my|the)\b"
         r"|\b(?:delivery|shipment) (?:status|update)\b"
-        r"|\bd[oó]nde\s+est[aá]n?\b|\bseguimiento\b|\bestado del pedido\b",
+        r"|\bd[oó]nde\s+est[aá]n?\s+(?:(?:el|mi|la) )?(?:pedido|paquete|env[ií]o|ord-\d+)\b|\bseguimiento\b|\bestado del pedido\b",
     ),
 )
 _CLAUSE_BREAK = re.compile(r"[.!?;,]|\b(?:but|however|pero|sino)\b", re.I)
@@ -402,6 +408,48 @@ class Decision:
         return self.review(reason)
 
 
+def classify(ticket, decision):
+    result = rule_extract(ticket)
+    message = ticket["message"]
+    if result["category"] != "other" or result["evidence"]:
+        return result
+    if any(re.search(pattern, message, re.I) for _, pattern, _ in SPECIAL_REQUESTS):
+        return result
+    parts = [part.strip() for part in _CLAUSE_BREAK.split(message) if part.strip()]
+    active = [
+        part
+        for part in parts
+        if not re.search(r"\b(?:no|not|never|nunca|\w+n['’]t)\b", part, re.I)
+    ]
+    if not active:
+        return result
+    phrase = " ".join(active)
+    match = predict(phrase)
+    if not match:
+        return result
+    intent = match["category"]
+    if intent == "return_request" and not re.search(
+        r"\b(?:back|retu\w*|dev[ou]\w+|vuelta)\b", phrase, re.I
+    ):
+        return result
+    if intent == "delivery_status" and not re.search(
+        r"\b(?:eta|where|when|arriv\w*|shipped|how soon|shipment|delivery|"
+        r"cu[aá]ndo|lleg\w+|envi\w+|entrega|recibir|localizar)\b",
+        phrase,
+        re.I,
+    ):
+        return result
+    decision.result["classifier"] = "Nearest neighbour (TF-IDF)"
+    decision.result["match"] = match
+    result.update(
+        category=intent,
+        language=match["language"],
+        confidence=match["similarity"],
+        evidence=message[:600],
+    )
+    return result
+
+
 def extract_intent(ticket, mode, extractor, decision):
     decision.result["classification_attempted"] = True
     if extractor is not None:
@@ -409,7 +457,7 @@ def extract_intent(ticket, mode, extractor, decision):
     elif mode == "live":
         extraction = openai_extract(ticket, metadata=decision.result)
     else:
-        extraction = rule_extract(ticket)
+        extraction = classify(ticket, decision)
     extraction = validate_extraction(extraction, ticket)
     decision.result["extraction"] = extraction
     decision.trace(
@@ -432,7 +480,7 @@ def find_order(ticket, reference, orders, order_lookup, decision):
     if not decision.check(
         "Customer email matches",
         owner_matches,
-        "Demo identity check only; production would need authenticated identity.",
+        "The sender must match the email on the order.",
     ):
         return (
             None,
@@ -479,18 +527,38 @@ def check_return_policy(order, policy, decision):
 
 SPECIAL_REQUESTS = (
     (
-        r"\b(?:refunds?|reembolsos?|chargeback|exchange|cambio)\b",
-        "Check the refund or exchange request before replying.",
+        "Order change",
+        r"\b(?:cancel\w*|change (?:my |the )?(?:address|delivery)|direcci[oó]n de entrega)\b",
+        "Check the requested order change before replying.",
     ),
     (
-        r"\b(?:return (?:label|status|tracking)|status of (?:my |the )?return"
+        "Refund or exchange",
+        r"\b(?:refunds?|reembolsos?|chargeback|money back|exchange|swap|cambio|cambiar\w*)\b",
+        "Check the existing payment or exchange options before offering a standard return.",
+    ),
+    (
+        "Store enquiry",
+        r"\b(?:nearest|closest|store hours|opening hours|store location|tienda|sucursal)\b",
+        "This is a store enquiry. Check the location or opening hours separately.",
+    ),
+    (
+        "Pickup request",
+        r"\b(?:pick[ -]?up|collection appointment|recogida|recoger)\b",
+        "Check collection options with the carrier. No pickup has been booked.",
+    ),
+    (
+        "Existing return",
+        r"\b(?:where(?: is|['’]s) (?:my |the )?return|d[oó]nde est[aá] (?:mi |la )?devoluci[oó]n"
+        r"|label|etiqueta|return (?:label|status|tracking)|status of (?:my |the )?return"
         r"|return (?:is |was )?(?:on the way|in transit|received)"
         r"|already (?:sent|returned|shipped)|(?:etiqueta|estado) de (?:mi )?devoluci[oó]n"
         r"|ya (?:lo |la )?(?:devolv[ií]|envi[eé]))\b",
         "Check the existing return or label in the returns system.",
     ),
     (
-        r"\b(?:(?:never|did not|didn['’]t|haven['’]t|have not) (?:got|get|received?|arrived?)"
+        "Delivery dispute",
+        r"\b(?:(?:never|did not|didn['’]t|haven['’]t|hasn['’]t|have not|has not|wasn['’]t|was not) (?:got|get|received?|arrived?|delivered|show(?:n|ed)? up|turn(?:ed)? up)"
+        r"|nothing (?:turned up|arrived)|not received|missing parcel|no package|marked delivered but"
         r"|no (?:me )?(?:ha llegado|lleg[oó]|recib[ií]|he recibido))\b",
         "Investigate the reported non-delivery before offering a return.",
     ),
@@ -522,19 +590,41 @@ def process_ticket(
     except (ValueError, RuntimeError, TypeError, KeyError) as error:
         return decision.failed("extraction", f"Classification unavailable: {error}")
 
-    if not decision.check(
-        "Intent confidence",
-        extraction["confidence"] >= policy["minimum_extraction_confidence"],
-        "A routing heuristic, not a measured probability of correctness.",
-    ):
-        return decision.review("The intent is uncertain.")
     category = extraction["category"]
-    if category in ("damaged_item", "payment_problem", "other"):
-        return decision.review("Damage, payment and unclear requests require a person.")
-
-    for pattern, reason in SPECIAL_REQUESTS:
+    if category == "payment_problem":
+        return decision.review(
+            "A payment dispute needs a billing check before we reply."
+        )
+    if category == "damaged_item":
+        return decision.review(
+            "The item may be damaged. Check the claim before sending standard instructions."
+        )
+    for issue, pattern, reason in SPECIAL_REQUESTS:
         if re.search(pattern, ticket["message"], re.I):
+            decision.result["issue"] = issue
             return decision.review(reason)
+    if decision.result.get("match"):
+        decision.check(
+            "Example similarity",
+            True,
+            "The nearest example cleared both similarity and separation thresholds.",
+        )
+    else:
+        certain = (
+            extraction["confidence"] >= policy["minimum_extraction_confidence"]
+            and category != "other"
+        )
+        if certain:
+            detail = "The routing criteria were met."
+        elif not extraction["evidence"]:
+            detail = (
+                "Ask the customer to clarify the request before sending instructions."
+            )
+        else:
+            detail = "Check for multiple requests or uncertain intent before replying."
+        if not decision.check("Intent confidence", certain, detail):
+            return decision.review("The intent is uncertain.")
+
     if mode == "live" or extractor is not None:
         signals = match_intents(ticket["message"])
         if {"return_request", "delivery_status"} <= signals.keys():
@@ -550,7 +640,7 @@ def process_ticket(
     if not decision.check(
         "One consistent order reference",
         len(references) <= 1,
-        "Different order references are never resolved by guessing.",
+        "Confirm which order the customer means before sharing details.",
     ):
         return decision.review("Multiple or conflicting order references.")
     reference = next(iter(references), None)
@@ -573,14 +663,14 @@ def process_ticket(
     if category == "delivery_status":
         return decision.finish(
             "tracking_update_draft",
-            "The order status is available.",
+            "The sender matches the order. The draft includes the recorded status and tracking reference.",
             drafts.tracking_update(order, language),
         )
     if not check_return_policy(order, policy, decision):
         return decision.review("A return-policy check needs human review.")
     return decision.finish(
         "return_instructions_draft",
-        "Initial return-policy checks passed; prepare next-step instructions.",
+        "The order is eligible for a draft. Confirm the item and its condition before issuing a label.",
         drafts.return_instructions(reference, language),
     )
 

@@ -16,23 +16,22 @@ def tracking_update(order, language):
     if language == "es":
         status = "en tránsito" if order["status"] == "in_transit" else "entregado"
         return (
-            f"El estado del pedido {reference} es {status}. "
-            f"Referencia de seguimiento de prueba: {tracking}."
+            f"El pedido {reference} figura como {status}. "
+            f"Tu número de seguimiento es {tracking}."
         )
     status = order["status"].replace("_", " ")
-    return f"Order {reference} is {status}. Demo tracking reference: {tracking}."
+    return f"Order {reference} is marked as {status}. Your tracking reference is {tracking}."
 
 
 def return_instructions(reference, language):
     if language == "es":
         return (
-            f"El pedido {reference} cumple las comprobaciones iniciales de nuestra "
-            "política de prueba. Confirma qué artículo quieres devolver y su estado "
-            "para que el equipo pueda indicarte los siguientes pasos. "
-            "Aún no se ha emitido ninguna etiqueta ni reembolso."
+            f"El pedido {reference} sigue dentro del plazo de devolución. "
+            "¿Puedes confirmar qué artículo quieres devolver y en qué estado está? "
+            "Con esos datos te indicaremos cómo enviarlo."
         )
     return (
-        f"Order {reference} passes the initial checks in our demo return policy. "
-        "Please confirm the item and its condition so the team can provide the "
-        "next steps. No label or refund has been issued."
+        f"Order {reference} is within the return window. "
+        "Could you confirm which item you're returning and what condition it's in? "
+        "We can then send you the next steps."
     )

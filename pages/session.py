@@ -14,7 +14,7 @@ def handle(path, body, store, ops):
     if path == "/api/state":
         return ops.list_runs()
     if body.get("mode") != "demo":
-        raise ValueError("Only rule-based requests are available here.")
+        raise ValueError("Only offline classification is available here.")
     if path == "/api/process":
         return ops.decorate(store.process(body["ticket"], "demo"))
     if path == "/api/demo":

@@ -17,17 +17,17 @@ async function verify(page, url) {
   assert.equal(response.status(), 200);
   await page.waitForFunction(
     () =>
-      document.querySelector("#session-status")?.textContent.includes("Reload"),
+      document
+        .querySelector("#session-status")
+        ?.textContent.includes("AI suggests"),
     null,
     { timeout: 95000 },
   );
-  assert.match(
-    await page.innerText("#session-status"),
-    /Rules run in this tab/,
-  );
+  assert.match(await page.innerText("#session-status"), /AI suggests/);
   const count = await page.locator("#case-rows tr").count();
   assert.ok(count > 0);
   console.log("Public inbox ready:", count, "examples");
+  assert.match(await page.innerText("#intent-evidence"), /Text classifier/);
   await page.click("#compare");
   await page.fill("#limit", "299");
   await page.locator("#changes .change").first().waitFor();
@@ -57,6 +57,15 @@ async function verify(page, url) {
     console.log(status, await page.innerText("#case-title"));
   }
   assert.equal(await page.locator("#case-rows tr").count(), count + 2);
+  await require("./examples.cjs")(page);
+  await page.click('[data-status="all"]');
+  await page.click('tr[data-key="demo:TRY-001"]');
+  await page.click("#rewrite");
+  await page.click('[data-text*="hole in the lining"]');
+  await page.click("#process");
+  await page.locator("#request-dialog").waitFor({ state: "hidden" });
+  assert.equal(await page.innerText("#case-title"), "Damaged item");
+  console.log("Same order, different message: damage review");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click("[data-view=queue]");
   await page.locator("#case-rows tr").first().click();

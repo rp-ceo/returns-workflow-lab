@@ -45,7 +45,15 @@ def runtime():
 
 def seed():
     policy, orders = load_data()
-    samples = load_tickets()
+    samples = [
+        {
+            "ticket_id": "TRY-001",
+            "sender_email": "alex@example.com",
+            "order_id": "ORD-1001",
+            "message": "The shoes are too big. How can I ship them back?",
+        },
+        *load_tickets(),
+    ]
     with tempfile.TemporaryDirectory() as folder:
         db = Path(folder) / "inbox.db"
         store = Store(db)
@@ -63,7 +71,7 @@ def seed():
         "samples": samples,
         "live_available": False,
         "order_count": len(orders),
-        "evaluation": dict(report, model="Offline rules"),
+        "evaluation": dict(report, model="Rules + nearest neighbour"),
     }
     (OUTPUT / "initial.json").write_text(json.dumps(state), encoding="utf-8")
 
@@ -76,6 +84,8 @@ def build():
     runtime()
     seed()
     files = [
+        "intent.py",
+        "data/intents.json",
         "drafts.py",
         "settings.py",
         "workflow.py",

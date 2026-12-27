@@ -22,6 +22,7 @@ const routeLabel = {
   human_review: "Exception review",
 };
 const sampleLabels = {
+  "TRY-001": "Size issue · text classifier",
   "DEMO-001": "Standard return",
   "DEMO-002": "Delivery status",
   "DEMO-003": "Outside return window",
@@ -70,7 +71,13 @@ function savedNote(run) {
   return run.review?.note || "";
 }
 function sourceLabel(run) {
-  return run.dispatch ? "n8n" : run.mode === "live" ? "Live AI" : "Baseline";
+  return run.dispatch
+    ? "n8n"
+    : run.mode === "live"
+      ? "OpenAI"
+      : run.match
+        ? "Classifier"
+        : "Rules";
 }
 function money(value) {
   return new Intl.NumberFormat("en-IE", {
@@ -137,7 +144,7 @@ function setView(next) {
     queue: ["Returns", "Returns inbox", ""],
     workflow: [
       "Workflow",
-      "The automation workflow",
+      "How requests are routed",
       "Follow the hand-off from customer message to operator decision.",
     ],
     checks: [
@@ -163,6 +170,7 @@ function setFilter(next) {
 }
 function issueOf(run) {
   if (run.processing_error) return "Processing failure";
+  if (run.issue) return run.issue;
   const check = run.checks.find((check) => !check.passed);
   if (check)
     return (
@@ -334,7 +342,11 @@ function nextStep(run) {
   if (statusOf(run) === "reviewed") return "Operator review recorded";
   if (statusOf(run) === "needs_review" && run.route !== "human_review")
     return "Further investigation requested";
-  if (run.route !== "human_review") return "Ready for a response check";
+  if (run.route === "return_instructions_draft")
+    return "Policy passed · Review the draft";
+  if (run.route === "tracking_update_draft") return "Tracking reply prepared";
+  if (run.route === "order_reference_request_draft")
+    return "Ask for the order number";
   const failed = run.checks.find((check) => !check.passed);
   const labels = {
     "Within value threshold": "Review the order value",
@@ -346,6 +358,7 @@ function nextStep(run) {
     "One consistent order reference": "Confirm which order to handle",
   };
   if (run.processing_error) return "Check the service before retrying";
+  if (run.issue) return "Hold for review";
   if (run.extraction?.category === "damaged_item")
     return "Check the damage and request a photo";
   if (run.extraction?.category === "payment_problem")
@@ -378,10 +391,60 @@ function renderDetail() {
         ? savedNote(run)
         : failed?.detail || run.reason;
   byId("original-message").textContent = run.ticket.message;
-  byId("intent-evidence").textContent = run.extraction
-    ? `Identified ${run.extraction.category.replaceAll("_", " ")} · Evidence: “${run.extraction.evidence}”`
-    : "No validated extraction. An operator needs to inspect the request.";
-
+  const evidence = byId("intent-evidence");
+  evidence.replaceChildren();
+  evidence.classList.toggle("learned", Boolean(run.match));
+  const category = {
+    return_request: "Return request",
+    delivery_status: "Delivery question",
+    payment_problem: "Payment issue",
+    damaged_item: "Damaged item",
+    other: "Unclear intent",
+  }[run.extraction?.category];
+  if (run.match) {
+    evidence.append(
+      element("strong", "Text classifier → " + category),
+      element(
+        "span",
+        "No phrase rule matched. Closest example: “" + run.match.example + "”",
+      ),
+    );
+  } else if (run.issue) {
+    evidence.append(element("strong", "Policy check → " + run.issue));
+  } else if (run.extraction && category !== "Unclear intent") {
+    evidence.append(
+      element(
+        "strong",
+        (run.mode === "live" ? "OpenAI" : "Phrase rule") + " → " + category,
+      ),
+      element("span", "Matched “" + run.extraction.evidence + "”"),
+    );
+  } else {
+    evidence.append(
+      element(
+        "strong",
+        run.extraction
+          ? "No single intent matched safely"
+          : "Classification stopped",
+      ),
+    );
+  }
+  if (
+    run.route === "return_instructions_draft" &&
+    status === "draft_ready" &&
+    run.order
+  ) {
+    const days =
+      (Date.parse(run.reference_date) - Date.parse(run.order.delivered_at)) /
+      86400000;
+    if (Number.isFinite(days))
+      byId("reason").textContent =
+        "Email matched · Delivered " +
+        days +
+        " days ago · " +
+        money(run.order.total_eur) +
+        " within the review limit.";
+  }
   byId("order-facts").replaceChildren();
   byId("order-facts").hidden = !run.order;
   if (run.order) {
@@ -413,6 +476,7 @@ function renderDetail() {
   byId("check-summary").textContent =
     `${run.checks.filter((check) => check.passed).length} / ${run.checks.length} passed`;
   byId("response-section").hidden = !run.draft;
+  byId("read-draft").hidden = !run.draft;
   const pending = edits.get(selectedId);
   byId("draft-text").value = pending?.draft ?? savedDraft(run);
   byId("review-note").value = pending?.note ?? savedNote(run);
@@ -464,6 +528,7 @@ function renderDetail() {
     {
       model: run.model,
       extraction: run.extraction,
+      nearest_example: run.match,
       provider_usage: run.provider_usage,
       processing_ms: run.duration_ms,
       review_revision: run.review?.revision || 0,
@@ -679,7 +744,7 @@ function modeHint() {
   byId("mode-hint").textContent =
     byId("mode").value === "live"
       ? "One small paid model call per new ticket. Only message text goes to OpenAI."
-      : "Keyword baseline. No model runs and no API credit is used.";
+      : "Phrase rules handle clear requests. For unfamiliar wording, a nearest-neighbour classifier compares the message with labelled examples.";
 }
 async function refresh() {
   state = await api("/api/state");
@@ -693,7 +758,8 @@ function loadSample(ticketId) {
   const sample = state.samples.find((ticket) => ticket.ticket_id === ticketId);
   byId("ticket-id").value = `CASE-${Date.now()}`;
   byId("email").value = sample?.sender_email || "alex@example.com";
-  byId("order-id").value = sample?.order_id || "";
+  byId("order-id").value =
+    sample?.order_id || sample?.message.match(/\bORD-\d{4,8}\b/i)?.[0] || "";
   byId("message").value = sample?.message || "";
 }
 async function review(action) {
@@ -827,13 +893,40 @@ byId("approve-draft").addEventListener("click", () => review("approve_draft"));
 byId("mark-reviewed").addEventListener("click", () => review("mark_reviewed"));
 byId("hold-case").addEventListener("click", () => review("hold"));
 byId("retry-processing").addEventListener("click", () => review("retry"));
+byId("read-draft").onclick = () => {
+  byId("draft-text").focus({ preventScroll: true });
+  byId("draft-text").scrollIntoView({ block: "center", behavior: "smooth" });
+};
+byId("rewrite").onclick = () => {
+  const run = selectedCase();
+  byId("sample").value = "";
+  byId("new-request").click();
+  byId("order-id").value =
+    run.ticket.order_id ||
+    run.order?.order_id ||
+    run.extraction?.order_id ||
+    "";
+  byId("email").value = run.ticket.sender_email;
+  byId("message").value = run.ticket.message;
+  byId("message").select();
+};
+for (const button of document.querySelectorAll("[data-text]"))
+  button.onclick = () => {
+    byId("sample").value = "";
+    byId("message").value = button.dataset.text;
+    byId("message").focus();
+  };
 byId("new-request").addEventListener("click", () => {
   loadSample(byId("sample").value);
   byId("request-feedback").textContent = "";
   byId("request-dialog").showModal();
+  byId("message").select();
 });
 for (const id of ["close-dialog", "cancel-request"])
   byId(id).addEventListener("click", () => byId("request-dialog").close());
+byId("message").oninput = () => {
+  byId("sample").value = "";
+};
 byId("sample").addEventListener("change", () =>
   loadSample(byId("sample").value),
 );
@@ -902,6 +995,6 @@ refresh()
       option.value = sample.ticket_id;
       byId("sample").append(option);
     });
-    byId("sample").value = "DEMO-001";
+    byId("sample").value = window.demoRequest ? "TRY-001" : "DEMO-001";
   })
   .catch((error) => feedback(error.message, true));
