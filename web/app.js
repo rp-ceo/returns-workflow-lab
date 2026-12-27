@@ -92,6 +92,7 @@ function processedAt(value) {
       });
 }
 async function api(path, body) {
+  if (window.demoRequest) return window.demoRequest(path, body);
   const response = await fetch(
     path,
     body === undefined
@@ -112,13 +113,18 @@ async function api(path, body) {
   }
   return result;
 }
+let noticeTimer;
 function feedback(text, error = false) {
+  clearTimeout(noticeTimer);
+  if (text && !error)
+    noticeTimer = setTimeout(() => (byId("feedback").hidden = true), 3100);
   const target = byId("feedback");
   target.hidden = !text;
   target.textContent = text;
   target.className = `notification${error ? " error" : ""}`;
 }
 function setView(next) {
+  if (next === "queue") byId("queue-view").classList.remove("reading");
   for (const id of ["queue", "workflow", "checks"])
     byId(`${id}-view`).hidden = id !== next;
   document
@@ -126,12 +132,9 @@ function setView(next) {
     .forEach((button) =>
       button.classList.toggle("active", button.dataset.view === next),
     );
+  byId("compare").hidden = next !== "queue";
   const labels = {
-    queue: [
-      "Returns",
-      "Returns inbox",
-      "Every request, its checks, and the next step.",
-    ],
+    queue: ["Returns", "Returns inbox", ""],
     workflow: [
       "Workflow",
       "The automation workflow",
@@ -143,12 +146,13 @@ function setView(next) {
       "Inspect the saved results and the rules behind each decision.",
     ],
   };
-  ["view-label", "page-title", "page-subtitle"].forEach((id, index) => {
-    byId(id).textContent = labels[next][index];
+  ["page-title", "page-subtitle"].forEach((id, index) => {
+    byId(id).textContent = labels[next][index + 1];
   });
 }
 function setFilter(next) {
   filter = next;
+  byId("issue").value = "";
   document
     .querySelectorAll(".tabs button")
     .forEach((button) =>
@@ -157,28 +161,81 @@ function setFilter(next) {
   setView("queue");
   render();
 }
+function issueOf(run) {
+  if (run.processing_error) return "Processing failure";
+  const check = run.checks.find((check) => !check.passed);
+  if (check)
+    return (
+      {
+        "Within value threshold": "High order value",
+        "Customer email matches": "Email mismatch",
+        "Within return window": "Outside return window",
+        "Order exists": "Unknown order",
+        "Delivered order": "Awaiting delivery",
+        "Supported country": "Unsupported country",
+        "One consistent order reference": "Conflicting orders",
+        "Intent confidence": "Unclear request",
+        "Instruction override check": "Policy override attempt",
+      }[check.label] || check.label
+    );
+  if (run.route !== "human_review") return routeLabel[run.route];
+  return (
+    { damaged_item: "Damaged item", payment_problem: "Payment issue" }[
+      run.extraction?.category
+    ] || "Manual review"
+  );
+}
 function visibleCases() {
   const query = byId("search").value.toLowerCase().trim();
-  return state.runs.filter((run) => {
-    const status = statusOf(run);
-    const matchesStatus =
-      filter === "all" ||
-      (filter === "done"
-        ? ["approved", "reviewed"].includes(status)
-        : filter === status);
-    const text = [
-      run.ticket_id,
-      run.ticket.message,
-      run.ticket.sender_email,
-      run.order?.order_id,
-      run.extraction?.order_id,
-    ]
-      .join(" ")
-      .toLowerCase();
-    return matchesStatus && (!query || text.includes(query));
-  });
+  return state.runs
+    .filter((run) => {
+      if (byId("issue").value && issueOf(run) !== byId("issue").value)
+        return false;
+      const status = statusOf(run);
+      const matchesStatus =
+        filter === "all" ||
+        (filter === "done"
+          ? ["approved", "reviewed"].includes(status)
+          : filter === status);
+      const text = [
+        run.ticket_id,
+        run.ticket.message,
+        issueOf(run),
+        run.reason,
+        run.review?.note,
+        run.ticket.sender_email,
+        run.order?.order_id,
+        run.extraction?.order_id,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return matchesStatus && (!query || text.includes(query));
+    })
+    .sort((a, b) => {
+      const age = Date.parse(a.created_at) - Date.parse(b.created_at);
+      switch (byId("sort").value) {
+        case "oldest":
+          return age;
+        case "value":
+          return (
+            (b.order?.total_eur ?? -1) - (a.order?.total_eur ?? -1) || -age
+          );
+        case "priority": {
+          const rank = {
+            needs_review: 0,
+            draft_ready: 1,
+            approved: 2,
+            reviewed: 2,
+          };
+          return rank[statusOf(a)] - rank[statusOf(b)] || age;
+        }
+        default:
+          return -age;
+      }
+    });
 }
 function selectCase(run) {
+  byId("queue-view").classList.add("reading");
   selectedId = caseKey(run);
   renderDetail();
   for (const row of byId("case-rows").children) {
@@ -199,15 +256,28 @@ function render() {
   byId("done-count").textContent = runs.filter((run) =>
     ["approved", "reviewed"].includes(statusOf(run)),
   ).length;
-  byId("n8n-count").textContent = runs.filter(
-    (run) => run.dispatch?.source === "n8n",
-  ).length;
+  const issue = byId("issue");
+  const current = issue.value;
+  const issues = [...new Set(runs.map(issueOf))].sort();
+  issue.replaceChildren(
+    new Option("All issues", ""),
+    ...issues.map((label) => new Option(label, label)),
+  );
+  issue.value = issues.includes(current) ? current : "";
+  byId("empty-title").textContent = runs.length
+    ? "No matching requests"
+    : "Review your first return";
+  byId("empty-tip").textContent = runs.length
+    ? "Change the search or filters."
+    : "Try fictional orders, from tracking questions to damaged goods. No messages or refunds are sent.";
+  byId("start").hidden = !!runs.length;
 
   const visible = visibleCases();
   if (!visible.some((run) => caseKey(run) === selectedId))
     selectedId = visible.length ? caseKey(visible[0]) : null;
   byId("queue-size").textContent = `${visible.length} of ${runs.length}`;
-  byId("queue-empty").hidden = visible.length > 0;
+  byId("queue-empty").hidden = visible.length > 0 || !runs.length;
+  if (!visible.length) byId("queue-view").classList.remove("reading");
   byId("case-rows").replaceChildren();
 
   for (const run of visible) {
@@ -224,12 +294,22 @@ function render() {
     );
     row.setAttribute("aria-selected", String(caseKey(run) === selectedId));
     const request = element("td");
-    request.append(element("strong", routeLabel[run.route], "request-subject"));
+    const sender = run.ticket.sender_email;
+    request.append(
+      element(
+        "span",
+        sender[0].toUpperCase(),
+        "avatar tone" + (sender.charCodeAt(0) % 5),
+      ),
+      element("strong", issueOf(run), "request-subject"),
+    );
     request.append(element("span", run.ticket.message, "request-preview"));
     const metadata = element("div", undefined, "request-meta");
     const order = run.order?.order_id || run.extraction?.order_id;
     metadata.append(element("span", order || run.ticket_id, "request-ref"));
     metadata.append(
+      element("span", "·", "separator"),
+      element("span", sender.split("@")[0]),
       element("span", "·", "separator"),
       element("span", sourceLabel(run)),
     );
@@ -265,7 +345,12 @@ function nextStep(run) {
     "Supported country": "Check the available return route",
     "One consistent order reference": "Confirm which order to handle",
   };
-  return labels[failed?.label] || "This request needs an operator";
+  if (run.processing_error) return "Check the service before retrying";
+  if (run.extraction?.category === "damaged_item")
+    return "Check the damage and request a photo";
+  if (run.extraction?.category === "payment_problem")
+    return "Verify the charge with payments";
+  return labels[failed?.label] || "Review the request before replying";
 }
 function renderDetail() {
   const run = selectedCase();
@@ -276,7 +361,7 @@ function renderDetail() {
   byId("case-detail").dataset.caseKey = selectedId;
   const status = statusOf(run);
   byId("case-id").textContent = run.ticket_id;
-  byId("case-title").textContent = routeLabel[run.route] || run.route;
+  byId("case-title").textContent = issueOf(run);
   byId("case-state").textContent = stateLabel[status];
   byId("case-state").className = `pill ${statusTone(status)}`;
   byId("case-meta").textContent =
@@ -407,8 +492,86 @@ function captureEdits() {
     });
   updateEditLabel();
 }
+function previewPolicy() {
+  const input = byId("limit");
+  const rows = byId("changes");
+  rows.replaceChildren();
+  const cases = state.runs.filter(
+    (run) =>
+      Number.isFinite(run.order?.total_eur) &&
+      run.checks.some((check) => check.label === "Within value threshold"),
+  );
+  byId("scope").textContent = cases.length
+    ? "Comparing " +
+      cases.length +
+      " saved return checks across the inbox. The store threshold is " +
+      money(state.policy.manual_review_above_eur) +
+      "."
+    : "Load the sample queue or process a delivered return to see the impact.";
+  if (!input.validity.valid || !cases.length) {
+    byId("impact").textContent = cases.length
+      ? "Enter a non-negative amount in euros."
+      : "";
+    return;
+  }
+  let before = 0,
+    after = 0;
+  for (const run of cases) {
+    const wasReview = run.route === "human_review";
+    const needsReview = run.checks.some((check) =>
+      check.label === "Within value threshold"
+        ? run.order.total_eur > input.valueAsNumber
+        : !check.passed,
+    );
+    before += Number(wasReview);
+    after += Number(needsReview);
+    if (wasReview === needsReview) continue;
+    const row = element("button", undefined, "change");
+    row.append(
+      element(
+        "span",
+        run.ticket_id +
+          " · " +
+          sourceLabel(run) +
+          " · " +
+          money(run.order.total_eur),
+      ),
+      badge(
+        needsReview ? "To review" : "To draft",
+        needsReview ? "amber" : "teal",
+      ),
+    );
+    row.onclick = () => {
+      byId("preview").close();
+      byId("search").value = "";
+      selectedId = caseKey(run);
+      setFilter("all");
+      selectCase(run);
+      document
+        .querySelector("tr.selected")
+        ?.scrollIntoView?.({ block: "nearest" });
+    };
+    rows.append(row);
+  }
+  byId("impact").textContent = "Manual reviews: " + before + " → " + after;
+  if (!rows.childElementCount)
+    rows.append(element("p", "No requests would change route."));
+}
+function resetPreview() {
+  byId("limit").value = state.policy.manual_review_above_eur;
+  previewPolicy();
+}
+byId("limit").oninput = previewPolicy;
+byId("restore").onclick = resetPreview;
+byId("compare").onclick = () => {
+  resetPreview();
+  byId("preview").showModal();
+};
+byId("close-preview").onclick = () => byId("preview").close();
 function renderEvidence() {
   const evaluation = state.evaluation;
+  if (window.demoRequest)
+    byId("report-type").textContent = "Offline checks · sample data";
   byId("evaluation-model").textContent = evaluation?.model || "No saved run";
   byId("evaluation-summary").replaceChildren();
   if (evaluation) {
@@ -417,7 +580,14 @@ function renderEvidence() {
         `${evaluation.route_matches} / ${evaluation.case_count}`,
         "Expected routes matched",
       ],
-      [evaluation.validated_live_extractions, "Validated model extractions"],
+      ...(evaluation.mode === "demo"
+        ? []
+        : [
+            [
+              evaluation.validated_live_extractions,
+              "Validated model extractions",
+            ],
+          ]),
       [evaluation.review_required_but_drafted, "Review cases given a draft"],
     ];
     if (evaluation.category_case_count) {
@@ -488,7 +658,9 @@ function renderEvidence() {
     byId("orchestration-evidence").append(
       element(
         "p",
-        "Run an imported n8n workflow to record a queue hand-off here.",
+        window.demoRequest
+          ? "The browser uses Python rules and a temporary SQLite database. The n8n integration runs separately in the local edition."
+          : "Run an imported n8n workflow to record a queue hand-off here.",
       ),
     );
   for (const run of state.orchestration?.runs || []) {
@@ -512,6 +684,7 @@ function modeHint() {
 async function refresh() {
   state = await api("/api/state");
   byId("live-option").disabled = !state.live_available;
+  if (window.demoRequest) byId("live-option").hidden = true;
   if (!state.live_available) byId("mode").value = "demo";
   modeHint();
   render();
@@ -596,6 +769,46 @@ for (const button of document.querySelectorAll("[data-view]"))
   button.addEventListener("click", () => setView(button.dataset.view));
 for (const button of document.querySelectorAll("[data-status]"))
   button.addEventListener("click", () => setFilter(button.dataset.status));
+byId("start").onclick = () => byId("load-scenarios").click();
+byId("back").onclick = () => byId("queue-view").classList.remove("reading");
+for (const id of ["sort", "issue"])
+  byId(id).onchange = () => {
+    selectedId = null;
+    render();
+    document.querySelector(".table-scroll").scrollTop = 0;
+  };
+document.addEventListener("keydown", (event) => {
+  if (
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.defaultPrevented ||
+    byId("queue-view").hidden ||
+    byId("request-dialog").open ||
+    byId("preview").open ||
+    event.target.matches?.("input, textarea, select, [contenteditable]")
+  )
+    return;
+  if (event.key === "/") {
+    event.preventDefault();
+    byId("back").click();
+    byId("search").focus();
+    return;
+  }
+  if (!["j", "k"].includes(event.key)) return;
+  const visible = visibleCases();
+  const run =
+    visible[
+      visible.findIndex((item) => caseKey(item) === selectedId) +
+        (event.key === "j" ? 1 : -1)
+    ];
+  if (run) {
+    selectCase(run);
+    const row = document.querySelector("tr.selected");
+    row.focus({ preventScroll: true });
+    row.scrollIntoView?.({ block: "nearest" });
+  }
+});
 byId("search").addEventListener("input", render);
 byId("draft-text").addEventListener("input", captureEdits);
 byId("review-note").addEventListener("input", captureEdits);
@@ -643,6 +856,7 @@ byId("ticket-form").addEventListener("submit", async (event) => {
     await refresh();
     selectedId = caseKey(run);
     setFilter("all");
+    selectCase(run);
     byId("request-dialog").close();
     feedback(
       run.replayed
@@ -656,17 +870,26 @@ byId("ticket-form").addEventListener("submit", async (event) => {
   }
 });
 byId("load-scenarios").addEventListener("click", async () => {
-  byId("load-scenarios").disabled = true;
+  if (window.demoRequest) {
+    if (
+      window.confirm(
+        "Reset the demo? Your new requests, notes and decisions will be cleared.",
+      )
+    )
+      window.location.reload();
+    return;
+  }
+  byId("start").disabled = byId("load-scenarios").disabled = true;
   try {
     const batch = await api("/api/demo", { mode: "demo" });
     await refresh();
-    feedback(
-      `${batch.results.length} baseline requests loaded. No AI calls were made.`,
-    );
+    byId("search").value = "";
+    setFilter("all");
+    feedback(`${batch.results.length} sample requests loaded.`);
   } catch (error) {
     feedback(error.message, true);
   } finally {
-    byId("load-scenarios").disabled = false;
+    byId("start").disabled = byId("load-scenarios").disabled = false;
   }
 });
 refresh()

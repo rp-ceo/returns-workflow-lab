@@ -25,6 +25,41 @@ class WorkflowTests(unittest.TestCase):
             "message": "I would like to return ORD-1001.",
         }
 
+    def test_partial_order_number(self):
+        ticket = dict(self.ticket, message="Please return ORD-10012.")
+        result = process_ticket(
+            ticket, "live", extractor=lambda _: rule_extract(self.ticket)
+        )
+        self.assertEqual(result["route"], "human_review")
+        self.assertIsNone(result.get("order"))
+
+    def test_damage_overrides_model(self):
+        ticket = dict(
+            self.ticket, message="Please return ORD-1001. The clasp is broken."
+        )
+        result = process_ticket(
+            ticket, "live", extractor=lambda _: rule_extract(self.ticket)
+        )
+        self.assertEqual(result["route"], "human_review")
+        self.assertIsNone(result["draft"])
+
+    def test_financial_questions(self):
+        for message in ("Where is my refund?", "¿Dónde está mi reembolso?"):
+            ticket = dict(self.ticket, message=message, order_id="ORD-1001")
+            self.assertEqual(process_ticket(ticket)["route"], "human_review")
+
+    def test_existing_returns_and_delivery_disputes(self):
+        for message in (
+            "Is my return on the way?",
+            "¿Me puedes enviar la etiqueta de devolución?",
+            "I need a return because the shoes fell apart.",
+            "I never got this order. I want a return.",
+            "No me llegó el pedido. Quiero devolverlo.",
+        ):
+            with self.subTest(message=message):
+                ticket = dict(self.ticket, message=message, order_id="ORD-1001")
+                self.assertEqual(process_ticket(ticket)["route"], "human_review")
+
     def test_business_scenarios(self):
         for ticket in load_tickets():
             with self.subTest(ticket=ticket["ticket_id"]):

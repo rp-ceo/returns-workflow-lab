@@ -9,57 +9,45 @@
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar">
+      <header class="mast">
         <a class="brand" href="/" aria-label="ReturnOps home"
-          ><span class="brand-mark" aria-hidden="true">↵</span
-          ><span>ReturnOps<small>OPERATIONS DESK</small></span></a
+          ><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="currentColor" />
+            <path
+              d="m13 7-6 6 6 6M8 13h11a6 6 0 0 1 0 12h-4"
+              fill="none"
+              stroke="white"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+          >ReturnOps</a
         >
-        <div class="workspace-label">WORKSPACE</div>
         <nav aria-label="Workspace">
-          <button class="nav-item active" data-view="queue">
-            <span class="nav-icon" aria-hidden="true">▤</span
-            ><span>Returns</span><b id="nav-count">0</b>
-          </button>
-          <button class="nav-item" data-view="workflow">
-            <span class="nav-icon" aria-hidden="true">⇄</span
-            ><span>Workflow</span>
-          </button>
-          <button class="nav-item" data-view="checks">
-            <span class="nav-icon" aria-hidden="true">✓</span
-            ><span>Verification</span>
-          </button>
+          <button class="nav-item active" data-view="queue">Inbox</button>
+          <button class="nav-item" data-view="workflow">Workflow</button>
+          <button class="nav-item" data-view="checks">Verification</button>
         </nav>
-        <div class="sidebar-note">
-          <span class="status-dot"></span> LOCAL WORKSPACE
-          <p>Fictional orders.<br />No messages or refunds sent.</p>
+        <div class="merchant">
+          <span>Northline Store</span><small>Sandbox</small>
         </div>
-        <div class="sidebar-bottom">
-          <div class="store-icon">N</div>
-          <div>
-            <strong>Northline Store</strong><small>Demo merchant</small>
-          </div>
-        </div>
-      </aside>
+      </header>
       <main>
-        <header class="topbar">
-          <div class="breadcrumb">
-            Northline Store <span>/</span>
-            <strong id="view-label">Returns</strong>
-          </div>
-          <span class="environment"><i></i> Sandbox</span>
-        </header>
         <section class="page-heading">
           <div>
-            <div class="eyebrow">CUSTOMER OPERATIONS</div>
             <h1 id="page-title">Returns inbox</h1>
-            <p id="page-subtitle">
-              Every request, its checks, and the next step.
-            </p>
+            <div id="session-status" role="status" hidden>
+              Starting Python… You can browse the samples now.
+            </div>
+            <p id="page-subtitle"></p>
           </div>
           <div class="heading-actions">
-            <button class="button" id="refresh">Refresh</button
-            ><button class="button primary" id="new-request">
-              ＋ New request
+            <button class="button" id="compare">Test a policy</button
+            ><button class="button" id="refresh" title="Refresh queue">
+              Refresh
+            </button>
+            <button class="button primary" id="new-request">
+              + New request
             </button>
           </div>
         </section>
@@ -71,49 +59,55 @@
           hidden
         ></p>
         <section id="queue-view">
-          <div class="summary-strip">
+          <div class="tabs" role="group" aria-label="Queue filter">
+            <button class="active" data-status="all">
+              All requests <b id="nav-count">0</b>
+            </button>
             <button data-status="needs_review">
-              <span><i class="metric-dot amber-dot"></i>Needs review</span
-              ><strong id="review-count">0</strong>
+              Needs review <b id="review-count">0</b>
             </button>
             <button data-status="draft_ready">
-              <span><i class="metric-dot teal-dot"></i>Draft approval</span
-              ><strong id="draft-count">0</strong>
+              Drafts <b id="draft-count">0</b>
             </button>
             <button data-status="done">
-              <span><i class="metric-dot slate-dot"></i>Reviewed</span
-              ><strong id="done-count">0</strong>
+              Reviewed <b id="done-count">0</b>
             </button>
-            <div>
-              <span>Workflow routed</span><strong id="n8n-count">0</strong
-              ><small>via n8n</small>
-            </div>
           </div>
           <div class="desk">
             <section class="queue-panel" aria-label="Request queue">
-              <div class="queue-title">
-                <h2>Work queue</h2>
-                <span id="queue-size">0 requests</span>
-              </div>
               <div class="queue-toolbar">
-                <div class="tabs" role="group" aria-label="Queue filter">
-                  <button class="active" data-status="all">All</button
-                  ><button data-status="needs_review">Needs review</button
-                  ><button data-status="draft_ready">Drafts</button
-                  ><button data-status="done">Reviewed</button>
-                </div>
                 <label class="search-wrap"
-                  ><span aria-hidden="true">⌕</span
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <circle cx="10" cy="10" r="7" />
+                    <path d="m15 15 6 6" /></svg
                   ><input
                     id="search"
                     type="search"
                     aria-label="Search cases"
-                    placeholder="Find a request, order or customer"
+                    placeholder="Search requests"
                 /></label>
+                <select id="sort" aria-label="Sort requests">
+                  <option value="recent">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="priority">Review first</option>
+                  <option value="value">Highest value</option>
+                </select>
+              </div>
+              <div class="queue-info">
+                <select id="issue" aria-label="Filter by issue"></select
+                ><span id="queue-size"></span>
               </div>
               <div class="table-scroll">
                 <table class="case-table">
-                  <thead>
+                  <thead class="sr-only">
                     <tr>
                       <th>Request</th>
                       <th>Status</th>
@@ -127,7 +121,9 @@
                 </div>
               </div>
               <div class="queue-footer">
-                <span>Fictional customer requests</span
+                <span
+                  ><kbd>J</kbd> <kbd>K</kbd> Navigate &nbsp;
+                  <kbd>/</kbd> Search</span
                 ><button class="text-button" id="load-scenarios">
                   Load sample queue
                 </button>
@@ -139,11 +135,15 @@
               aria-label="Case details"
             >
               <div class="empty" id="no-selection">
-                <strong>Choose a request</strong
-                ><span>Its order, checks and next step appear here.</span>
+                <strong id="empty-title">Choose a request</strong
+                ><span id="empty-tip"></span
+                ><button id="start" class="button primary">
+                  Load sample queue
+                </button>
               </div>
               <article id="case-detail" hidden>
                 <div class="case-header">
+                  <button id="back" class="text-button">← Inbox</button>
                   <div class="case-heading">
                     <div>
                       <small id="case-id"></small>
@@ -236,7 +236,7 @@
                 <div>
                   <div class="eyebrow">ORCHESTRATION</div>
                   <h2>From request to next step</h2>
-                  <p>n8n connects the steps. The service checks the facts.</p>
+                  <p>Optional local integration with n8n.</p>
                 </div>
                 <a
                   class="button"
@@ -256,7 +256,7 @@
                   <small>02 · HTTP REQUEST</small
                   ><strong>Understand the request and check the order</strong
                   ><span
-                    >Python service → OpenAI extraction → order API →
+                    >Python service → intent extraction → order API →
                     policy</span
                   >
                 </div>
@@ -309,7 +309,9 @@
           <section class="content-card">
             <div class="card-title">
               <div>
-                <div class="eyebrow">SAVED LIVE EVALUATION</div>
+                <div id="report-type" class="eyebrow">
+                  SAVED LIVE EVALUATION
+                </div>
                 <h2>Check the result, case by case</h2>
                 <p>
                   Authored synthetic examples. These results do not establish
@@ -350,6 +352,28 @@
         </section>
       </main>
     </div>
+    <dialog id="preview" aria-labelledby="preview-title">
+      <div class="dialog-heading">
+        <h2 id="preview-title">Test a review threshold</h2>
+        <button
+          id="close-preview"
+          class="close-button"
+          aria-label="Close preview"
+        >
+          ×
+        </button>
+      </div>
+      <p id="scope"></p>
+      <label for="limit">Send orders above this value to review (€)</label>
+      <input type="number" min="0" step="0.01" id="limit" required />
+      <div id="impact" role="status"></div>
+      <div id="changes"></div>
+      <p class="field-hint">
+        Only the order value rule changes in this preview. Other failed checks
+        still block a draft. No decisions are saved.
+      </p>
+      <button class="button" id="restore">Reset threshold</button>
+    </dialog>
     <dialog id="request-dialog">
       <form id="ticket-form">
         <div class="dialog-heading">

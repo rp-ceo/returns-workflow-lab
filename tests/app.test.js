@@ -365,3 +365,45 @@ test("a matching review route still shows a mismatched intent in evaluation", as
   assert.match(row, /damaged item/);
   assert.match(row, /Mismatch/);
 });
+
+test("preview keeps other blockers and leaves reviews untouched", async (t) => {
+  const app = await desk(t);
+  const [high, normal] = app.state.runs;
+  high.order = { total_eur: 299 };
+  normal.order = { total_eur: 79 };
+  high.checks = [{ label: "Within value threshold", passed: false }];
+  normal.checks = [{ label: "Within value threshold", passed: true }];
+  app.byId("refresh").click();
+  await flush();
+  app.byId("compare").click();
+  app.input("limit", "299");
+  assert.equal(app.byId("impact").textContent, "Manual reviews: 1 → 0");
+  app.input("limit", "78.99");
+  assert.equal(app.byId("impact").textContent, "Manual reviews: 1 → 2");
+  app.byId("close-preview").click();
+  high.checks.push({ label: "Supported country", passed: false });
+  app.byId("refresh").click();
+  await flush();
+  app.byId("compare").click();
+  app.input("limit", "300");
+  assert.equal(app.byId("changes").querySelector("button"), null);
+  assert.ok(app.requests.every((r) => r.path === "/api/state"));
+});
+test("keyboard navigation respects active filters and editing", async (t) => {
+  const app = await desk(t);
+  const key = (target) =>
+    target.dispatchEvent(
+      new app.window.KeyboardEvent("keydown", { key: "j", bubbles: true }),
+    );
+  key(app.byId("review-note"));
+  assert.equal(app.byId("case-id").textContent, "DEMO-005");
+  key(app.window.document.body);
+  assert.equal(app.byId("case-id").textContent, "DEMO-001");
+  app.byId("sort").value = "priority";
+  app.byId("sort").onchange();
+  assert.equal(app.byId("case-id").textContent, "DEMO-005");
+  app.byId("issue").value = "Return request";
+  app.byId("issue").onchange();
+  assert.equal(app.byId("case-rows").children.length, 1);
+  assert.equal(app.byId("case-id").textContent, "DEMO-001");
+});

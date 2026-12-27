@@ -1,0 +1,118 @@
+"""Build an isolated browser demo from a clean set of fictional tickets."""
+
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from evaluate import evaluate_cases, load_cases
+from operations import Operations
+from workflow import Store, load_data, load_tickets
+
+PAGES = ROOT / "pages"
+OUTPUT = ROOT / "runtime/site"
+RUNTIME = ROOT / "runtime/pyodide"
+CDN = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"
+LICENSES = {
+    "LICENSE.txt": "https://raw.githubusercontent.com/pyodide/pyodide/0.27.7/LICENSE",
+    "PYTHON-LICENSE.txt": "https://raw.githubusercontent.com/python/cpython/v3.12.7/LICENSE",
+}
+
+
+def runtime():
+    RUNTIME.mkdir(exist_ok=True, parents=True)
+    for line in (PAGES / "runtime.sha256").read_text().splitlines():
+        expected, name = line.split()
+        file = RUNTIME / name
+        if (
+            not file.exists()
+            or hashlib.sha256(file.read_bytes()).hexdigest() != expected
+        ):
+            url = LICENSES.get(name, CDN + name)
+            subprocess.run(
+                ["curl", "-fsSL", "--retry", "3", url, "-o", str(file)], check=True
+            )
+        if hashlib.sha256(file.read_bytes()).hexdigest() != expected:
+            raise RuntimeError(f"Checksum mismatch for {name}")
+        shutil.copyfile(file, OUTPUT / "python" / name)
+
+
+def seed():
+    policy, orders = load_data()
+    samples = load_tickets()
+    with tempfile.TemporaryDirectory() as folder:
+        db = Path(folder) / "inbox.db"
+        store = Store(db)
+        ops = Operations(store)
+        for ticket in reversed(samples):
+            store.process(ticket, "demo")
+        runs = ops.list_runs()
+        shutil.copyfile(db, OUTPUT / "inbox.db")
+    cases = load_cases(ROOT / "data/evaluation-cases.json")
+    cases += load_cases(ROOT / "data/challenge-cases.json")
+    report = evaluate_cases(cases)
+    state = {
+        "policy": policy,
+        "runs": runs,
+        "samples": samples,
+        "live_available": False,
+        "order_count": len(orders),
+        "evaluation": dict(report, model="Offline rules"),
+    }
+    (OUTPUT / "initial.json").write_text(json.dumps(state), encoding="utf-8")
+
+
+def build():
+    OUTPUT.parent.mkdir(exist_ok=True)
+    if OUTPUT.exists():
+        shutil.rmtree(OUTPUT)
+    (OUTPUT / "python").mkdir(parents=True)
+    runtime()
+    seed()
+    files = [
+        "drafts.py",
+        "settings.py",
+        "workflow.py",
+        "operations.py",
+        "data/tickets.json",
+        "data/orders.json",
+        "data/policy.json",
+    ]
+    bundle = {name: (ROOT / name).read_text(encoding="utf-8") for name in files}
+    bundle["session.py"] = (PAGES / "session.py").read_text()
+    (OUTPUT / "engine.json").write_text(json.dumps(bundle))
+    for path in [
+        ROOT / "web/app.js",
+        ROOT / "web/style.css",
+        ROOT / "automation/n8n/returns-triage.json",
+        PAGES / "browser.js",
+        PAGES / "worker.js",
+        ROOT / "LICENSE",
+    ]:
+        shutil.copyfile(path, OUTPUT / path.name)
+    html = (ROOT / "web/index.html").read_text()
+    html = html.replace("</head>", '<link rel="icon" href="./icon.svg" /></head>')
+    icon = html[html.index("<svg") : html.index("</svg")] + "</svg>"
+    icon = icon.replace(
+        "<svg ", '<svg xmlns="http://www.w3.org/2000/svg" color="#5246d9" '
+    )
+    (OUTPUT / "icon.svg").write_text(icon)
+    html = html.replace('href="/style.css"', 'href="./style.css"')
+    html = html.replace('href="/"', 'href="./"')
+    html = html.replace('href="/api/workflow"', 'href="./returns-triage.json"')
+    html = html.replace(
+        '<script src="/app.js" defer></script>',
+        '<script src="./browser.js" defer></script>\n'
+        '<script src="./app.js" defer></script>',
+    )
+    (OUTPUT / "index.html").write_text(html, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    build()

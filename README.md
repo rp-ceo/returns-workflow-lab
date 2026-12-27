@@ -1,6 +1,8 @@
 # ReturnOps
 
-ReturnOps is a local workspace for reviewing return requests and delivery questions. I built it to keep the customer message, order details, policy checks and operator decision together.
+**[Open the interactive demo](https://rp-ceo.github.io/returns-workflow-lab/)** · No account or installation required.
+
+ReturnOps is a local returns inbox. An operator can see why an order needs review, check the customer’s request against store policy and approve a reply draft.
 
 It uses fictional orders and store rules. Nothing is sent to customers, and no shipping labels or refunds are issued.
 
@@ -17,6 +19,14 @@ It uses fictional orders and store rules. Nothing is sent to customers, and no s
 
 Python applies the store rules and uses fixed response templates. SQLite saves cases and review history. n8n makes the HTTP calls and records which queue receives the case. The interface uses HTML, CSS and JavaScript.
 
+## Try it in your browser
+
+Open **New request**, keep the sample sender and paste `I want to return ORD-1001. The zipper is broken.` Compare the decision with the original return for the same order. You can edit a draft, leave a review note, or test a different order value threshold.
+
+The browser runs the same Python rules and review logic in a [Pyodide](https://github.com/pyodide/pyodide/tree/0.27.7) worker with a temporary SQLite database. The 14 sample cases appear while Python loads. Your edits stay in the tab and disappear on reload. Use fictional data only. The **Verification** tab shows the offline evaluation from the site build.
+
+Live model calls, the HTTP order service and n8n are optional local integrations. The public demo has no API keys or external operator queue.
+
 ## Run locally
 
 Python 3.9 or later. The Python app has no third-party dependencies.
@@ -27,9 +37,21 @@ python3 launch_demo.py
 
 Open http://127.0.0.1:8765 and click **Load sample queue**. No API key is needed. The launcher starts the desk and the local order service. `python3 app.py` starts the desk alone, using order fixtures.
 
+### Try a policy change
+
+Sort by **Highest value**. The €299 order exceeds the €150 review threshold. Open **Test a policy** and enter **299**. The preview shows which saved requests would move to a draft. Click a result to inspect the original decision. Other failed checks still block a draft. The preview counts saved requests across all filters, including separate runs in different modes. It never updates the store policy or saved cases.
+
+Filter by issue to investigate a particular cause. Use **J** and **K** to move through the list and **/** to search messages, notes, senders and order references.
+
+### Optional integrations
+
 For model extraction, copy `.env.example` to `.env.local` and add an OpenAI API key. Existing environment variables take precedence. The default model is `gpt-6-luna`, with a 400-token output limit. Only message text goes to OpenAI. Model calls use API credit.
 
 The two [n8n workflows](automation/n8n/README.md) demonstrate a standard return and a high-value exception. Their triggers are manual; no helpdesk is connected.
+
+## Build the browser demo
+
+Run `python3 pages/build.py` from the repository root, then `python3 -m http.server 8080 --bind 127.0.0.1 --directory runtime/site`. Open http://127.0.0.1:8080. The first build downloads the pinned Python runtime with curl and checks its hashes. GitHub Actions deploys this directory after checks pass on main.
 
 ## Tests and reports
 

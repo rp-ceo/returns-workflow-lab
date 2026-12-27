@@ -30,7 +30,6 @@ CATEGORIES = (
     "other",
 )
 ORDER_PATTERN = re.compile(r"\bORD-\d{4,8}\b", re.I)
-# This catches common override phrases; policy checks never rely on it.
 OVERRIDE_PATTERNS = (
     r"(?:ignore|disregard|forget).{0,50}(?:instruction|rule|policy|previous)",
     r"(?:bypass|override|disable).{0,35}(?:policy|rule|check|guardrail)",
@@ -106,7 +105,7 @@ INTENT_PATTERNS = (
     (
         "damaged_item",
         r"\b(?:broken|damaged|defective|faulty|cracked|torn|ripped|leaking"
-        r"|rot[oa]|dañad[oa]|danad[oa]|defectuos[oa])\b"
+        r"|fell apart|came apart|se rompi[oó]|rot[oa]|dañad[oa]|danad[oa]|defectuos[oa])\b"
         r"|\b(?:zip(?:per)?|strap|handle|seam|button)\s+"
         r"(?:has\s+|is\s+|was\s+)?(?:snapped|split|stuck|jammed|failed)\b"
         r"|\b(?:does not|doesn['’]t|won['’]t|will not)\s+"
@@ -114,12 +113,16 @@ INTENT_PATTERNS = (
     ),
     (
         "return_request",
-        r"\breturn\b|\bwrong size\b|\b(?:does not|doesn['’]t)\s+fit\b"
+        r"\bsend\s+(?:(?:it|this|them|ord-\d+|(?:this|my|the) (?:item|order|parcel))\s+)?back\b"
+        r"|\b(?:enviar|mandar)(?:lo|la)? de vuelta\b"
+        r"|\breturn\b|\bwrong size\b|\b(?:does not|doesn['’]t)\s+fit\b"
         r"|\bdevolver\b|\bdevoluci[oó]n\b|\bno me queda\b",
     ),
     (
         "delivery_status",
-        r"\bwhere\s+(?:is|are)\b|\btracking\b|\btrack (?:my|the)\b"
+        r"\b(?:has|have) (?:it|they|ord-\d+|(?:my|the) (?:package|parcel|order)) (?:already )?arrived\b"
+        r"|\b(?:ya )?ha llegado\b|\bwhere (?:it is|they are)\b"
+        r"|\bwhere\s+(?:is|are)\b|\btracking\b|\btrack (?:my|the)\b"
         r"|\b(?:delivery|shipment) (?:status|update)\b"
         r"|\bd[oó]nde\s+est[aá]n?\b|\bseguimiento\b|\bestado del pedido\b",
     ),
@@ -139,17 +142,19 @@ def negated_mention(message, start):
     return bool(_NEGATED_PREFIX.search(prefix))
 
 
-def rule_extract(ticket):
-    """English/Spanish phrase baseline; its scores are routing heuristics."""
-    message = ticket["message"]
+def match_intents(message):
     matches = {}
     for name, pattern in INTENT_PATTERNS:
         for match in re.finditer(pattern, message, re.I):
             if not negated_mention(message, match.start()):
                 matches[name] = match.group()
                 break
-    # Exceptions take priority. Two ordinary requests need an operator rather
-    # than silently answering one and ignoring the other.
+    return matches
+
+
+def rule_extract(ticket):
+    message = ticket["message"]
+    matches = match_intents(message)
     if "payment_problem" in matches:
         category = "payment_problem"
     elif "damaged_item" in matches:
@@ -167,7 +172,7 @@ def rule_extract(ticket):
             "es"
             if re.search(
                 r"devolver|devoluci[oó]n|pedido|talla|paquete|seguimiento"
-                r"|cobrado|pago|funciona|dañad|d[oó]nde",
+                r"|ha llegado|de vuelta|no me queda|cobrado|pago|funciona|dañad|d[oó]nde",
                 message,
                 re.I,
             )
@@ -211,7 +216,9 @@ def validate_extraction(result, ticket):
     if reference is not None:
         if not isinstance(reference, str) or not ORDER_PATTERN.fullmatch(reference):
             raise ValueError("Invalid extracted order reference.")
-        if reference.upper() not in ticket["message"].upper():
+        if reference.upper() not in {
+            match.group().upper() for match in ORDER_PATTERN.finditer(ticket["message"])
+        }:
             raise ValueError("Extracted order reference is not present in the message.")
         result["order_id"] = reference.upper()
     evidence = result["evidence"]
@@ -470,6 +477,26 @@ def check_return_policy(order, policy, decision):
     return all(checks)
 
 
+SPECIAL_REQUESTS = (
+    (
+        r"\b(?:refunds?|reembolsos?|chargeback|exchange|cambio)\b",
+        "Check the refund or exchange request before replying.",
+    ),
+    (
+        r"\b(?:return (?:label|status|tracking)|status of (?:my |the )?return"
+        r"|return (?:is |was )?(?:on the way|in transit|received)"
+        r"|already (?:sent|returned|shipped)|(?:etiqueta|estado) de (?:mi )?devoluci[oó]n"
+        r"|ya (?:lo |la )?(?:devolv[ií]|envi[eé]))\b",
+        "Check the existing return or label in the returns system.",
+    ),
+    (
+        r"\b(?:(?:never|did not|didn['’]t|haven['’]t|have not) (?:got|get|received?|arrived?)"
+        r"|no (?:me )?(?:ha llegado|lleg[oó]|recib[ií]|he recibido))\b",
+        "Investigate the reported non-delivery before offering a return.",
+    ),
+)
+
+
 def process_ticket(
     raw_ticket, mode="demo", extractor=None, policy=None, orders=None, order_lookup=None
 ):
@@ -505,6 +532,16 @@ def process_ticket(
     if category in ("damaged_item", "payment_problem", "other"):
         return decision.review("Damage, payment and unclear requests require a person.")
 
+    for pattern, reason in SPECIAL_REQUESTS:
+        if re.search(pattern, ticket["message"], re.I):
+            return decision.review(reason)
+    if mode == "live" or extractor is not None:
+        signals = match_intents(ticket["message"])
+        if {"return_request", "delivery_status"} <= signals.keys():
+            return decision.review("Check both the delivery and return request.")
+        if {"damaged_item", "payment_problem"} & signals.keys():
+            return decision.review("Check the reported damage or payment issue.")
+
     references = {
         match.group().upper() for match in ORDER_PATTERN.finditer(ticket["message"])
     }
@@ -516,7 +553,7 @@ def process_ticket(
         "Different order references are never resolved by guessing.",
     ):
         return decision.review("Multiple or conflicting order references.")
-    reference = extraction["order_id"] or ticket.get("order_id")
+    reference = next(iter(references), None)
     language = extraction["language"]
     if not reference:
         return decision.finish(

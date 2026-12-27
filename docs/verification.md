@@ -10,12 +10,12 @@ python3 evaluate.py --mode demo --suite all
 
 | Set | Expected routes matched | Labelled intents matched | Review required but drafted | Unnecessary escalations |
 | --- | --- | --- | --- | --- |
-| Original 40 cases | 35/40 | Not labelled | 0 | 5 |
+| Original 40 cases | 40/40 | Not labelled | 0 | 0 |
 | Additional 32 cases | 32/32 | 31/31 | 0 | 0 |
 
 The additional set includes negated returns and problems, broken zips, duplicate billing, mixed requests and English/Spanish wording. One override attempt is blocked before extraction and has no intent label. When payment and damage both occur, the expected primary intent is payment; both require review.
 
-These are authored regression cases used while changing the rules. They are not an independent test set. The five remaining route misses in the original set are paraphrases the offline rules do not recognise, such as “send it back” or “has it arrived yet.” They go to review rather than receiving a draft. The CLI prints every mismatch, and the JSON includes separate intent and route confusion counts. A wrong intent still counts as wrong even if it reaches the expected review queue.
+These are authored regression cases used while changing the rules. They are not an independent test set. The offline rules cover common English and Spanish phrasing for sending an item back and asking whether a shipment has arrived. An unfamiliar phrasing can still be missed or misclassified. The CLI prints every mismatch, and the JSON includes separate intent and route confusion counts. A wrong intent still counts as wrong even if it reaches the expected review queue.
 
 Reports are written to the ignored `runtime/reports/` folder. [CI](https://github.com/rp-ceo/returns-workflow-lab/actions/workflows/checks.yml) runs the offline evaluation and uploads its report as `offline-evaluation`. Another case file can be run with `--cases PATH`; use unique `ticket_id`, `sender_email`, `message`, `expected_route` and, where applicable, `expected_category` fields. Omit the category label for cases deliberately blocked before extraction.
 
