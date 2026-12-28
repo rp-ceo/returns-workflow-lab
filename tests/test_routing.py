@@ -187,6 +187,21 @@ class RoutingTests(unittest.TestCase):
                 self.assertEqual(result["route"], "human_review")
                 self.assertIsNone(result["order"])
 
+    def test_reference_and_ownership(self):
+        for message in (
+            "I want to return the shoes. Please contact me about order 1002, not 1001.",
+            "Quiero hacer una devolución. Contacta conmigo por el pedido 1002, no el 1001.",
+        ):
+            with self.subTest(message=message):
+                result = self.route(message)
+                self.assertEqual(result["issue_name"], "Conflicting orders")
+                self.assertEqual(result["owner"], "Order support")
+                self.assertIsNone(result["draft"])
+                self.assertIsNone(result["order"])
+        result = self.route("I never placed order 1002. Can I return the item?")
+        self.assertEqual(result["issue_name"], "Account verification")
+        self.assertIsNone(result["order"])
+
     def test_neighbour_cannot_override_a_concern(self):
         result = self.route(
             "The shoes are too big. How can I ship them back? My bank took payment twice."

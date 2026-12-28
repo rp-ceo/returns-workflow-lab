@@ -186,4 +186,49 @@ async function batch(page) {
   await page.click("#close-preview");
   console.log("Older case replay, full search and preview passed.");
 }
-module.exports = { verifyReports, followReturn, holdDraft, batch };
+async function checkForm(page) {
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector("#session-status")
+        .textContent.includes("AI suggests"),
+    null,
+    { timeout: 95000 },
+  );
+  const extraReviews = [];
+  for (const ticket of customerCases) {
+    await page.click("#new-request");
+    await page.fill("#email", ticket.sender_email);
+    await page.fill("#order-id", ticket.order_id || "");
+    await page.fill("#message", ticket.message);
+    await page.click("#process");
+    await page.locator("#request-dialog").waitFor({ state: "hidden" });
+    const result = await page.evaluate(() => {
+      const item = selectedCase();
+      return {
+        route: item.route,
+        language: item.extraction?.language,
+        draft: Boolean(item.draft),
+      };
+    });
+    assert.equal(await page.innerText("#original-message"), ticket.message);
+    assert.equal(result.language, ticket.language, ticket.ticket_id);
+    assert.equal(await page.isVisible("#response-section"), result.draft);
+    if (ticket.expected_issue)
+      assert.equal(
+        await page.innerText("#case-title"),
+        ticket.expected_issue,
+        ticket.ticket_id,
+      );
+    if (result.route !== ticket.expected_route) {
+      assert.equal(result.route, "human_review", ticket.ticket_id);
+      extraReviews.push(ticket.ticket_id);
+    }
+  }
+  assert.deepEqual(extraReviews, ["SHOP-007", "SHOP-009"]);
+  console.log(
+    "80 customer messages submitted through the form. 78 matched, 2 extra reviews.",
+  );
+}
+module.exports = { verifyReports, followReturn, holdDraft, batch, checkForm };

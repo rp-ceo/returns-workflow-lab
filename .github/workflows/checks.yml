@@ -64,7 +64,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python pages/build.py
+      - run: python pages/offline.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: runtime/site
@@ -100,3 +100,9 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/node_modules"
           export CHROME_PATH="$(command -v google-chrome)"
           node pages/smoke.cjs https://rp-ceo.github.io/returns-workflow-lab/
+      - name: Open the published download with networking disabled
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/node_modules"
+          export CHROME_PATH="$(command -v google-chrome)"
+          curl --fail --silent --show-error --retry 3 https://rp-ceo.github.io/returns-workflow-lab/ReturnOps.html -o "$RUNNER_TEMP/ReturnOps.html"
+          node pages/smoke.cjs "file://$RUNNER_TEMP/ReturnOps.html"

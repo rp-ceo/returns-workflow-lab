@@ -7,7 +7,10 @@ async function get(name) {
 async function start() {
   importScripts("./python/pyodide.js");
   const [py, files, db] = await Promise.all([
-    loadPyodide({ indexURL: new URL("./python/", self.location.href).href }),
+    loadPyodide({
+      indexURL:
+        self.packageRoot || new URL("./python/", self.location.href).href,
+    }),
     get("./engine.json").then((r) => r.json()),
     get("./inbox.db").then((r) => r.arrayBuffer()),
   ]);
