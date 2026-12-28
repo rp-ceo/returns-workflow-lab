@@ -17,6 +17,8 @@ ReturnOps helps a support operator decide when a reply is ready to review and wh
 
 The public site needs no account. It loads 15 prepared cases and runs Python and SQLite in a browser worker for new requests. Reloading clears your changes. Use fictional data only.
 
+For a copy that works without a connection, open **Workflow → Download offline demo**. Save the [standalone HTML file](https://rp-ceo.github.io/returns-workflow-lab/ReturnOps.html) and open it in Chrome. The runtime and fictional data are included.
+
 ## How it decides
 
 - **Read the conversation.** Phrase rules identify direct requests. A nearest-neighbour classifier compares less familiar wording with labelled examples. A separate pass looks for evidence of faults, disputed charges and other problems, even when the shopper also asks for an ordinary return.
@@ -52,7 +54,7 @@ python3 evaluate.py --suite holdout --recording data/qwen-holdout.json --require
 python3 run_case.py --ticket DEMO-005 --mode demo
 ```
 
-For interface tests, use Node.js 24 and run `npm ci --ignore-scripts` followed by `npm test`. To build the static site, run `python3 pages/build.py`. The first build downloads pinned Pyodide files and checks their hashes. Serve the result with `python3 -m http.server 8080 --bind 127.0.0.1 --directory runtime/site`.
+For interface tests, use Node.js 24 and run `npm ci --ignore-scripts` followed by `npm test`. To build the static site and offline file, run `python3 pages/offline.py`. The first build downloads pinned Pyodide files and checks their hashes. Serve the result with `python3 -m http.server 8080 --bind 127.0.0.1 --directory runtime/site`. The standalone file is `runtime/site/ReturnOps.html`.
 
 ## Boundaries
 

@@ -70,7 +70,7 @@ python3 evaluate.py --suite customer --recording runtime/reports/local-customer.
 
 ## What else is checked?
 
-- [Browser tests](../pages/records.cjs) run all 380 synthetic route checks through browser Python. They also exercise a changing conversation, a held draft, decisions, the policy preview, an old ticket outside the first page, the verification table and reset. The [additional examples](../pages/examples.cjs) use the message form.
+- [Browser tests](../pages/records.cjs) run all 380 synthetic route checks through browser Python. They also submit the 80 customer messages and [20 more examples](../pages/examples.cjs) through the form. Other checks cover a changing conversation, a held draft, decisions, the policy preview, an old ticket outside the first page, the verification table and reset.
 - [Workflow tests](../tests/test_inbox.py) cover pagination, original order references, repeated events, stale approvals and the warehouse receipt. An operator decision and a confirmed warehouse outcome are separate events.
 - The [n8n check](../tests/n8n_check.py) imports and executes one workflow against temporary local services. A replay reuses the original receipts. A later hold changes the open destination.
 - [Continuous checks](https://github.com/rp-ceo/returns-workflow-lab/actions/workflows/checks.yml) run Python and interface tests. On the main branch they also build the site, publish it and check it in Chrome. The optional n8n CLI and new language model captures run separately.

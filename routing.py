@@ -132,8 +132,10 @@ CONTEXT = {
     ),
     "Account verification": words(
         (
-            r"e-?mail|correo|account|cuenta|purchase|order|compra|pedido|ask\w*|inici\w*|"
-            r"return|devolucion"
+            r"e-?mail|correo|account|cuenta|owner|titular|identity|identidad|"
+            r"unauthori[sz]ed|ajeno|ajena|"
+            r"(?:no|never|didn't|not|nunca)\b.{0,36}\b(?:purchase|order|compra|pedido|"
+            r"ask\w*|inici\w*|return|devolucion)"
         )
     ),
     "Missing contents": words(
@@ -170,14 +172,6 @@ def learned_concerns(message):
         if not match:
             continue
         label = match["category"]
-        if (
-            label == "Account verification"
-            and words(r"return|devolucion").search(fold(part))
-            and not words(
-                r"no|never|didn't|not|nunca|account|cuenta|correo|email"
-            ).search(fold(part))
-        ):
-            continue
         if label in CONTEXT and not CONTEXT[label].search(fold(part)):
             continue
         if label in (

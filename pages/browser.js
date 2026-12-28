@@ -2,12 +2,13 @@
 window.demoRequest = (() => {
   document.getElementById("load-scenarios").textContent = "Reset demo";
   document.getElementById("refresh").hidden = true;
-  const initial = fetch("./initial.json").then((r) => {
+  const read = window.offlineDesk?.read || ((name) => fetch(name));
+  const initial = read("./initial.json").then((r) => {
     if (!r.ok)
       throw new Error("Could not load the examples. Refresh to retry.");
     return r.json();
   });
-  const worker = new Worker("./worker.js");
+  const worker = window.offlineDesk?.worker() || new Worker("./worker.js");
   const pending = new Map();
   const status = document.getElementById("session-status");
   status.hidden = false;
@@ -52,7 +53,7 @@ window.demoRequest = (() => {
   let id = 0;
   return async (path, body) => {
     if (path === "/api/evaluation") {
-      const response = await fetch("./evaluation.json");
+      const response = await read("./evaluation.json");
       if (!response.ok) throw new Error("Could not load the comparison.");
       return response.json();
     }

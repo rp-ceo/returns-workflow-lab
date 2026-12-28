@@ -6,7 +6,11 @@ async function verify(page, url) {
   const submissions = [];
   const errors = [];
   page.on("request", (request) => {
-    if (request.method() !== "GET") submissions.push(request.url());
+    if (
+      request.method() !== "GET" ||
+      (url.startsWith("file:") && /^https?:/.test(request.url()))
+    )
+      submissions.push(request.url());
   });
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("requestfailed", (r) =>
@@ -16,7 +20,8 @@ async function verify(page, url) {
     if (m.type() === "error") console.error(m.text());
   });
   const response = await page.goto(url, { waitUntil: "domcontentloaded" });
-  assert.equal(response.status(), 200);
+  if (response) assert.equal(response.status(), 200);
+  else assert.ok(url.startsWith("file:"));
   await page.waitForFunction(
     () =>
       document
@@ -73,6 +78,7 @@ async function verify(page, url) {
   console.log("Same order, different message: damage review");
   await records.followReturn(page);
   await records.batch(page);
+  await records.checkForm(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click("[data-view=queue]");
   await page.locator("#case-rows tr").first().click();
@@ -92,6 +98,8 @@ async function run() {
   });
   try {
     const page = await browser.newPage();
+    if (process.argv[2].startsWith("file:"))
+      await page.context().setOffline(true);
     await verify(page, process.argv[2]);
   } finally {
     await browser.close();
