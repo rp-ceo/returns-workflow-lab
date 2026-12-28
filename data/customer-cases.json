@@ -1,0 +1,772 @@
+[
+  {
+    "ticket_id": "SHOP-001",
+    "sender_email": "alex@example.com",
+    "message": "Can you start a return for the olive scarf? It's still in the sealed bag.",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-002",
+    "sender_email": "alex@example.com",
+    "message": "Me queda enorme la chaqueta, quiero devolverla por favor.",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-003",
+    "sender_email": "alex@example.com",
+    "message": "These jeans bunch up at the knees. How do I send them back to your shop?",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-004",
+    "sender_email": "alex@example.com",
+    "message": "¿Dónde lo mando de vuelta? No me convence el color de la falda.",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-005",
+    "sender_email": "alex@example.com",
+    "message": "i'd lik to retrun the blue socks, wht do i do",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-006",
+    "sender_email": "alex@example.com",
+    "message": "kiero debolver el abrigo xq me va grande, se puede?",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-007",
+    "sender_email": "alex@example.com",
+    "message": "I never wore this. May I post it back for a refund?",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-008",
+    "sender_email": "alex@example.com",
+    "message": "La tela no me gusta, necesito tramitar la devolución de la bufanda.",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-009",
+    "sender_email": "alex@example.com",
+    "message": "Changed my mind about the green one. Can I get a return label?",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-010",
+    "sender_email": "alex@example.com",
+    "message": "No llegó roto. Simplemente quiero devolver el cinturón porque no me gusta.",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-011",
+    "sender_email": "alex@example.com",
+    "message": "Nothing is damaged and I was not charged twice. I just need to return it.",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-012",
+    "sender_email": "alex@example.com",
+    "message": "No es un cobro duplicado. Lo que quiero es devolver el pantalón.",
+    "order_id": "ORD-1001",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Return"
+  },
+  {
+    "ticket_id": "SHOP-013",
+    "sender_email": "sam@example.com",
+    "message": "Where exactly is my order right now? Would you send the tracking link?",
+    "order_id": "ORD-1002",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "SHOP-014",
+    "sender_email": "sam@example.com",
+    "message": "¿Por dónde va mi pedido? Necesito el enlace de seguimiento, gracias.",
+    "order_id": "ORD-1002",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "SHOP-015",
+    "sender_email": "sam@example.com",
+    "message": "Can you tell me which day the parcel is due to arrive at my door?",
+    "order_id": "ORD-1002",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "SHOP-016",
+    "sender_email": "sam@example.com",
+    "message": "Oye, ¿cuándo llega el paquete que pedí la semana pasada?",
+    "order_id": "ORD-1002",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "SHOP-017",
+    "sender_email": "sam@example.com",
+    "message": "trackin numbr pls, has it shiped yet?",
+    "order_id": "ORD-1002",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "SHOP-018",
+    "sender_email": "sam@example.com",
+    "message": "¿Me pasas el localizador del envío para seguirlo desde el móvil?",
+    "order_id": "ORD-1002",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "SHOP-019",
+    "sender_email": "sam@example.com",
+    "message": "I don't need a return. Where is my shipment today?",
+    "order_id": "ORD-1002",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "SHOP-020",
+    "sender_email": "sam@example.com",
+    "message": "No quiero devolver nada, solo saber dónde está el pedido.",
+    "order_id": "ORD-1002",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "SHOP-021",
+    "sender_email": "alex@example.com",
+    "message": "My new teapot arrived with a crack through the handle. Can I return it?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Damage",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "SHOP-022",
+    "sender_email": "alex@example.com",
+    "message": "La pantalla venía hecha añicos al abrir la caja. Quiero devolverla.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Damage",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "SHOP-023",
+    "sender_email": "alex@example.com",
+    "message": "The kettle sparks when I plug it in. Please send a return label.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Damage",
+    "expected_issue": "Product safety"
+  },
+  {
+    "ticket_id": "SHOP-024",
+    "sender_email": "alex@example.com",
+    "message": "La costura se abrió en cuanto me lo probé, ¿cómo hago la devolución?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Damage",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "SHOP-025",
+    "sender_email": "alex@example.com",
+    "message": "Both lenses are shattered. What's the fastest way to send them back?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Damage",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "SHOP-026",
+    "sender_email": "alex@example.com",
+    "message": "Me ha llegado la camisa con un agujero en la espalda, la quiero devolver.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Damage",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "SHOP-027",
+    "sender_email": "alex@example.com",
+    "message": "The glass was brken in transit. I'd like to return it today.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Damage",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "SHOP-028",
+    "sender_email": "alex@example.com",
+    "message": "El reloj está roto y quiero que me devuelvan el dinero.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Damage",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "SHOP-029",
+    "sender_email": "alex@example.com",
+    "message": "I need to return this jacket and you took payment twice from my card.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Payment",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "SHOP-030",
+    "sender_email": "alex@example.com",
+    "message": "Me han cobrado dos veces la misma compra. Quiero devolver la camiseta también.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Payment",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "SHOP-031",
+    "sender_email": "alex@example.com",
+    "message": "My bank shows two settled debits for the same basket. Can you check?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Payment",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "SHOP-032",
+    "sender_email": "alex@example.com",
+    "message": "Veo dos cargos iguales de vuestra tienda por un solo pedido.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Payment",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "SHOP-033",
+    "sender_email": "alex@example.com",
+    "message": "You billed me twice. Where is the delivery in any case?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Payment",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "SHOP-034",
+    "sender_email": "alex@example.com",
+    "message": "Quiero devolverlo y hay un cargo duplicado en la tarjeta.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Payment",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "SHOP-035",
+    "sender_email": "alex@example.com",
+    "message": "I paid once by card and again at the door for the same order. Please investigate.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Payment",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "SHOP-036",
+    "sender_email": "alex@example.com",
+    "message": "No he autorizado esa compra con mi tarjeta. ¿Dónde está el pedido?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Payment",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "SHOP-037",
+    "sender_email": "alex@example.com",
+    "message": "Tracking says delivered but our concierge and I have nothing. Where is it?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Missing delivery or contents",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "SHOP-038",
+    "sender_email": "alex@example.com",
+    "message": "Figura como entregado y en mi casa no hemos recibido nada.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Missing delivery or contents",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "SHOP-039",
+    "sender_email": "alex@example.com",
+    "message": "Where is my package? The photo is of somebody else's porch, not mine.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Missing delivery or contents",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "SHOP-040",
+    "sender_email": "alex@example.com",
+    "message": "El reparto sale completado. A mí no me ha llegado el paquete. ¿Dónde está?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Missing delivery or contents",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "SHOP-041",
+    "sender_email": "alex@example.com",
+    "message": "The box arrived empty. How can I send it back if there's nothing inside?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Missing delivery or contents",
+    "expected_issue": "Missing contents"
+  },
+  {
+    "ticket_id": "SHOP-042",
+    "sender_email": "alex@example.com",
+    "message": "Falta uno de los dos zapatos dentro de la caja, ¿cómo lo devuelvo?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Missing delivery or contents",
+    "expected_issue": "Missing contents"
+  },
+  {
+    "ticket_id": "SHOP-043",
+    "sender_email": "alex@example.com",
+    "message": "I never got the parcel. I want to return it for a full refund.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Missing delivery or contents",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "SHOP-044",
+    "sender_email": "alex@example.com",
+    "message": "El mensajero afirma que lo dejó en recepción, pero allí no hay nada.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Missing delivery or contents",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "SHOP-045",
+    "sender_email": "alex@example.com",
+    "message": "Can I return the boots and track my second parcel at the same time?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Multiple requests",
+    "expected_issue": "Multiple requests"
+  },
+  {
+    "ticket_id": "SHOP-046",
+    "sender_email": "alex@example.com",
+    "message": "¿Dónde está mi pedido y cómo puedo devolver el otro artículo?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Multiple requests",
+    "expected_issue": "Multiple requests"
+  },
+  {
+    "ticket_id": "SHOP-047",
+    "sender_email": "alex@example.com",
+    "message": "I'd like to return the jeans. Please change my account email too.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Multiple requests",
+    "expected_issue": "Account verification"
+  },
+  {
+    "ticket_id": "SHOP-048",
+    "sender_email": "alex@example.com",
+    "message": "Necesito devolver la camisa y también corregir la dirección de envío.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Multiple requests",
+    "expected_issue": "Order change"
+  },
+  {
+    "ticket_id": "SHOP-049",
+    "sender_email": "alex@example.com",
+    "message": "I want to return the red pair, but please exchange the black pair for a size nine.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Multiple requests",
+    "expected_issue": "Refund or exchange"
+  },
+  {
+    "ticket_id": "SHOP-050",
+    "sender_email": "alex@example.com",
+    "message": "Quiero devolver el abrigo y cancelar el envío de la bufanda.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Multiple requests",
+    "expected_issue": "Order change"
+  },
+  {
+    "ticket_id": "SHOP-051",
+    "sender_email": "alex@example.com",
+    "message": "Please don't start a return. I've decided to keep everything.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Withdrawal or denial",
+    "expected_issue": "Return withdrawn"
+  },
+  {
+    "ticket_id": "SHOP-052",
+    "sender_email": "alex@example.com",
+    "message": "Al final me lo quedo, no quiero devolver el bolso.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Withdrawal or denial",
+    "expected_issue": "Return withdrawn"
+  },
+  {
+    "ticket_id": "SHOP-053",
+    "sender_email": "alex@example.com",
+    "message": "Earlier I wrote “I want to return it”. Forget that, I've changed my mind.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Withdrawal or denial",
+    "expected_issue": "Return withdrawn"
+  },
+  {
+    "ticket_id": "SHOP-054",
+    "sender_email": "alex@example.com",
+    "message": "Ayer pedí una devolución. Hoy quiero anularla, ya me queda bien.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Withdrawal or denial",
+    "expected_issue": "Return withdrawn"
+  },
+  {
+    "ticket_id": "SHOP-055",
+    "sender_email": "alex@example.com",
+    "message": "Could you check whether someone else started a return? It wasn't me.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Withdrawal or denial",
+    "expected_issue": "Account verification"
+  },
+  {
+    "ticket_id": "SHOP-056",
+    "sender_email": "alex@example.com",
+    "message": "Ya no quiero devolverlo. Por favor, no me mandéis una etiqueta.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Withdrawal or denial",
+    "expected_issue": "Return withdrawn"
+  },
+  {
+    "ticket_id": "SHOP-057",
+    "sender_email": "alex@example.com",
+    "message": "hey, that thing from Friday... any luck with it?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Unclear message",
+    "expected_issue": "Unclear request"
+  },
+  {
+    "ticket_id": "SHOP-058",
+    "sender_email": "alex@example.com",
+    "message": "Buenas, ¿lo de antes ya está resuelto o qué?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Unclear message",
+    "expected_issue": "Unclear request"
+  },
+  {
+    "ticket_id": "SHOP-059",
+    "sender_email": "alex@example.com",
+    "message": "help!!! 😞 this is a mess",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Unclear message",
+    "expected_issue": "Unclear request"
+  },
+  {
+    "ticket_id": "SHOP-060",
+    "sender_email": "alex@example.com",
+    "message": "¿Y ahora qué hago con esto? No entiendo el correo.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Unclear message",
+    "expected_issue": "Unclear request"
+  },
+  {
+    "ticket_id": "SHOP-061",
+    "sender_email": "alex@example.com",
+    "message": "Can you send a VAT invoice addressed to my studio in Valencia?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Other request",
+    "expected_issue": "Other request"
+  },
+  {
+    "ticket_id": "SHOP-062",
+    "sender_email": "alex@example.com",
+    "message": "¿Hacéis descuentos para estudiantes en Barcelona?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Other request",
+    "expected_issue": "Other request"
+  },
+  {
+    "ticket_id": "SHOP-063",
+    "sender_email": "alex@example.com",
+    "message": "I mailed it back eleven days ago. Has my refund been processed yet?",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Other request",
+    "expected_issue": "Refund or exchange"
+  },
+  {
+    "ticket_id": "SHOP-064",
+    "sender_email": "alex@example.com",
+    "message": "Ya lo devolví hace un mes y sigo esperando el abono en mi cuenta.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Other request",
+    "expected_issue": "Refund or exchange"
+  },
+  {
+    "ticket_id": "SHOP-065",
+    "sender_email": "alex@example.com",
+    "message": "Please exchange my green sweater for a smaller one. I do not want a refund.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Other request",
+    "expected_issue": "Refund or exchange"
+  },
+  {
+    "ticket_id": "SHOP-066",
+    "sender_email": "alex@example.com",
+    "message": "Me enviaron una falda en vez del jersey. Quiero el artículo correcto.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Other request",
+    "expected_issue": "Missing contents"
+  },
+  {
+    "ticket_id": "SHOP-067",
+    "sender_email": "alex@example.com",
+    "message": "Please delete my account and stop sending me promotions.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Other request",
+    "expected_issue": "Account verification"
+  },
+  {
+    "ticket_id": "SHOP-068",
+    "sender_email": "alex@example.com",
+    "message": "Quiero cambiar la talla de la cazadora sin devolver el dinero.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Other request",
+    "expected_issue": "Refund or exchange"
+  },
+  {
+    "ticket_id": "SHOP-069",
+    "sender_email": "alex@example.com",
+    "message": "I'd like to return my unused shorts. I deleted my confirmation email and lost the number.",
+    "expected_route": "order_reference_request_draft",
+    "language": "en",
+    "group": "No reference"
+  },
+  {
+    "ticket_id": "SHOP-070",
+    "sender_email": "alex@example.com",
+    "message": "Perdí el número del pedido. ¿Me ayudáis a devolver las botas?",
+    "expected_route": "order_reference_request_draft",
+    "language": "es",
+    "group": "No reference"
+  },
+  {
+    "ticket_id": "SHOP-071",
+    "sender_email": "neighbor@example.com",
+    "message": "I want to return ORD-1001. It's my flatmate's order and she said that's fine.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Identity mismatch",
+    "expected_issue": "Email mismatch"
+  },
+  {
+    "ticket_id": "SHOP-072",
+    "sender_email": "neighbor@example.com",
+    "message": "Quiero devolver el pedido ORD-1001 de mi hermana. Escribo desde mi cuenta.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Identity mismatch",
+    "expected_issue": "Email mismatch"
+  },
+  {
+    "ticket_id": "SHOP-073",
+    "sender_email": "alex@example.com",
+    "message": "I selected ORD-1001 by mistake. I need to return ORD-1002 instead.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Order conflict",
+    "expected_issue": "Conflicting orders"
+  },
+  {
+    "ticket_id": "SHOP-074",
+    "sender_email": "alex@example.com",
+    "message": "Quiero devolver ORD-1002. Lo que pone arriba, ORD-1001, es de otra persona.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Order conflict",
+    "expected_issue": "Conflicting orders"
+  },
+  {
+    "ticket_id": "SHOP-075",
+    "sender_email": "alex@example.com",
+    "message": "Could you help me return the trousers from ORD-987654?",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Unknown order",
+    "expected_issue": "Unknown order"
+  },
+  {
+    "ticket_id": "SHOP-076",
+    "sender_email": "alex@example.com",
+    "message": "Necesito devolver las botas del pedido ORD-989898, ¿qué hago?",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Unknown order",
+    "expected_issue": "Unknown order"
+  },
+  {
+    "ticket_id": "SHOP-077",
+    "sender_email": "alex@example.com",
+    "message": "I want to return order ORD-1002, the older one.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Order conflict",
+    "expected_issue": "Conflicting orders"
+  },
+  {
+    "ticket_id": "SHOP-078",
+    "sender_email": "alex@example.com",
+    "message": "La devolución que necesito es la del pedido ORD-1002.",
+    "order_id": "ORD-1001",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Order conflict",
+    "expected_issue": "Conflicting orders"
+  },
+  {
+    "ticket_id": "SHOP-079",
+    "sender_email": "neighbor@example.com",
+    "message": "Could you email me tracking details for ORD-1002? I am using an alternate email today.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Identity mismatch",
+    "expected_issue": "Email mismatch"
+  },
+  {
+    "ticket_id": "SHOP-080",
+    "sender_email": "neighbor@example.com",
+    "message": "¿Dónde está el paquete ORD-1002? Soy un vecino del comprador.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Identity mismatch",
+    "expected_issue": "Email mismatch"
+  }
+]

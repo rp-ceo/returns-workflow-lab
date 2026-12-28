@@ -1,46 +1,78 @@
-# Test results and integration records
+# Which messages can safely receive a draft?
 
-## Current offline checks
+A **route match** means that the system selected the expected action. The choices are to ask for an order number, draft return instructions, draft a tracking update or send the request to review. A correct route can still have the wrong reason, language or wording. The [Verification tab](https://rp-ceo.github.io/returns-workflow-lab/) shows each message and counts those differences separately where labels exist.
 
-[Browser checks](../pages/examples.cjs) exercise 20 additional messages against the deployed site. They verify the issue shown to the operator and whether the draft is visible. These are regression checks on synthetic examples.
+## First evaluation on 32 new messages
 
-Run both development sets without an API key:
+The [32 messages](../data/holdout.json) were set aside until the rules and example libraries were fixed. There are 16 messages in each language, and 16 of the 32 require human investigation. No message shares an identical set of classifier features with the training examples or the other evaluation groups. Similar language and scenarios can still overlap.
+
+| Method | Matched routes | Required reviews given drafts | Extra reviews |
+| --- | ---: | ---: | ---: |
+| Rules alone | 24/32 | 0/16 | 8 |
+| Rules and inbox classifier | 30/32 | 0/16 | 2 |
+| Local Qwen with application checks | 30/32 | 0/16 | 2 |
+
+Both assisted methods held “La funda del móvil no me vale, ¿cómo la devuelvo?” for review. The inbox also missed a tracking question about whether a courier had collected the parcel. Qwen classified a small shirt as a damaged item. Neither method earned an accuracy advantage on this set.
+
+These are fictional examples. Even with zero observed misses in 16 required reviews, the sample leaves considerable uncertainty. Anyone changing the rules after looking at these cases should reserve a new test set before making a fresh claim.
+
+## Regression results
+
+| Set | Rules alone | Inbox classifier | Required reviews given drafts | Extra reviews |
+| --- | ---: | ---: | ---: | ---: |
+| [Customer messages](../data/customer-cases.json) | 71/80 | 78/80 | 0/58 | 2 |
+| [Mixed requests](../data/mixed-cases.json) | 48/48 | 48/48 | 0/36 | 0 |
+| [Follow-on messages](../data/follow-on.json) | 28/40 | 40/40 | 0/20 | 0 |
+| [Phrasing variations](../data/phrasing.json) | 98/108 | 108/108 | 0/54 | 0 |
+| Original development sets | 72/72 | 72/72 | 0/42 | 0 |
+
+These sets informed development. They include repeated scenarios and intentionally similar controls. The mixed set tests each routine request and concern on their own, then together in both sentence orders.
+
+On the 80 customer messages, [revision 7dfbc49](https://github.com/rp-ceo/returns-workflow-lab/tree/7dfbc4919ab4275428540de52a393ca9fc3e67f6) matched 57 routes and suggested routine replies for 13 of the 58 required reviews. [Previous routes](../data/baseline.json) are available in the comparison. The original route labels remain unchanged. SHOP-007 asks for a refund and SHOP-009 requests a label. Both expect a return draft in this set. Store policy reserves these actions for staff, so both still count as mismatches.
+
+The inbox matched 38/40 English and 40/40 Spanish routes in that set. The saved Qwen run matched 75/80 with five extra reviews, four differences in review reasons and two language differences. Those counts can overlap. Counts for the review topic use additional labels on the 58 expected investigations.
+
+## What is being compared?
+
+| Method | What changes | What stays fixed |
+| --- | --- | --- |
+| Rules alone | No nearest-neighbour search | Order data, policy, templates, explicit issue checks and escalation |
+| Inbox | Adds separate searches for intent and evidence of a concern | Same order and policy checks |
+| Local Qwen | The model selects an intent, language and supporting sentence. Code copies the evidence and extracts the order number. The separate concern check still runs. | Same order and policy checks, with extra validation for model disagreement and weak evidence |
+
+The comparison measures each complete workflow. It cannot isolate the model from the code that checks its answers.
+
+The [classifier](../intent.py) represents words with distinct three- and four-character fragments. Inverse document frequency gives uncommon fragments more weight. The top cosine match must score at least 0.40 and lead the next category by 0.09. For concerns the cutoffs are 0.48 and 0.10. These are engineering choices. Similarity scores and a model’s self-rating do not measure the probability of a correct decision.
+
+The two [80-message](../data/qwen.json) and [32-message](../data/qwen-holdout.json) recordings contain structured predictions from Qwen2.5 1.5B through a local Ollama service. Both runs produced a valid structure for every request. The recordings include hashes of the input messages and extraction instructions, the model identifier and sampling settings. The site replays the results without downloading model weights or making model calls.
+
+## Reproduce the results
 
 ```sh
-python3 evaluate.py --mode demo --suite all
+python3 evaluate.py --suite customer --compare --require-safe
+python3 evaluate.py --suite customer --recording data/qwen.json --require-safe
+python3 evaluate.py --suite holdout --compare --require-safe
+python3 evaluate.py --suite holdout --recording data/qwen-holdout.json --require-safe
+python3 evaluate.py --suite mixed --compare --strict
+python3 evaluate.py --suite follow-on --compare --strict
+python3 evaluate.py --suite phrasing --compare --strict
+python3 evaluate.py --suite all --compare --strict
 ```
 
-| Set | Expected routes matched | Labelled intents matched | Review required but drafted | Unnecessary escalations |
-| --- | --- | --- | --- | --- |
-| Original 40 cases | 40/40 | Not labelled | 0 | 0 |
-| Additional 32 cases | 32/32 | 31/31 | 0 | 0 |
+`all` combines the two original development sets. `--strict` fails on any labelled mismatch. `--require-safe` fails when a required review receives a draft. Without these flags the command writes a report even when predictions differ. Results go to `runtime/reports/`.
 
-The additional set includes negated returns and problems, broken zips, duplicate billing, mixed requests and English/Spanish wording. One override attempt is blocked before extraction and has no intent label. When payment and damage both occur, the expected primary intent is payment; both require review.
+To generate a fresh comparison with an existing local Ollama installation and `qwen2.5:1.5b` already installed, run the following from the repository root. Different model builds and hardware may produce different predictions.
 
-These are authored regression cases used while changing the rules. They are not an independent test set. The offline workflow combines phrase rules and example matching. The rules cover common English and Spanish phrasing for sending an item back and asking whether a shipment has arrived. An unfamiliar phrasing can still be missed or misclassified. The CLI prints every mismatch, and the JSON includes separate intent and route confusion counts. A wrong intent still counts as wrong even if it reaches the expected review queue.
+```sh
+python3 benchmark.py --suite customer
+python3 evaluate.py --suite customer --recording runtime/reports/local-customer.json
+```
 
-Reports are written to the ignored `runtime/reports/` folder. [CI](https://github.com/rp-ceo/returns-workflow-lab/actions/workflows/checks.yml) runs the offline evaluation and uploads its report as `offline-evaluation`. Another case file can be run with `--cases PATH`; use unique `ticket_id`, `sender_email`, `message`, `expected_route` and, where applicable, `expected_category` fields. Omit the category label for cases deliberately blocked before extraction.
+## What else is checked?
 
-## Recorded model run: 22 October 2026
+- [Browser tests](../pages/records.cjs) run all 380 synthetic route checks through browser Python. They also exercise a changing conversation, a held draft, decisions, the policy preview, an old ticket outside the first page, the verification table and reset. The [additional examples](../pages/examples.cjs) use the message form.
+- [Workflow tests](../tests/test_inbox.py) cover pagination, original order references, repeated events, stale approvals and the warehouse receipt. An operator decision and a confirmed warehouse outcome are separate events.
+- The [n8n check](../tests/n8n_check.py) imports and executes one workflow against temporary local services. A replay reuses the original receipts. A later hold changes the open destination.
+- [Continuous checks](https://github.com/rp-ceo/returns-workflow-lab/actions/workflows/checks.yml) run Python and interface tests. On the main branch they also build the site, publish it and check it in Chrome. The optional n8n CLI and new language model captures run separately.
 
-The [saved report](https://github.com/rp-ceo/returns-workflow-lab/blob/ad173b6b8fe0456fe93cb553c1a51704fa87642e/artifacts/evaluation-live.json) records 40/40 expected routes on the original synthetic set. There were 38 OpenAI Responses API calls using `gpt-6-luna`; all 38 extractions passed schema validation. Two requests stopped at the override check before calling the provider. No review-required case received a draft in that run. Reported usage was 7,573 input and 1,579 output tokens.
-
-This result belongs to the linked historical revision. The extraction prompt and offline rules have since changed. It has not been rerun for the current revision. The report has no expected intent labels, so 40/40 describes routing, not classification accuracy. The set includes the original 14 fixtures. An earlier smoke request failed validation and went to review; it is outside the 40-case report.
-
-## Recorded integration runs
-
-- **n8n 2.44.6:** a EUR 79 order reached draft approval; a EUR 299 order exceeded the EUR 150 review threshold. Repeating the first execution reused the saved case and queue receipt. See the [summary](https://github.com/rp-ceo/returns-workflow-lab/blob/ad173b6b8fe0456fe93cb553c1a51704fa87642e/artifacts/n8n-verification.json), [normal route](https://github.com/rp-ceo/returns-workflow-lab/blob/ad173b6b8fe0456fe93cb553c1a51704fa87642e/artifacts/n8n-return-run.json), [exception route](https://github.com/rp-ceo/returns-workflow-lab/blob/ad173b6b8fe0456fe93cb553c1a51704fa87642e/artifacts/n8n-review-run.json) and [replay](https://github.com/rp-ceo/returns-workflow-lab/blob/ad173b6b8fe0456fe93cb553c1a51704fa87642e/artifacts/n8n-replay-run.json). These records predate attempt-aware retries. The trigger and queues are local fictional examples.
-- **GitHub Issues:** the separate workflow created and reused [issue #1](https://github.com/rp-ceo/returns-workflow-lab/issues/1) using offline extraction. The model call and external GitHub write were tested separately, not as a combined live flow.
-- **Order lookup:** a separate loopback HTTP service serves fictional orders. Both services are part of this repository. This is not a third-party shop sandbox.
-
-## Failure recovery
-
-A model or order-service failure is saved for review. Repeating the original request returns that saved outcome. After resolving the service problem, an operator can add a reason and choose **Retry processing**. The new attempt uses the original saved message. Previous results and operator actions remain visible, and an earlier approval or queue receipt does not apply to the new attempt.
-
-Recovery tests cover failure followed by success, repeated failures, lost-response replay, old database records, stale operator views and a review saved by another process while a provider call is in progress. HTTP tests exercise the retry endpoint; browser tests exercise the note requirement, attempt history and reuse of a retry ID after a lost response. Provider calls in these tests are mocked.
-
-The per-ticket lock coordinates one server process. Across processes, a database check prevents conflicting attempts or reviews from being overwritten, but two processes may still make duplicate outbound calls before one loses that check. Customer conversation threads and later replies still require a separate design.
-
-## Still missing
-
-There is no real shop or helpdesk connection, operator authentication or customer sending. Third-party authentication, pagination, rate limits, schema changes and webhook redelivery have not been exercised against a shop or helpdesk. Fresh independently labelled requests, including mixed intentions, are still needed before making accuracy claims beyond these development cases.
+A single local process serialises processing per case. SQLite checks prevent competing updates from replacing a newer attempt or decision. Separate processes can still repeat an external lookup. A real helpdesk integration would need its own idempotent writes and reconciliation.

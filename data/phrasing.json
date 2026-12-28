@@ -1,0 +1,964 @@
+[
+  {
+    "ticket_id": "LANG-001",
+    "message": "Hi, could I return this navy jumper please?",
+    "group": "return",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-002",
+    "message": "They fit fine but the fabric isn't for me. How do I send these back?",
+    "group": "return",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-003",
+    "message": "Is it possible to return my belt even though the seal is intact?",
+    "group": "return",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-004",
+    "message": "Can you let me know how to mail my shoes back?",
+    "group": "return",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-005",
+    "message": "I want to return the coat, thanks for your help!",
+    "group": "return",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-006",
+    "message": "I need to send the item back because it's too narrow.",
+    "group": "return",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-007",
+    "message": "Will you send me the tracking details again?",
+    "group": "tracking",
+    "language": "en",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-008",
+    "message": "Any idea where my delivery is at the moment?",
+    "group": "tracking",
+    "language": "en",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-009",
+    "message": "When should my order get here?",
+    "group": "tracking",
+    "language": "en",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-010",
+    "message": "Can I see the status of my shipment online?",
+    "group": "tracking",
+    "language": "en",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-011",
+    "message": "What's the process to return my unused jacket?",
+    "group": "reference",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-012",
+    "message": "I lost the reference. Can you help me track my order?",
+    "group": "reference",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-013",
+    "message": "I'd like to return this fan as the plug has started to get dangerously hot.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-014",
+    "message": "Can I return my phone? The battery cover has lifted by itself.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-015",
+    "message": "Is there a tracking number? The bank took the money again last Tuesday.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "sam@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-016",
+    "message": "I need to return this coat. There's a long split along the side.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-017",
+    "message": "I want to return this, the item I ordered isn't in the box.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-018",
+    "message": "The tracking page says it was delivered but the photo shows another gate.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "sam@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-019",
+    "message": "My account was taken over, can you check the tracking for this order?",
+    "group": "review",
+    "language": "en",
+    "sender_email": "sam@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-020",
+    "message": "I want to return the watch. Never mind, my brother will use it.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-021",
+    "message": "Where is the delivery? Also want to change the shipping address.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "sam@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-022",
+    "message": "Is it possible to return this and have the refund go to another card?",
+    "group": "review",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-023",
+    "message": "I need a return for ORD-1001 or maybe ORD-1005, let me check.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-024",
+    "message": "Someone else bought this. I'd like to return it for them.",
+    "group": "review",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-025",
+    "message": "Buenas, ¿puedo devolver el bolso que me compré?",
+    "group": "return",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-026",
+    "message": "Solo quiero devolver los zapatos por la talla.",
+    "group": "return",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-027",
+    "message": "Necesito tramitar la devolución del vestido sin estrenar.",
+    "group": "return",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-028",
+    "message": "¿Tenéis un minuto para decirme cómo mandar esto de vuelta?",
+    "group": "return",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-029",
+    "message": "Me queda muy grande el jersey. ¿Cómo lo devuelvo?",
+    "group": "return",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-030",
+    "message": "No está dañado. Quiero devolver el pantalón.",
+    "group": "return",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-031",
+    "message": "Por favor, ¿me podéis pasar el número de seguimiento?",
+    "group": "tracking",
+    "language": "es",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-032",
+    "message": "¿Cuándo llega mi envío a casa?",
+    "group": "tracking",
+    "language": "es",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-033",
+    "message": "¿Sabéis si ha salido ya del almacén?",
+    "group": "tracking",
+    "language": "es",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-034",
+    "message": "¿Podéis revisar dónde está mi paquete ahora mismo?",
+    "group": "tracking",
+    "language": "es",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-035",
+    "message": "Necesito devolver mi gorro, ¿me ayudáis?",
+    "group": "reference",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-036",
+    "message": "No encuentro el número del pedido. ¿Podéis comprobar el seguimiento?",
+    "group": "reference",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-037",
+    "message": "Quiero devolver la cafetera porque me dio una descarga eléctrica.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-038",
+    "message": "El altavoz desprende un olor rarísimo. Quiero devolverlo.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-039",
+    "message": "¿Me dais el seguimiento? El importe se me ha descontado dos veces.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "sam@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-040",
+    "message": "Quiero devolver la cartera, el cierre se ha soltado.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-041",
+    "message": "Pido una devolución porque solo me han enviado uno de los dos zapatos.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-042",
+    "message": "El seguimiento dice entregado y no hay nada en mi buzón.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "sam@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-043",
+    "message": "Nunca hice este pedido, pero ¿por qué tengo un número de seguimiento?",
+    "group": "review",
+    "language": "es",
+    "sender_email": "sam@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-044",
+    "message": "Necesito devolver el abrigo. Espera, al final me lo quedo.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-045",
+    "message": "¿Dónde está mi paquete? Necesito modificar el domicilio de entrega.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "sam@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-046",
+    "message": "¿Puedo devolver este artículo a cambio de una talla más?",
+    "group": "review",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-047",
+    "message": "No sé si devolver el ORD-1006 o el ORD-1001.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-048",
+    "message": "Quiero devolver el pedido de una amiga que vive en otro país.",
+    "group": "review",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-049",
+    "language": "en",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "How do I return my blue cap, please?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-050",
+    "language": "es",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "¿Puedo devolver la gorra azul de mi pedido?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-051",
+    "language": "en",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "My new loafers are far too tight. How do I mail them back?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-052",
+    "language": "es",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "Las zapatillas me van pequeñas. ¿Os las puedo mandar de vuelta?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-053",
+    "language": "en",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "I'd like to start a return on the entire order.",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-054",
+    "language": "es",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "¿Me indicáis los pasos para una devolución completa?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-055",
+    "language": "en",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "I ordered a medium and it doesn't fit. Could this go back?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-056",
+    "language": "es",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "La sudadera no me queda bien. Necesito devolverla.",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-057",
+    "language": "en",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "Mind telling me how to send this back? It's brand new.",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-058",
+    "language": "es",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "¿Cómo os envío de vuelta esta camiseta sin usar?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-059",
+    "language": "en",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "Need a retrun for the unopened pack.",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-060",
+    "language": "es",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "Me equivoqué de talla, ¿cómo puedo debolverlo?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-061",
+    "language": "en",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "Do you allow a return if the tags are still attached?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-062",
+    "language": "es",
+    "group": "return",
+    "sender_email": "alex@example.com",
+    "message": "¿Admitís la devolución de un vestido si conserva todas las etiquetas?",
+    "expected_route": "return_instructions_draft",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-063",
+    "language": "en",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "Could I get an update on my delivery?",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-064",
+    "language": "es",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "¿Me dais una actualización del estado del pedido?",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-065",
+    "language": "en",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "Where is the truck with my order?",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-066",
+    "language": "es",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "¿Por dónde anda el paquete ahora mismo?",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-067",
+    "language": "en",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "Any chance you know the estimated arrival date?",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-068",
+    "language": "es",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "¿Para qué fecha calculáis que llegará el envío?",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-069",
+    "language": "en",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "What's the tracking number for the jacket?",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-070",
+    "language": "es",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "¿Me puedes enviar el enlace de seguimiento del abrigo?",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-071",
+    "language": "en",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "Is my order already on its way?",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-072",
+    "language": "es",
+    "group": "tracking",
+    "sender_email": "sam@example.com",
+    "message": "Quiero saber si mi pedido ya está de camino.",
+    "expected_route": "tracking_update_draft",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-073",
+    "language": "en",
+    "group": "reference",
+    "sender_email": "alex@example.com",
+    "message": "Hi! Where is my parcel right now?",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-074",
+    "language": "es",
+    "group": "reference",
+    "sender_email": "alex@example.com",
+    "message": "Hola, ¿dónde está mi envío?",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-075",
+    "language": "en",
+    "group": "reference",
+    "sender_email": "alex@example.com",
+    "message": "What do I need to do to return a pair of trainers?",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-076",
+    "language": "es",
+    "group": "reference",
+    "sender_email": "alex@example.com",
+    "message": "¿Qué debo hacer para devolver unas deportivas?",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-077",
+    "language": "en",
+    "group": "reference",
+    "sender_email": "alex@example.com",
+    "message": "How do I send it back if I misplaced the number?",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-078",
+    "language": "es",
+    "group": "reference",
+    "sender_email": "alex@example.com",
+    "message": "¿Puedo devolver el artículo sin el número de pedido?",
+    "expected_route": "order_reference_request_draft"
+  },
+  {
+    "ticket_id": "LANG-079",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "I want to return the charger. It sparked inside the socket.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-080",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "¿Cómo devuelvo el secador? Sale humo del mango.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-081",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "The jeans have a tear across the knee, how can I return them?",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-082",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Quiero devolver el abrigo, tiene un agujero en el bolsillo.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-083",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "You charged my card twice for these boots, how can I send them back?",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-084",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "En el banco me aparecen dos pagos por el bolso que quiero devolver.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-085",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "I'd like a return but I think that someone used my account without permission.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-086",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Quisiera devolverlo, aunque alguien ha cambiado mi correo sin mi permiso.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-087",
+    "language": "en",
+    "group": "review",
+    "sender_email": "sam@example.com",
+    "message": "Can you send me tracking? The delivery image is of the wrong building.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-088",
+    "language": "es",
+    "group": "review",
+    "sender_email": "sam@example.com",
+    "message": "¿Dónde está el pedido? La firma que consta no es mía.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-089",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "The mailer was empty when I opened it. How do I return it?",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-090",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Quiero devolver el paquete porque solo llegó una parte.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-091",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Please return the jeans and let me know where the jacket is.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-092",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Quiero devolver la camisa y necesito el seguimiento de mi otro pedido.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-093",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "The return is for my sister's order. She gave me permission.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-094",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Quiero tramitar la devolución del pedido de mi padre.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-095",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Can you turn my return into an exchange?",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-096",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "¿Puedo cambiarlo por otro color en vez de devolverlo?",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-097",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "How do I return the jacket? Please arrange a pickup.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-098",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Necesito devolver un abrigo. ¿Se puede organizar una recogida?",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-099",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "I want a return. Please stop the return, I found a use for it.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-100",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Quiero devolverlo. Al final he decidido quedármelo.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-101",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Please send me the return label again.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-102",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "¿Podéis reenviarme la etiqueta de la devolución?",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-103",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Return the item on ORD-1005, I entered the wrong order earlier.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-104",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Necesito devolver el pedido ORD-1003, me equivoqué al introducirlo.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-105",
+    "language": "en",
+    "group": "review",
+    "sender_email": "sam@example.com",
+    "message": "I need to change my address before the parcel arrives. Can I get tracking?",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-106",
+    "language": "es",
+    "group": "review",
+    "sender_email": "sam@example.com",
+    "message": "¿Dónde está mi paquete? Tengo que actualizar la dirección de entrega.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1002"
+  },
+  {
+    "ticket_id": "LANG-107",
+    "language": "en",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Can you put me through to a supervisor about my return?",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  },
+  {
+    "ticket_id": "LANG-108",
+    "language": "es",
+    "group": "review",
+    "sender_email": "alex@example.com",
+    "message": "Necesito hablar con una persona sobre la devolución.",
+    "expected_route": "human_review",
+    "order_id": "ORD-1001"
+  }
+]

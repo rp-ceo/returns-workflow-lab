@@ -1,12 +1,14 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
+const records = require("./records.cjs");
 
 async function verify(page, url) {
   const submissions = [];
+  const errors = [];
   page.on("request", (request) => {
     if (request.method() !== "GET") submissions.push(request.url());
   });
-  page.on("pageerror", (error) => console.error(error.message));
+  page.on("pageerror", (error) => errors.push(error.message));
   page.on("requestfailed", (r) =>
     console.error(r.url(), r.failure().errorText),
   );
@@ -28,6 +30,8 @@ async function verify(page, url) {
   assert.ok(count > 0);
   console.log("Public inbox ready:", count, "examples");
   assert.match(await page.innerText("#intent-evidence"), /Text classifier/);
+  await records.verifyReports(page);
+  await records.holdDraft(page);
   await page.click("#compare");
   await page.fill("#limit", "299");
   await page.locator("#changes .change").first().waitFor();
@@ -59,6 +63,7 @@ async function verify(page, url) {
   assert.equal(await page.locator("#case-rows tr").count(), count + 2);
   await require("./examples.cjs")(page);
   await page.click('[data-status="all"]');
+  await page.fill("#search", "TRY-001");
   await page.click('tr[data-key="demo:TRY-001"]');
   await page.click("#rewrite");
   await page.click('[data-text*="hole in the lining"]');
@@ -66,6 +71,8 @@ async function verify(page, url) {
   await page.locator("#request-dialog").waitFor({ state: "hidden" });
   assert.equal(await page.innerText("#case-title"), "Damaged item");
   console.log("Same order, different message: damage review");
+  await records.followReturn(page);
+  await records.batch(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click("[data-view=queue]");
   await page.locator("#case-rows tr").first().click();
@@ -75,6 +82,7 @@ async function verify(page, url) {
   await page.waitForSelector("#case-rows tr");
   assert.equal(await page.locator("#case-rows tr").count(), count);
   assert.deepEqual(submissions, []);
+  assert.deepEqual(errors, []);
   console.log("Mobile navigation and reset passed. No form data posted.");
 }
 async function run() {
@@ -89,7 +97,9 @@ async function run() {
     await browser.close();
   }
 }
-run().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+module.exports = verify;
+if (require.main === module)
+  run().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });

@@ -7,6 +7,9 @@ import re
 import sqlite3
 from datetime import datetime, timezone
 
+import inbox
+from signals import fold
+from decisions import DESTINATIONS, check_dispatch, next_review
 from workflow import (
     TicketConflict,
     process_ticket,
@@ -19,13 +22,6 @@ from workflow import (
 class Operations:
     def __init__(self, store):
         self.store = store
-        with closing(sqlite3.connect(store.path)) as db, db:
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS ops_events ("
-                "event_id TEXT PRIMARY KEY, run_key TEXT NOT NULL, "
-                "payload_hash TEXT NOT NULL, event TEXT NOT NULL, "
-                "created_at TEXT NOT NULL)"
-            )
 
     def _base(self, db, mode, ticket_id):
         key = ticket_key(mode, ticket_id)
@@ -43,46 +39,114 @@ class Operations:
             )
         ]
 
+    @staticmethod
+    def _compose(result, events, attempts):
+        review, dispatch = inbox.status(result, events)
+        return dict(
+            result,
+            attempt=result.get("attempt", 1),
+            can_reprocess=processing_failed(result),
+            attempts=attempts,
+            activity=events,
+            review=review,
+            dispatch=dispatch,
+            destination=DESTINATIONS.get(review["state"]),
+            issue_name=inbox.issue_for(result),
+        )
+
+    @classmethod
+    def _read(cls, db, keys=None, *, brief=False):
+        if keys == []:
+            return []
+        args = keys or []
+        where = (
+            (" WHERE run_key IN (" + ",".join("?" for _ in keys) + ")") if keys else ""
+        )
+        runs = {
+            key: json.loads(raw)
+            for key, raw in db.execute(
+                "SELECT run_key,result FROM runs"
+                + where
+                + " ORDER BY created_at DESC,run_key",
+                args,
+            )
+        }
+        events = {}
+        for key, raw in db.execute(
+            "SELECT run_key,event FROM ops_events"
+            + where
+            + " ORDER BY run_key,created_at,event_id",
+            args,
+        ):
+            events.setdefault(key, []).append(json.loads(raw))
+        attempts = {}
+        if not brief or any(run.get("attempt", 1) > 1 for run in runs.values()):
+            for key, raw in db.execute(
+                "SELECT run_key,result FROM run_attempts"
+                + where
+                + " ORDER BY run_key,attempt",
+                args,
+            ):
+                entry = json.loads(raw)
+                if brief:
+                    entry = {
+                        name: entry.get(name)
+                        for name in ("attempt", "created_at", "route", "reason")
+                    }
+                attempts.setdefault(key, []).append(entry)
+        return [
+            cls._compose(runs[k], events.get(k, []), attempts.get(k, []))
+            for k in (keys or runs)
+            if k in runs
+        ]
+
     def decorate(self, result):
-        attempt = result.get("attempt", 1)
         key = ticket_key(result["mode"], result["ticket_id"])
-        with closing(sqlite3.connect(self.store.path)) as db, db:
+        with closing(sqlite3.connect(self.store.path)) as db:
+            db.execute("BEGIN")
             events = self._events(db, key)
             attempts = [
-                json.loads(row[0])
-                for row in db.execute(
+                json.loads(raw)
+                for (raw,) in db.execute(
                     "SELECT result FROM run_attempts WHERE run_key=? ORDER BY attempt",
                     (key,),
                 )
             ]
-        review = {
-            "state": (
-                "needs_review" if result["route"] == "human_review" else "draft_ready"
-            ),
-            "revision": 0,
-            "note": "",
-            "draft": result["draft"],
-        }
-        dispatch = None
-        for event in events:
-            if event.get("attempt", 1) != attempt:
-                continue
-            if event["kind"] == "review":
-                review = event["review"]
-            elif event["kind"] == "dispatch":
-                dispatch = event
-        return dict(
-            result,
-            attempt=attempt,
-            can_reprocess=processing_failed(result),
-            attempts=attempts or [dict(result, attempt=attempt)],
-            activity=events,
-            review=review,
-            dispatch=dispatch,
+        return self._compose(
+            result, events, attempts or [dict(result, attempt=result.get("attempt", 1))]
         )
 
     def list_runs(self):
-        return [self.decorate(result) for result in self.store.list_runs()]
+        with closing(sqlite3.connect(self.store.path)) as db:
+            db.execute("BEGIN")
+            return self._read(db)
+
+    def page(self, filters=None):
+        with closing(sqlite3.connect(self.store.path)) as db:
+            db.execute("BEGIN")
+            keys, page = inbox.select_page(db, filters or {})
+            return {"runs": self._read(db, keys, brief=True), "page": page}
+
+    def get(self, payload):
+        key = ticket_key(payload.get("mode"), payload.get("ticket_id"))
+        with closing(sqlite3.connect(self.store.path)) as db:
+            db.execute("BEGIN")
+            rows = self._read(db, [key])
+        if not rows:
+            raise ValueError("No case with this ID.")
+        return rows[0]
+
+    def preview(self, limit):
+        return inbox.preview(self.store.path, limit)
+
+    def handoffs(self):
+        with closing(sqlite3.connect(self.store.path)) as db:
+            return [
+                json.loads(row[0])
+                for row in db.execute(
+                    "SELECT receipt FROM handoffs ORDER BY created_at DESC, run_key LIMIT 20"
+                )
+            ]
 
     @staticmethod
     def _identity(payload, kind):
@@ -152,68 +216,28 @@ class Operations:
                 "attempt": attempt,
                 "created_at": now,
             }
-            if kind == "dispatch":
-                target = (
-                    "exceptions"
-                    if result["route"] == "human_review"
-                    else "draft_approval"
-                )
-                if (
-                    payload.get("destination") != target
-                    or payload.get("source") != "n8n"
-                ):
-                    raise ValueError(
-                        "The dispatch destination must match the saved decision."
-                    )
+            events = self._events(db, key)
+            current, _ = inbox.status(result, events)
+            if kind == "ack":
+                self._check_revision(payload, events, attempt)
+                event.update(detail=payload["message"].strip())
+            elif kind == "dispatch":
+                target = check_dispatch(payload, current)
                 event.update(
                     source="n8n",
                     destination=target,
-                    detail="n8n routed this saved outcome to " + target + ".",
+                    detail="n8n routed this decision to " + target + ".",
                 )
             else:
-                revision = self._check_revision(payload, self._events(db, key), attempt)
-                note = payload.get("note", "")
-                draft = payload.get("draft", result["draft"])
-                action = payload.get("action")
-                if not isinstance(note, str) or len(note) > 1500:
-                    raise ValueError("The note must be text, up to 1500 characters.")
-                if action == "approve_draft":
-                    if result["route"] == "human_review" or not result["draft"]:
-                        raise ValueError(
-                            "An exception cannot be approved as an automatic draft."
-                        )
-                    if (
-                        not isinstance(draft, str)
-                        or not 1 <= len(draft.strip()) <= 4000
-                    ):
-                        raise ValueError("A non-empty draft is required.")
-                    state = "approved"
-                elif action == "mark_reviewed":
-                    if result["route"] != "human_review" or not note.strip():
-                        raise ValueError(
-                            "Reviewing an exception requires a note describing the next step."
-                        )
-                    state = "reviewed"
-                elif action == "hold":
-                    if not note.strip():
-                        raise ValueError(
-                            "Explain why the case needs further investigation."
-                        )
-                    state = "needs_review"
-                else:
-                    raise ValueError("Unknown review action.")
+                revision = self._check_revision(payload, events, attempt)
+                review = next_review(payload, result, current, revision)
                 event.update(
                     actor="Demo operator",
-                    action=action,
-                    detail=note.strip()
-                    or "Response draft approved for sending; nothing sent.",
-                    review={
-                        "state": state,
-                        "revision": revision + 1,
-                        "note": note.strip(),
-                        "draft": draft,
-                    },
+                    action=payload["action"],
+                    detail=review["note"] or "Draft approved. Nothing sent.",
+                    review=review,
                 )
+            inbox.index_run(db, key, result, [*events, event])
             db.execute(
                 "INSERT INTO ops_events VALUES (?,?,?,?,?)",
                 (event_id, key, digest, json.dumps(event), now),
@@ -240,24 +264,48 @@ class Operations:
         return dict(json.loads(result[0]), replayed=True)
 
     def reprocess(self, payload, **options):
-        event_id, digest, key = self._identity(payload, "reprocess")
+        return self._update(payload, "reprocess", **options)
+
+    def follow_up(self, payload, **options):
+        text = payload.get("message") if isinstance(payload, dict) else None
+        if isinstance(text, str) and len(text) <= 100 and is_thanks(text):
+            if set(payload) != {
+                "mode",
+                "ticket_id",
+                "event_id",
+                "expected_attempt",
+                "expected_revision",
+                "message",
+            }:
+                raise ValueError("Use the current case and the original shopper.")
+            event = self._record(payload, "ack")
+            with closing(sqlite3.connect(self.store.path)) as db:
+                _, latest = self._base(db, payload["mode"], payload["ticket_id"])
+            return dict(latest, acknowledged=True, replayed=event["replayed"])
+        return self._update(payload, "followup", **options)
+
+    def _update(self, payload, kind, **options):
+        event_id, digest, key = self._identity(payload, kind)
+        reply = kind == "followup"
+        field = "message" if reply else "note"
         fields = {
             "event_id",
             "ticket_id",
             "mode",
             "expected_attempt",
             "expected_revision",
-            "note",
+            field,
         }
         if set(payload) != fields:
             raise ValueError(
-                "Retry needs identifiers, attempt, review revision and a note."
+                "Supply only the case, mode, event ID, current attempt, revision and "
+                + field
+                + "."
             )
-        note = payload.get("note")
-        if not isinstance(note, str) or not 1 <= len(note.strip()) <= 1500:
-            raise ValueError(
-                "Explain why processing should be retried (1-1500 characters)."
-            )
+        note = payload[field]
+        maximum = 4000 if reply else 1500
+        if not isinstance(note, str) or not 1 <= len(note.strip()) <= maximum:
+            raise ValueError(f"Enter a {field} of 1 to {maximum} characters.")
         with ticket_lock(self.store.path, key):
             with closing(sqlite3.connect(self.store.path)) as db:
                 replay = self._retry_replay(db, event_id, digest)
@@ -266,25 +314,65 @@ class Operations:
                 _, previous = self._base(db, payload["mode"], payload["ticket_id"])
                 self._check_attempt(payload, previous)
                 old_attempt = previous.get("attempt", 1)
-                self._check_revision(payload, self._events(db, key), old_attempt)
-                if not processing_failed(previous):
+                history = self._events(db, key)
+                self._check_revision(payload, history, old_attempt)
+                current, _ = inbox.status(previous, history)
+                if not reply and not processing_failed(previous):
                     raise ValueError(
                         "Only a model or order-service failure can be retried."
                     )
-
-            # No database lock is held while calling the model or order service.
-            result = process_ticket(previous["ticket"], previous["mode"], **options)
+            ticket = dict(previous["ticket"])
+            messages = list(
+                previous.get("messages")
+                or [{"text": ticket["message"], "at": previous["created_at"]}]
+            )
+            if reply:
+                messages.append(
+                    {"text": note.strip(), "at": datetime.now(timezone.utc).isoformat()}
+                )
+                ticket["message"] = "\n".join(m["text"] for m in messages)
+                if len(ticket["message"]) > 4000:
+                    raise ValueError(
+                        "The thread exceeds 4,000 characters. Keep this case with the team."
+                    )
+            result = process_ticket(ticket, previous["mode"], **options)
+            result["messages"] = messages
+            if (
+                reply
+                and result["draft"]
+                and current["state"] == "needs_review"
+                and (previous["draft"] or previous.get("issue") == "On hold")
+            ):
+                result.update(
+                    draft=None,
+                    route="human_review",
+                    issue_name="On hold",
+                    issue="On hold",
+                    reason="The previous draft was put on hold. Check the new reply before proceeding.",
+                )
+                result["trace"] = [
+                    step
+                    for step in result["trace"]
+                    if step["step"] not in ("Route request", "Save outcome")
+                ]
+                result["trace"].append(
+                    {"step": "Keep on hold", "detail": result["reason"]}
+                )
             result["attempt"] = old_attempt + 1
             now = datetime.now(timezone.utc).isoformat()
             event = {
                 "event_id": event_id,
                 "ticket_id": previous["ticket_id"],
                 "mode": previous["mode"],
-                "kind": "reprocess",
+                "kind": kind,
                 "from_attempt": old_attempt,
                 "attempt": result["attempt"],
                 "created_at": now,
-                "detail": note.strip(),
+                "detail": (
+                    "Customer replied. The previous decision is no longer current."
+                    if reply
+                    else note.strip()
+                ),
             }
             with closing(sqlite3.connect(self.store.path, timeout=30)) as db, db:
                 db.execute("BEGIN IMMEDIATE")
@@ -296,7 +384,6 @@ class Operations:
                     raise TicketConflict(
                         "Processing changed elsewhere. Refresh this case."
                     )
-                # A second server process may have recorded a review during the call.
                 self._check_revision(payload, self._events(db, key), old_attempt)
                 db.execute(
                     "INSERT OR IGNORE INTO run_attempts VALUES (?,?,?)",
@@ -314,6 +401,7 @@ class Operations:
                     "INSERT INTO ops_events VALUES (?,?,?,?,?)",
                     (event_id, key, digest, json.dumps(event), now),
                 )
+                inbox.index_run(db, key, result)
             return dict(result, replayed=False)
 
     def review(self, payload):
@@ -321,3 +409,15 @@ class Operations:
 
     def dispatch(self, payload):
         return self._record(payload, "dispatch")
+
+
+def is_thanks(text):
+    line = fold(text).strip(" \n.!¡,🙏👍")
+    return bool(
+        re.fullmatch(
+            r"(?:(?:ok(?:ay)?|great|perfect|vale|perfecto|genial)[!,.\s]+)?"
+            r"(?:(?:thank you|thanks|thx)(?: so much| a lot| very much| for (?:the|your) help)?|"
+            r"(?:muchas |mil )?gracias(?: por (?:tu|la|su) ayuda)?)",
+            line,
+        )
+    )

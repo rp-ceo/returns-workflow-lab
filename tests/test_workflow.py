@@ -150,7 +150,10 @@ class WorkflowTests(unittest.TestCase):
             ),
         )
         with (
-            patch.dict("os.environ", {"OPENAI_API_KEY": "sk-test-placeholder"}),
+            patch.dict(
+                "os.environ",
+                {"RETURNOPS_LIVE": "1", "OPENAI_API_KEY": "sk-test-placeholder"},
+            ),
             patch("workflow.urllib.request.urlopen", side_effect=error),
         ):
             result = process_ticket(self.ticket, "live")
@@ -171,7 +174,10 @@ class WorkflowTests(unittest.TestCase):
             ),
         )
         with (
-            patch.dict("os.environ", {"OPENAI_API_KEY": "sk-test-placeholder"}),
+            patch.dict(
+                "os.environ",
+                {"RETURNOPS_LIVE": "1", "OPENAI_API_KEY": "sk-test-placeholder"},
+            ),
             patch("workflow.urllib.request.urlopen", side_effect=error),
         ):
             result = process_ticket(self.ticket, "live")
@@ -195,7 +201,11 @@ class WorkflowTests(unittest.TestCase):
         with (
             patch.dict(
                 "os.environ",
-                {"OPENAI_API_KEY": "sk-test-placeholder", "OPENAI_MODEL": "gpt-6-luna"},
+                {
+                    "RETURNOPS_LIVE": "1",
+                    "OPENAI_API_KEY": "sk-test-placeholder",
+                    "OPENAI_MODEL": "gpt-5.4-mini",
+                },
             ),
             patch(
                 "workflow.urllib.request.urlopen",
@@ -218,7 +228,10 @@ class WorkflowTests(unittest.TestCase):
             "output": [],
         }
         with (
-            patch.dict("os.environ", {"OPENAI_API_KEY": "sk-test-placeholder"}),
+            patch.dict(
+                "os.environ",
+                {"RETURNOPS_LIVE": "1", "OPENAI_API_KEY": "sk-test-placeholder"},
+            ),
             patch(
                 "workflow.urllib.request.urlopen",
                 return_value=io.BytesIO(json.dumps(body).encode()),

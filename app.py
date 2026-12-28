@@ -7,13 +7,18 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from operations import Operations
+from evaluate import scorecards
 from shop_api import ShopClient
-from workflow import ROOT, Store, TicketConflict, load_data, load_tickets
+from workflow import ROOT, Store, TicketConflict, load_data, load_samples, load_tickets
 
 STATIC_FILES = {
     "/": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
     "/app.js": ("app.js", "application/javascript"),
+    "/pilot.js": ("pilot.js", "application/javascript"),
+    "/queue.js": ("queue.js", "application/javascript"),
+    "/conversation.js": ("conversation.js", "application/javascript"),
+    "/verification.js": ("verification.js", "application/javascript"),
 }
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; "
@@ -44,7 +49,10 @@ class Application:
     def has_live_model(self):
         if self.live_available is not None:
             return self.live_available
-        return bool(os.environ.get("OPENAI_API_KEY"))
+        return (
+            bool(os.environ.get("OPENAI_API_KEY"))
+            and os.environ.get("RETURNOPS_LIVE") == "1"
+        )
 
     def processing_options(self, mode):
         options = {}
@@ -64,19 +72,11 @@ class Application:
 
     def state(self):
         policy, orders = load_data()
-        runs = self.ops.list_runs()
-        receipts = [
-            {
-                "ticket_id": run["ticket_id"],
-                "destination": run["dispatch"]["destination"],
-                "created_at": run["dispatch"]["created_at"],
-            }
-            for run in runs
-            if run["dispatch"]
-        ]
+        queue = self.ops.page()
+        receipts = self.ops.handoffs()
         report = self.reports_dir / "evaluation-live.json"
         try:
-            evaluation = json.loads(report.read_text())
+            evaluation = json.loads(report.read_text(encoding="utf-8"))
             if not isinstance(evaluation, dict) or not isinstance(
                 evaluation.get("cases"), list
             ):
@@ -85,8 +85,8 @@ class Application:
             evaluation = None
         return {
             "policy": policy,
-            "runs": runs,
-            "samples": load_tickets(),
+            **queue,
+            "samples": load_samples(),
             "live_available": self.has_live_model(),
             "order_count": len(orders),
             "order_source": "Sandbox HTTP API" if self.shop else "Local fixtures",
@@ -117,12 +117,16 @@ class Handler(BaseHTTPRequestHandler):
             route = urlparse(self.path).path
             if route == "/api/state":
                 return self.reply(self.application.state())
+            if route == "/api/evaluation":
+                return self.reply(scorecards())
             if route == "/api/workflow":
                 path = ROOT / "automation/n8n/returns-triage.json"
-                return self.reply(json.loads(path.read_text()))
+                return self.reply(json.loads(path.read_text(encoding="utf-8")))
             if route in STATIC_FILES:
                 name, kind = STATIC_FILES[route]
-                return self.reply((ROOT / "web" / name).read_text(), content_type=kind)
+                return self.reply(
+                    (ROOT / "web" / name).read_text(encoding="utf-8"), content_type=kind
+                )
             return self.reply({"error": "Not found"}, 404)
         except Exception:
             return self.reply({"error": "The request could not be completed."}, 500)
@@ -149,11 +153,22 @@ class Handler(BaseHTTPRequestHandler):
             payload = self.read_payload()
             route = urlparse(self.path).path
             app = self.application
+            if route == "/api/queue":
+                return self.reply(app.ops.page(payload))
+            if route == "/api/case":
+                return self.reply(app.ops.get(payload))
+            if route == "/api/preview":
+                return self.reply(app.ops.preview(payload.get("limit")))
             if route == "/api/review":
                 return self.reply(app.ops.review(payload))
             if route == "/api/dispatch":
                 return self.reply(app.ops.dispatch(payload))
-            if route not in ("/api/process", "/api/demo", "/api/reprocess"):
+            if route not in (
+                "/api/process",
+                "/api/demo",
+                "/api/reprocess",
+                "/api/followup",
+            ):
                 return self.reply({"error": "Not found"}, 404)
             mode = payload.get("mode", "demo")
             if mode not in ("demo", "live"):
@@ -164,6 +179,9 @@ class Handler(BaseHTTPRequestHandler):
                 )
             if route == "/api/process":
                 return self.reply(app.process(payload.get("ticket"), mode))
+            if route == "/api/followup":
+                run = app.ops.follow_up(payload, **app.processing_options(mode))
+                return self.reply(app.ops.decorate(run))
             if route == "/api/reprocess":
                 return self.reply(app.reprocess(payload, mode))
             if mode != "demo":
@@ -185,7 +203,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({"error": "The request could not be completed."}, 500)
 
     def log_message(self, format, *args):
-        # Do not put customer text or credentials in access logs.
         pass
 
 

@@ -173,7 +173,6 @@ class RecoveryTests(unittest.TestCase):
 
     def test_model_call_holds_no_database_or_other_ticket_lock(self):
         def extract(ticket):
-            # A different ticket can commit while this provider call is in progress.
             other = dict(self.ticket, ticket_id="UNRELATED-001")
             self.store.process(other, "live", extractor=rule_extract)
             return rule_extract(ticket)
@@ -184,7 +183,6 @@ class RecoveryTests(unittest.TestCase):
 
     def test_review_from_another_process_during_the_call_is_not_overwritten(self):
         def extract(ticket):
-            # Other server processes have separate in-memory ticket locks.
             with patch("operations.ticket_lock", return_value=nullcontext()):
                 Operations(Store(self.store.path)).review(self.review())
             return rule_extract(ticket)

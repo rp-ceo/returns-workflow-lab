@@ -25,9 +25,13 @@ def main():
         "--output", type=Path, default=ROOT / "runtime/reports/integration-result.json"
     )
     args = parser.parse_args()
-    if args.mode == "live" and not os.environ.get("OPENAI_API_KEY"):
+    if args.mode == "live" and args.publish:
+        parser.error("Review issues are restricted to offline demo runs.")
+    if args.mode == "live" and (
+        not os.environ.get("OPENAI_API_KEY") or os.environ.get("RETURNOPS_LIVE") != "1"
+    ):
         parser.error(
-            "Live mode requires an API key. Offline results are not substituted."
+            "Enable local live mode explicitly and supply a separate API key first."
         )
     ticket = next(t for t in load_tickets() if t["ticket_id"] == args.ticket)
     with sandbox_shop() as shop:
@@ -59,7 +63,9 @@ def main():
             }
     destination = args.output
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    destination.write_text(
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print("Classifier: " + result["classifier"])
     print("Route: " + result["route"])
     print("GitHub integration: " + result["integration"]["status"])

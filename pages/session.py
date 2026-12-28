@@ -12,11 +12,19 @@ def open_session():
 
 def handle(path, body, store, ops):
     if path == "/api/state":
-        return ops.list_runs()
+        return ops.page()
+    if path == "/api/queue":
+        return ops.page(body)
+    if path == "/api/preview":
+        return ops.preview(body.get("limit"))
     if body.get("mode") != "demo":
         raise ValueError("Only offline classification is available here.")
+    if path == "/api/case":
+        return ops.get(body)
+    if path == "/api/followup":
+        return ops.decorate(ops.follow_up(body))
     if path == "/api/process":
-        return ops.decorate(store.process(body["ticket"], "demo"))
+        return ops.decorate(store.process(body.get("ticket"), "demo"))
     if path == "/api/demo":
         return {"results": [store.process(t, "demo") for t in load_tickets()]}
     if path == "/api/review":

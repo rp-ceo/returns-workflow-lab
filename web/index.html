@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>ReturnOps · Returns workspace</title>
     <link rel="stylesheet" href="/style.css" />
+    <script src="/queue.js" defer></script>
+    <script src="/conversation.js" defer></script>
+    <script src="/verification.js" defer></script>
+    <script src="/pilot.js" defer></script>
     <script src="/app.js" defer></script>
   </head>
   <body>
@@ -27,6 +31,7 @@
           <button class="nav-item active" data-view="queue">Inbox</button>
           <button class="nav-item" data-view="workflow">Workflow</button>
           <button class="nav-item" data-view="checks">Verification</button>
+          <button class="nav-item" data-view="pilot">Pilot</button>
         </nav>
         <div class="merchant">
           <span>Northline Store</span><small>Sandbox</small>
@@ -42,6 +47,7 @@
             <p id="page-subtitle"></p>
           </div>
           <div class="heading-actions">
+            <button class="button" id="start-thread">Follow a return</button>
             <button class="button" id="compare">Test a policy</button
             ><button class="button" id="refresh" title="Refresh queue">
               Refresh
@@ -70,7 +76,7 @@
               Drafts <b id="draft-count">0</b>
             </button>
             <button data-status="done">
-              Reviewed <b id="done-count">0</b>
+              Decisions <b id="done-count">0</b>
             </button>
           </div>
           <div class="desk">
@@ -121,7 +127,20 @@
                 </div>
               </div>
               <div class="queue-footer">
-                <span
+                <div id="pager" hidden>
+                  <button
+                    class="text-button"
+                    id="previous"
+                    aria-label="Previous page"
+                  >
+                    ← Prev
+                  </button>
+                  <b id="page-number"></b>
+                  <button class="text-button" id="next" aria-label="Next page">
+                    Next →
+                  </button>
+                </div>
+                <span id="shortcuts"
                   ><kbd>J</kbd> <kbd>K</kbd> Navigate &nbsp;
                   <kbd>/</kbd> Search</span
                 ><button class="text-button" id="load-scenarios">
@@ -156,13 +175,23 @@
                 <div class="case-body" id="case-body">
                   <section class="case-section">
                     <div class="section-title">
-                      <h3>Customer message</h3>
-                      <button class="text-button" id="rewrite">
-                        Edit &amp; retest
-                      </button>
+                      <h3 id="message-title">Customer message</h3>
+                      <div class="message-actions">
+                        <button class="text-button" id="rewrite">
+                          Edit &amp; retest
+                        </button>
+                        <button class="text-button" id="followup">
+                          + Customer reply
+                        </button>
+                      </div>
                     </div>
+                    <div id="prior-messages" hidden></div>
                     <p class="customer-message" id="original-message"></p>
                     <div class="evidence" id="intent-evidence"></div>
+                    <div id="next-example" hidden>
+                      <span id="thread-hint"></span>
+                      <button class="text-button" id="try-followup"></button>
+                    </div>
                   </section>
                   <div class="decision-banner" id="decision-banner">
                     <span
@@ -179,16 +208,20 @@
                       </button>
                     </div>
                   </div>
-                  <div id="order-facts" class="order-facts"></div>
                   <section class="case-section" id="response-section">
                     <div class="section-title">
                       <h3>Response draft</h3>
-                      <span>Editable template</span>
+                      <span id="draft-status">Editable template</span>
                     </div>
                     <label class="sr-only" for="draft-text"
                       >Response draft</label
-                    ><textarea id="draft-text" rows="5"></textarea>
+                    ><textarea
+                      id="draft-text"
+                      rows="3"
+                      maxlength="4000"
+                    ></textarea>
                   </section>
+                  <div id="order-facts" class="order-facts"></div>
                   <section class="case-section">
                     <div class="section-title">
                       <h3>Decision checks</h3>
@@ -225,6 +258,12 @@
                         Mark reviewed</button
                       ><button class="button" id="hold-case">
                         Needs investigation</button
+                      ><button class="button" id="release" hidden>
+                        Release hold</button
+                      ><button class="button" id="reopen" hidden>
+                        Reopen case</button
+                      ><button class="button primary" id="verify" hidden>
+                        Check warehouse receipt</button
                       ><button class="button" id="retry-processing" hidden>
                         Retry processing
                       </button>
@@ -243,18 +282,19 @@
             <h2>How a message becomes a decision</h2>
             <div class="pipeline">
               <div>
-                <strong>1 &nbsp; Recognise intent</strong>
+                <strong>1 &nbsp; Read the full conversation</strong>
                 <p>
-                  Clear phrases trigger rules. For unfamiliar wording, a
-                  nearest-neighbour model compares short letter patterns with
-                  labelled English and Spanish messages.
+                  Rules and two example libraries identify the request and flag
+                  other concerns. A payment dispute takes priority even when the
+                  customer also asks for a return.
                 </p>
               </div>
               <div>
                 <strong>2 &nbsp; Check the order</strong>
                 <p>
-                  Python verifies the order and sender. For returns it also
-                  checks delivery, country, the return window and order value.
+                  For routine requests, check the reference and match the
+                  sender’s email to the order. Returns also need a delivery
+                  date, a supported country and a value within policy.
                 </p>
               </div>
               <div>
@@ -300,29 +340,33 @@
                 <b>↓</b>
                 <div>
                   <small>03 · CONDITION</small
-                  ><strong>Does this need an operator?</strong
-                  ><span>Branch on the service's saved decision</span>
+                  ><strong>Which queue needs this case?</strong
+                  ><span
+                    >Skip completed decisions. Route the latest open
+                    version.</span
+                  >
                 </div>
                 <div class="flow-branches">
                   <div>
-                    <small>YES</small><strong>Exception review</strong
+                    <small>FLAGGED OR HELD</small
+                    ><strong>Exception review</strong
                     ><span>Reason and context attached</span>
                   </div>
                   <div>
-                    <small>NO</small><strong>Draft approval</strong
+                    <small>ROUTINE</small><strong>Draft approval</strong
                     ><span>An operator checks the reply</span>
                   </div>
                 </div>
               </div>
               <p class="field-hint">
                 This diagram describes the imported n8n workflow. The trigger
-                and queues use fictional data; no production helpdesk is
+                and queues use fictional data. No production helpdesk is
                 connected.
               </p>
             </section>
             <section class="content-card">
               <div class="eyebrow">EXECUTION RECORDS</div>
-              <h2>Queue hand-offs</h2>
+              <h2>Recent open handoffs</h2>
               <div id="orchestration-evidence"></div>
               <h3>Responsibilities</h3>
               <dl class="tool-list">
@@ -330,8 +374,12 @@
                 <dd>Trigger, HTTP calls, branch and queue hand-off.</dd>
                 <dt>Python</dt>
                 <dd>Validation, order lookup and explicit policy rules.</dd>
-                <dt>OpenAI</dt>
-                <dd>Structured intent, reference and evidence extraction.</dd>
+                <dt>Classifiers</dt>
+                <dd>
+                  Two local TF-IDF indexes compare wording and flag concerns.
+                  The optional OpenAI adapter runs only in a separately
+                  configured local service.
+                </dd>
                 <dt>Order API</dt>
                 <dd>A separate local service with fictional orders.</dd>
                 <dt>SQLite</dt>
@@ -346,29 +394,92 @@
           <section class="content-card">
             <div class="card-title">
               <div>
-                <div id="report-type" class="eyebrow">
-                  SAVED LIVE EVALUATION
-                </div>
-                <h2>Check the result, case by case</h2>
+                <div id="report-type" class="eyebrow">SYNTHETIC TESTS</div>
+                <h2>Which requests benefit from a model?</h2>
                 <p>
-                  Authored synthetic examples. These results do not establish
-                  production accuracy.
+                  Compare each approach with rules alone on the same messages,
+                  orders and store policy.
                 </p>
               </div>
-              <span class="pill teal" id="evaluation-model"></span>
+              <label class="select-wrap"
+                >Test set
+                <select id="suite">
+                  <option value="customer">Customer requests · 80</option>
+                  <option value="recorded">Same 80 · Local Qwen</option>
+                  <option value="holdout">First pass · 32</option>
+                  <option value="holdout-model">Same 32 · Local Qwen</option>
+                  <option value="mixed">Mixed requests · 48</option>
+                  <option value="follow-on">Follow-up tests · 40</option>
+                  <option value="phrasing">Paraphrases · 108</option>
+                  <option value="all">Development · 72</option>
+                  <option value="live" id="live-report" hidden>
+                    Local provider run
+                  </option>
+                </select>
+              </label>
             </div>
-            <div class="evidence-summary" id="evaluation-summary"></div>
-            <p id="evaluation-empty" class="field-hint">
-              No local model evaluation has been saved. Run
-              <code>python3 evaluate.py --mode live</code> to compare the 40
-              sample cases. This makes paid API calls.
-            </p>
+            <div
+              class="evidence-summary"
+              id="evaluation-summary"
+              aria-live="polite"
+            ></div>
+            <div class="evaluation-context">
+              <span class="pill teal" id="evaluation-model"></span>
+              <span id="report-context"></span>
+            </div>
+            <p id="evaluation-empty" class="field-hint">No report loaded.</p>
+            <p id="report-note"></p>
+            <button
+              type="button"
+              class="button"
+              id="compare-provider"
+              hidden
+            ></button>
+            <div id="breakdown" hidden>
+              <label class="select-wrap"
+                >Break down by
+                <select id="segment">
+                  <option value="by_language">Language</option>
+                  <option value="by_group">Business problem</option>
+                </select>
+              </label>
+              <div class="report-scroll">
+                <table class="report-table">
+                  <thead>
+                    <tr>
+                      <th>Segment</th>
+                      <th>Rules</th>
+                      <th id="method">With classifier</th>
+                      <th>Reviews missed</th>
+                      <th>Extra reviews</th>
+                    </tr>
+                  </thead>
+                  <tbody id="segments"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          <section class="content-card">
+            <div class="card-title">
+              <h2>Inspect the decisions</h2>
+              <label class="select-wrap"
+                >Show
+                <select id="result-filter">
+                  <option value="all">All cases</option>
+                  <option value="changed">Changed by model</option>
+                  <option value="previous">Previous errors</option>
+                  <option value="miss">Mismatches</option>
+                </select>
+              </label>
+            </div>
             <div class="table-scroll evaluation-table">
               <table class="case-table">
                 <thead>
                   <tr>
                     <th>Case</th>
+                    <th>Customer message</th>
                     <th>Expected</th>
+                    <th id="rules-label">Rules</th>
                     <th>Observed</th>
                     <th>Result</th>
                   </tr>
@@ -382,9 +493,166 @@
             <h2>The demo return policy</h2>
             <dl id="policy-details"></dl>
             <p class="field-hint">
-              Fictional rules with a fixed reference date. Model confidence is
-              an uncalibrated routing heuristic.
+              The reference date stays fixed so test results are repeatable.
+              Similarity scores measure wording overlap, not the probability
+              that a decision is correct.
             </p>
+          </section>
+        </section>
+        <section id="pilot-view" hidden>
+          <div class="information-grid">
+            <section class="content-card">
+              <div class="eyebrow">ILLUSTRATIVE ASSUMPTIONS</div>
+              <h2>What would a draft save?</h2>
+              <p>
+                Start with staff time per request, including the order lookup
+                and any edits. Count additional work if customers have to ask
+                again.
+              </p>
+              <form id="cost-model">
+                <div class="model-fields">
+                  <label
+                    >Requests per month<input
+                      type="number"
+                      id="volume"
+                      min="0"
+                      max="10000000"
+                      step="1"
+                      value="1200"
+                      required
+                  /></label>
+                  <label
+                    >Share with a usable draft (%)<input
+                      type="number"
+                      id="share"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value="50"
+                      required
+                  /></label>
+                  <label
+                    >Manual minutes per request<input
+                      type="number"
+                      id="manual"
+                      min="0"
+                      max="1440"
+                      step="0.1"
+                      value="6"
+                      required
+                  /></label>
+                  <label
+                    >Minutes with a draft<input
+                      type="number"
+                      id="assisted"
+                      min="0"
+                      max="1440"
+                      step="0.1"
+                      value="2"
+                      required
+                  /></label>
+                  <label
+                    >Extra repeat contacts (%)<input
+                      type="number"
+                      id="rework"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value="5"
+                      required
+                  /></label>
+                  <label
+                    >Minutes per repeat contact<input
+                      type="number"
+                      id="repeat"
+                      min="0"
+                      max="1440"
+                      step="0.1"
+                      value="10"
+                      required
+                  /></label>
+                  <label
+                    >Staff cost per hour (€)<input
+                      type="number"
+                      id="hourly"
+                      min="0"
+                      max="10000"
+                      step="0.01"
+                      value="24"
+                      required
+                  /></label>
+                  <label
+                    >Monthly operating cost (€)<input
+                      type="number"
+                      id="overhead"
+                      min="0"
+                      max="100000000"
+                      step="0.01"
+                      value="140"
+                      required
+                  /></label>
+                </div>
+                <button class="text-button" type="reset">
+                  Reset assumptions
+                </button>
+              </form>
+            </section>
+            <section class="content-card">
+              <div class="eyebrow">MONTHLY ESTIMATE</div>
+              <h2>Staff capacity after rework</h2>
+              <div id="model-result" role="status"></div>
+              <p>
+                All inputs are hypothetical. Include tooling, monitoring,
+                training and setup spread over the pilot in operating cost.
+                Freeing up staff time only saves cash if paid hours or
+                outsourcing costs fall.
+              </p>
+              <details>
+                <summary>How the estimate works</summary>
+                <p>
+                  Usable drafts = requests × draft share. Staff hours = usable
+                  drafts × (manual minutes − assisted minutes − extra contact
+                  rate × repeat minutes) ÷ 60. Capacity value = hours × staff
+                  cost − operating cost.
+                </p>
+                <p>
+                  The example assumes other tickets take the same time in both
+                  groups. Measure handling time on those exceptions too.
+                </p>
+              </details>
+            </section>
+          </div>
+          <section class="content-card">
+            <div class="eyebrow">PROPOSED PILOT</div>
+            <h2>What would justify a rollout?</h2>
+            <div class="pipeline">
+              <div>
+                <strong>Support owns the decision</strong>
+                <p>
+                  Start with one store. Record manual lookup, policy checks and
+                  writing time. Run silently first so a reviewer can check every
+                  exception.
+                </p>
+              </div>
+              <div>
+                <strong>Compare like with like</strong>
+                <p>
+                  Randomly assign each order to manual handling or draft
+                  assistance. Include every follow-up. Compare staff minutes per
+                  case, edits, seven-day repeat contacts and confirmed outcomes
+                  by language.
+                </p>
+              </div>
+              <div>
+                <strong>Decide on quality and cost</strong>
+                <p>
+                  Pause for any missed safety, payment or identity issue. Expand
+                  only if the data support lower net cost, no rise in repeat
+                  contacts and no fall in verified outcomes. Keep testing if
+                  uncertain.
+                </p>
+              </div>
+            </div>
           </section>
         </section>
       </main>
@@ -402,21 +670,58 @@
       </div>
       <p id="scope"></p>
       <label for="limit">Send orders above this value to review (€)</label>
-      <input type="number" min="0" step="0.01" id="limit" required />
+      <input
+        type="number"
+        min="0"
+        max="100000000"
+        step="0.01"
+        id="limit"
+        required
+      />
       <div id="impact" role="status"></div>
+      <p id="exposure"></p>
       <div id="changes"></div>
       <p class="field-hint">
         Only the order value rule changes in this preview. Other failed checks
-        still block a draft. No decisions are saved.
+        still block a draft. Every draft needs approval. The preview saves no
+        changes.
       </p>
       <button class="button" id="restore">Reset threshold</button>
     </dialog>
-    <dialog id="request-dialog">
+    <dialog id="reply-dialog" aria-labelledby="reply-title">
+      <form id="reply-form">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="reply-title">Add a customer reply</h2>
+            <p id="reply-context"></p>
+          </div>
+          <button
+            type="button"
+            class="close-button"
+            id="close-reply"
+            aria-label="Close reply"
+          >
+            ×
+          </button>
+        </div>
+        <label for="reply-text">New message</label>
+        <textarea id="reply-text" rows="4" required maxlength="4000"></textarea>
+        <p class="field-hint" id="reply-effect"></p>
+        <div class="dialog-footer">
+          <button type="button" class="button" id="cancel-reply">Cancel</button>
+          <button class="button primary" id="save-reply" type="submit">
+            Reassess case
+          </button>
+        </div>
+        <p class="field-hint" role="status" id="reply-feedback"></p>
+      </form>
+    </dialog>
+    <dialog id="request-dialog" aria-labelledby="request-title">
       <form id="ticket-form">
         <div class="dialog-heading">
           <div>
             <div class="eyebrow">SANDBOX</div>
-            <h2>Try a customer message</h2>
+            <h2 id="request-title">Try a customer message</h2>
             <p>
               Use fictional data. No email is sent. Reload the public demo to
               reset.
@@ -464,10 +769,14 @@
           </div>
 
           <div>
-            <label for="order-id">Order reference (optional)</label
+            <label for="order-id">Linked order (optional)</label
             ><input id="order-id" placeholder="ORD-1001" />
           </div>
         </div>
+        <p class="field-hint">
+          The linked order stays attached when you edit the message. Clear it to
+          try a missing reference.
+        </p>
         <details id="advanced">
           <summary>Ticket ID &amp; classifier</summary>
           <label for="ticket-id">Ticket ID</label
@@ -475,7 +784,7 @@
           <label for="mode">Classifier</label
           ><select id="mode">
             <option value="live" id="live-option">Live AI · OpenAI API</option>
-            <option value="demo">Rules + nearest neighbour</option>
+            <option value="demo" selected>Rules + nearest neighbour</option>
           </select>
           <p class="field-hint" id="mode-hint"></p>
         </details>

@@ -5,7 +5,9 @@ const { test } = require("node:test");
 const { JSDOM } = require("jsdom");
 
 const html = readFileSync("web/index.html", "utf8");
-const script = readFileSync("web/app.js", "utf8");
+const script = ["queue", "conversation", "verification", "pilot", "app"]
+  .map((name) => readFileSync("web/" + name + ".js", "utf8"))
+  .join("\n");
 const samples = JSON.parse(readFileSync("data/tickets.json", "utf8"));
 const policy = JSON.parse(readFileSync("data/policy.json", "utf8"));
 const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -406,4 +408,54 @@ test("keyboard navigation respects active filters and editing", async (t) => {
   app.byId("issue").onchange();
   assert.equal(app.byId("case-rows").children.length, 1);
   assert.equal(app.byId("case-id").textContent, "DEMO-001");
+});
+
+test("pilot includes correction time and can show a loss", async (t) => {
+  const app = await desk(t);
+  app.window.document.querySelector('[data-view="pilot"]').click();
+  const value = () => app.byId("model-result").textContent;
+  assert.match(value(), /35 hours freed.*700.00.*100 usable drafts/);
+  app.input("rework", "60");
+  assert.match(value(), /20 extra hours/);
+  app.input("volume", "0");
+  assert.match(value(), /0 hours freed.*140.00/);
+  app.input("share", "105");
+  assert.match(value(), /Check each input/);
+  app.byId("cost-model").reset();
+  await flush();
+  assert.match(value(), /35 hours freed/);
+});
+
+test("policy counts an order only once when several tickets qualify", async (t) => {
+  const app = await desk(t);
+  for (const row of app.state.runs) {
+    row.order = { order_id: "ORD-1004", total_eur: 299, country: "DE" };
+    row.checks = [{ label: "Within value threshold", passed: false }];
+    row.route = "human_review";
+  }
+  app.byId("refresh").click();
+  await flush();
+  app.byId("compare").click();
+  app.input("limit", "299");
+  assert.match(
+    app.byId("exposure").textContent,
+    /2 requests change route across 1 order \(DE\).*299.00/,
+  );
+  app.input("limit", "-1");
+  assert.equal(app.byId("exposure").textContent, "");
+  assert.equal(app.byId("changes").children.length, 0);
+});
+
+test("replay preserves the original order field", async (t) => {
+  const app = await desk(t);
+  app.byId("new-request").click();
+  const sample = app.byId("sample");
+  sample.value = "DEMO-006";
+  sample.dispatchEvent(new app.window.Event("change"));
+  app.byId("ticket-id").value = sample.value;
+  app.byId("process").click();
+  await flush();
+  const request = app.requests.find((r) => r.path === "/api/process");
+  assert.equal(request.payload.ticket.ticket_id, "DEMO-006");
+  assert.equal("order_id" in request.payload.ticket, false);
 });

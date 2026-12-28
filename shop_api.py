@@ -1,13 +1,11 @@
 """Separate HTTP boundary for fictional orders. This is NOT a Shopify integration."""
 
 import json
-import math
-import re
 import threading
 import urllib.error
 import urllib.request
 from contextlib import contextmanager
-from datetime import date
+from orders import validate_order
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -60,7 +58,6 @@ class ShopClient:
         if not isinstance(reference, str) or not ORDER_PATTERN.fullmatch(reference):
             raise RuntimeError("Invalid order reference.")
         try:
-            # A loopback-only URL is configured by the operator, never by ticket/model text.
             with urllib.request.urlopen(
                 self.base_url + "/orders/" + reference, timeout=3
             ) as response:
@@ -68,47 +65,19 @@ class ShopClient:
             if len(raw) > 65536:
                 raise ValueError("Oversized order response.")
             order = json.loads(raw)
-            fields = {
-                "order_id",
-                "customer_email",
-                "status",
-                "delivered_at",
-                "total_eur",
-                "country",
-                "tracking_reference",
-            }
-            if not isinstance(order, dict) or set(order) != fields:
-                raise ValueError("Invalid order schema.")
-            if order["order_id"] != reference or order["status"] not in (
-                "delivered",
-                "in_transit",
-            ):
-                raise ValueError("Unexpected order identity/status.")
-            if not all(
-                isinstance(order[k], str) and order[k]
-                for k in ("customer_email", "country", "tracking_reference")
-            ):
-                raise ValueError("Missing order fields.")
-            if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", order["customer_email"]):
-                raise ValueError("Invalid customer email.")
-            amount = order["total_eur"]
-            if (
-                isinstance(amount, bool)
-                or not isinstance(amount, (int, float))
-                or not math.isfinite(amount)
-                or amount < 0
-            ):
-                raise ValueError("Invalid order value.")
-            if order["delivered_at"] is not None:
-                date.fromisoformat(order["delivered_at"])
-            if order["status"] == "delivered" and order["delivered_at"] is None:
-                raise ValueError("Delivered order has no date.")
-            return order
+            return validate_order(order, reference)
         except urllib.error.HTTPError as error:
             if error.code == 404:
                 return None
             raise RuntimeError("Order service returned an error.") from None
-        except (urllib.error.URLError, TimeoutError, ValueError, TypeError, KeyError):
+        except (
+            urllib.error.URLError,
+            OSError,
+            ValueError,
+            TypeError,
+            KeyError,
+            OverflowError,
+        ):
             raise RuntimeError(
                 "Order service unavailable or invalid response."
             ) from None

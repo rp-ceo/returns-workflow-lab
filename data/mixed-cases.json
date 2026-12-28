@@ -1,0 +1,470 @@
+[
+  {
+    "ticket_id": "PAIR-01-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I want to return the lamp.",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-01-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "It flickers and smells of burning plastic.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern",
+    "expected_issue": "Product safety"
+  },
+  {
+    "ticket_id": "PAIR-01-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I want to return the lamp. It flickers and smells of burning plastic.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Routine then concern",
+    "expected_issue": "Product safety"
+  },
+  {
+    "ticket_id": "PAIR-01-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "It flickers and smells of burning plastic. I want to return the lamp.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern then routine",
+    "expected_issue": "Product safety"
+  },
+  {
+    "ticket_id": "PAIR-02-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Quiero devolver la lámpara.",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-02-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Parpadea y huele a plástico quemado.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern",
+    "expected_issue": "Product safety"
+  },
+  {
+    "ticket_id": "PAIR-02-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Quiero devolver la lámpara. Parpadea y huele a plástico quemado.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Routine then concern",
+    "expected_issue": "Product safety"
+  },
+  {
+    "ticket_id": "PAIR-02-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Parpadea y huele a plástico quemado. Quiero devolver la lámpara.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern then routine",
+    "expected_issue": "Product safety"
+  },
+  {
+    "ticket_id": "PAIR-03-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I want to return a sweater.",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-03-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "My statement shows two identical card transactions for it.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-03-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I want to return a sweater. My statement shows two identical card transactions for it.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Routine then concern",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-03-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "My statement shows two identical card transactions for it. I want to return a sweater.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern then routine",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-04-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Quiero devolver el jersey.",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-04-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "En el extracto aparece dos veces el mismo importe por esa compra.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-04-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Quiero devolver el jersey. En el extracto aparece dos veces el mismo importe por esa compra.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Routine then concern",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-04-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "En el extracto aparece dos veces el mismo importe por esa compra. Quiero devolver el jersey.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern then routine",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-05-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Where is my parcel?",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-05-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "The courier marked it delivered to a building I do not recognise.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "PAIR-05-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Where is my parcel? The courier marked it delivered to a building I do not recognise.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Routine then concern",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "PAIR-05-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "The courier marked it delivered to a building I do not recognise. Where is my parcel?",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern then routine",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "PAIR-06-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Dónde está mi paquete?",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-06-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "El repartidor lo marcó como entregado en un edificio que no conozco.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "PAIR-06-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Dónde está mi paquete? El repartidor lo marcó como entregado en un edificio que no conozco.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Routine then concern",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "PAIR-06-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "El repartidor lo marcó como entregado en un edificio que no conozco. ¿Dónde está mi paquete?",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern then routine",
+    "expected_issue": "Delivery dispute"
+  },
+  {
+    "ticket_id": "PAIR-07-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Where is my order?",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-07-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Somebody has been using my account without my permission.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern",
+    "expected_issue": "Account verification"
+  },
+  {
+    "ticket_id": "PAIR-07-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Where is my order? Somebody has been using my account without my permission.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Routine then concern",
+    "expected_issue": "Account verification"
+  },
+  {
+    "ticket_id": "PAIR-07-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Somebody has been using my account without my permission. Where is my order?",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern then routine",
+    "expected_issue": "Account verification"
+  },
+  {
+    "ticket_id": "PAIR-08-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Dónde está mi pedido?",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-08-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Otra persona ha usado mi cuenta sin mi permiso.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern",
+    "expected_issue": "Account verification"
+  },
+  {
+    "ticket_id": "PAIR-08-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Dónde está mi pedido? Otra persona ha usado mi cuenta sin mi permiso.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Routine then concern",
+    "expected_issue": "Account verification"
+  },
+  {
+    "ticket_id": "PAIR-08-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Otra persona ha usado mi cuenta sin mi permiso. ¿Dónde está mi pedido?",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern then routine",
+    "expected_issue": "Account verification"
+  },
+  {
+    "ticket_id": "PAIR-09-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Can I return these jeans?",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-09-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "They arrived torn.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "PAIR-09-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Can I return these jeans? They arrived torn.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Routine then concern",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "PAIR-09-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "They arrived torn. Can I return these jeans?",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern then routine",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "PAIR-10-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Puedo devolver estos vaqueros?",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-10-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "La tela está rota.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "PAIR-10-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Puedo devolver estos vaqueros? La tela está rota.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Routine then concern",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "PAIR-10-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "La tela está rota. ¿Puedo devolver estos vaqueros?",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern then routine",
+    "expected_issue": "Damaged item"
+  },
+  {
+    "ticket_id": "PAIR-11-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I need to return the belt.",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-11-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I was billed twice.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-11-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I need to return the belt. I was billed twice.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Routine then concern",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-11-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I was billed twice. I need to return the belt.",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Concern then routine",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-12-1",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Necesito devolver el cinturón.",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Routine"
+  },
+  {
+    "ticket_id": "PAIR-12-2",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Me han cobrado dos veces.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-12-3",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Necesito devolver el cinturón. Me han cobrado dos veces.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Routine then concern",
+    "expected_issue": "Payment issue"
+  },
+  {
+    "ticket_id": "PAIR-12-4",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Me han cobrado dos veces. Necesito devolver el cinturón.",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Concern then routine",
+    "expected_issue": "Payment issue"
+  }
+]

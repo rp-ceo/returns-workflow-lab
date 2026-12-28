@@ -6,7 +6,14 @@
       "This is a size too small and I need to send it back",
       "I would like to return this item",
       "I want to give this back",
-      "How do I start a return?"
+      "How do I start a return?",
+      "Is it possible to mail the jacket back to the store?",
+      "Can I post these back to the warehouse?",
+      "How do I go about returning a purchase?",
+      "I want to send my shoes back, they're the wrong fit",
+      "I'd like to retrun this purchase",
+      "How can I get this item back to you?",
+      "Could I mail these back if they're too long?"
     ],
     "es": [
       "Me queda pequeño y lo quiero devolver",
@@ -14,7 +21,14 @@
       "Quiero devolver el artículo",
       "¿Cómo puedo devolverlo?",
       "Me queda grande, quiero una devolución",
-      "Necesito devolver la compra"
+      "Necesito devolver la compra",
+      "Se me queda enorme y quiero devolverlo",
+      "Querría devolverla, ¿me indicáis los pasos?",
+      "¿Me ayudáis a mandarlo de vuelta?",
+      "¿Dónde puedo mandarlo de vuelta?",
+      "Necesito debolver unas botas",
+      "¿Cómo os hago llegar esto de vuelta?",
+      "Lo quiero enviar de vuelta por la talla"
     ]
   },
   "delivery_status": {
@@ -26,7 +40,18 @@
       "Can you track my package?",
       "Where is my stuff right now?",
       "Any news on my shipment?",
-      "How soon will it arrive?"
+      "How soon will it arrive?",
+      "Could you tell me the expected date for the parcel?",
+      "Which day is my order due to arrive?",
+      "Can you give me a delivery estimate?",
+      "When should I expect the courier?",
+      "Has my parcel left the warehouse?",
+      "Is my package on its way?",
+      "Do you have an estimated arrival time?",
+      "Please send the tracking number",
+      "Has this shiped yet?",
+      "Is my package out for delivery today?",
+      "How can I follow my parcel?"
     ],
     "es": [
       "¿Cuándo llegará mi compra?",
@@ -34,7 +59,19 @@
       "¿Dónde está mi paquete?",
       "¿Ya han enviado el pedido?",
       "¿Cuándo lo voy a recibir?",
-      "Necesito localizar mi envío"
+      "Necesito localizar mi envío",
+      "¿Cuándo llega el envío?",
+      "¿Qué día me llega mi pedido?",
+      "¿Qué fecha de entrega tenéis?",
+      "¿Ha salido ya el envío?",
+      "¿Por dónde va mi compra?",
+      "¿Me pasas el localizador del paquete?",
+      "¿Cómo puedo seguir mi envío?",
+      "¿Cuánto falta para que llegue?",
+      "¿Se sabe el día de entrega?",
+      "Quisiera saber cuándo recibiré los zapatos",
+      "¿Qué día está previsto que llegue mi envío?",
+      "Me interesa saber la fecha estimada de llegada del paquete."
     ]
   },
   "damaged_item": {
@@ -43,14 +80,30 @@
       "The seam is coming apart",
       "It arrived with a dent",
       "The screen is smashed",
-      "The zipper broke off"
+      "The zipper broke off",
+      "The sole is coming loose",
+      "The handle came off",
+      "There's a split in the fabric",
+      "The stitching has come undone",
+      "The fabric is fraying",
+      "It fell to pieces",
+      "My shirt is brken",
+      "The device is emitting smoke",
+      "The lid won't close properly"
     ],
     "es": [
       "Tiene un agujero en la tela",
       "Se ha descosido la manga",
       "Vino con una mancha",
       "La pantalla llegó rota",
-      "La cremallera no cierra"
+      "La cremallera no cierra",
+      "El producto venía hecho pedazos",
+      "El asa está suelta",
+      "Se le ha abierto la costura",
+      "La suela se ha desprendido",
+      "La prenda ha llegado con una tara",
+      "La pantalla está partida",
+      "El recipiente pierde agua"
     ]
   },
   "payment_problem": {
@@ -58,12 +111,22 @@
       "Two payments appeared on my card",
       "My card was charged twice",
       "There are two charges for one order",
-      "I paid twice for the same purchase"
+      "I paid twice for the same purchase",
+      "I've been debited more than once",
+      "My bank statement shows duplicate amounts",
+      "The charge went through a second time",
+      "My credit card has an unrecognised charge",
+      "I don't recognise the payment"
     ],
     "es": [
       "Dos cargos en la tarjeta",
       "Me han cobrado dos veces",
-      "Se ha duplicado el pago"
+      "Se ha duplicado el pago",
+      "Me han pasado dos veces la misma cantidad",
+      "El importe aparece repetido",
+      "No reconozco un cargo en mi cuenta",
+      "La operación aparece dos veces",
+      "Veo el cobro repetido"
     ]
   },
   "other": {
@@ -74,14 +137,28 @@
       "My invoice is missing",
       "Your opening hours",
       "I need a different size",
-      "The refund is late"
+      "The refund is late",
+      "Can you resend the receipt?",
+      "Is there an issue with my account?",
+      "Please stop my subscription",
+      "Do you sell the same product in blue?",
+      "Do you deliver on Sundays?",
+      "What is the price of delivery?",
+      "The item is perfect, thanks",
+      "Can I pay later?"
     ],
     "es": [
       "¿Dónde está la tienda?",
       "Quiero cambiar mi dirección",
       "Necesito mi factura",
       "Quiero cancelar la compra",
-      "¿Cuándo recibiré el reembolso?"
+      "¿Cuándo recibiré el reembolso?",
+      "¿Cuánto cuesta el envío?",
+      "¿Puedo cambiar el correo?",
+      "¿Hacéis entregas los sábados?",
+      "Necesito información de mi cuenta",
+      "¿Ofrecéis cupones de descuento?",
+      "Gracias, ya lo tengo"
     ]
   }
 }

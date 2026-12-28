@@ -11,9 +11,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from evaluate import evaluate_cases, load_cases
+from evaluate import scorecards
 from operations import Operations
-from workflow import Store, load_data, load_tickets
+from workflow import Store, load_data, load_samples
 
 PAGES = ROOT / "pages"
 OUTPUT = ROOT / "runtime/site"
@@ -27,7 +27,7 @@ LICENSES = {
 
 def runtime():
     RUNTIME.mkdir(exist_ok=True, parents=True)
-    for line in (PAGES / "runtime.sha256").read_text().splitlines():
+    for line in (PAGES / "runtime.sha256").read_text(encoding="utf-8").splitlines():
         expected, name = line.split()
         file = RUNTIME / name
         if (
@@ -45,33 +45,23 @@ def runtime():
 
 def seed():
     policy, orders = load_data()
-    samples = [
-        {
-            "ticket_id": "TRY-001",
-            "sender_email": "alex@example.com",
-            "order_id": "ORD-1001",
-            "message": "The shoes are too big. How can I ship them back?",
-        },
-        *load_tickets(),
-    ]
+    samples = load_samples()
     with tempfile.TemporaryDirectory() as folder:
         db = Path(folder) / "inbox.db"
         store = Store(db)
         ops = Operations(store)
-        for ticket in reversed(samples):
+        for ticket in reversed(samples[:15]):
             store.process(ticket, "demo")
-        runs = ops.list_runs()
+        queue = ops.page()
         shutil.copyfile(db, OUTPUT / "inbox.db")
-    cases = load_cases(ROOT / "data/evaluation-cases.json")
-    cases += load_cases(ROOT / "data/challenge-cases.json")
-    report = evaluate_cases(cases)
+    (OUTPUT / "evaluation.json").write_text(json.dumps(scorecards()), encoding="utf-8")
     state = {
         "policy": policy,
-        "runs": runs,
+        **queue,
         "samples": samples,
         "live_available": False,
         "order_count": len(orders),
-        "evaluation": dict(report, model="Rules + nearest neighbour"),
+        "evaluation": None,
     }
     (OUTPUT / "initial.json").write_text(json.dumps(state), encoding="utf-8")
 
@@ -85,20 +75,32 @@ def build():
     seed()
     files = [
         "intent.py",
+        "signals.py",
+        "routing.py",
+        "decisions.py",
+        "inbox.py",
+        "data/examples.json",
+        "data/receipts.json",
         "data/intents.json",
+        "data/concerns.json",
         "drafts.py",
         "settings.py",
         "workflow.py",
         "operations.py",
+        "orders.py",
         "data/tickets.json",
         "data/orders.json",
         "data/policy.json",
     ]
     bundle = {name: (ROOT / name).read_text(encoding="utf-8") for name in files}
-    bundle["session.py"] = (PAGES / "session.py").read_text()
-    (OUTPUT / "engine.json").write_text(json.dumps(bundle))
+    bundle["session.py"] = (PAGES / "session.py").read_text(encoding="utf-8")
+    (OUTPUT / "engine.json").write_text(json.dumps(bundle), encoding="utf-8")
     for path in [
         ROOT / "web/app.js",
+        ROOT / "web/queue.js",
+        ROOT / "web/pilot.js",
+        ROOT / "web/conversation.js",
+        ROOT / "web/verification.js",
         ROOT / "web/style.css",
         ROOT / "automation/n8n/returns-triage.json",
         PAGES / "browser.js",
@@ -106,16 +108,18 @@ def build():
         ROOT / "LICENSE",
     ]:
         shutil.copyfile(path, OUTPUT / path.name)
-    html = (ROOT / "web/index.html").read_text()
+    html = (ROOT / "web/index.html").read_text(encoding="utf-8")
     html = html.replace("</head>", '<link rel="icon" href="./icon.svg" /></head>')
     icon = html[html.index("<svg") : html.index("</svg")] + "</svg>"
     icon = icon.replace(
         "<svg ", '<svg xmlns="http://www.w3.org/2000/svg" color="#5246d9" '
     )
-    (OUTPUT / "icon.svg").write_text(icon)
+    (OUTPUT / "icon.svg").write_text(icon, encoding="utf-8")
     html = html.replace('href="/style.css"', 'href="./style.css"')
     html = html.replace('href="/"', 'href="./"')
     html = html.replace('href="/api/workflow"', 'href="./returns-triage.json"')
+    for filename in ("queue.js", "conversation.js", "verification.js", "pilot.js"):
+        html = html.replace(f'src="/{filename}"', f'src="./{filename}"')
     html = html.replace(
         '<script src="/app.js" defer></script>',
         '<script src="./browser.js" defer></script>\n'
