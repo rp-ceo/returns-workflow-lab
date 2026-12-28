@@ -1,0 +1,148 @@
+{
+  "Product safety": {
+    "en": [
+      "The charger gets too hot to touch",
+      "The power brick is scorching hot",
+      "The battery pack is swelling",
+      "The phone case has started bulging",
+      "My son got burned by the appliance",
+      "It gave me an electric shock",
+      "It smells like something is on fire",
+      "The toy became dangerously hot",
+      "The cable started to melt"
+    ],
+    "es": [
+      "Se pone tan caliente que no se puede tocar",
+      "La carcasa se está abombando",
+      "La pila se ha inflado",
+      "Me quemé al usar el producto",
+      "Me ha dado un calambre al tocarlo",
+      "Huele como si estuviera ardiendo"
+    ]
+  },
+  "Payment issue": {
+    "en": [
+      "Two entries on my bank statement",
+      "You took the money a second time",
+      "My card has been billed once more",
+      "The amount was taken a second time",
+      "I can see both transactions in the bank app",
+      "I don't recognise this card payment",
+      "My account was debited more than once"
+    ],
+    "es": [
+      "El movimiento sale repetido en mi extracto",
+      "Se ha descontado el importe otra vez",
+      "Este cargo no es mío",
+      "Mi banco muestra dos movimientos por la compra",
+      "Veo la operación duplicada en mi tarjeta"
+    ]
+  },
+  "Delivery dispute": {
+    "en": [
+      "The delivery picture is a house I don't recognise",
+      "No one came to our building",
+      "That isn't my front door in the picture",
+      "This isn't where I live",
+      "I looked everywhere but the parcel isn't here",
+      "The delivered parcel isn't anywhere to be found",
+      "The order never made it to my place"
+    ],
+    "es": [
+      "Ese no es mi portal",
+      "Nadie vino a entregar el paquete",
+      "La dirección de la foto no es la mía",
+      "La foto no es de mi casa",
+      "No encontramos el paquete en ningún sitio"
+    ]
+  },
+  "Damaged item": {
+    "en": [
+      "The stitching is unraveling",
+      "The thread has come undone",
+      "A tear down the sleeve",
+      "There's a rip in the fabric",
+      "The material is peeling away",
+      "The zipper has come away",
+      "One side has snapped in half",
+      "The device stopped working after one use"
+    ],
+    "es": [
+      "El hilo se ha deshecho",
+      "El forro está rasgado",
+      "Se ha soltado el cierre",
+      "La pantalla dejó de funcionar",
+      "La manga tiene un corte"
+    ]
+  },
+  "Missing contents": {
+    "en": [
+      "There's a piece missing from the set",
+      "Part of my order was left out",
+      "Only half my order arrived",
+      "You sent me the wrong colour",
+      "The box had a different item inside",
+      "I'm still missing the rest of my order"
+    ],
+    "es": [
+      "No venían todos los productos",
+      "La mitad del pedido no venía en la caja",
+      "Me enviaron un producto equivocado",
+      "He recibido otro modelo"
+    ]
+  },
+  "Account verification": {
+    "en": [
+      "I never placed this order",
+      "Please contact me on another email",
+      "I didn't make this purchase",
+      "I didn't ask for a return",
+      "Please send it to a different email address"
+    ],
+    "es": [
+      "Nunca hice esta compra",
+      "No he hecho ese pedido",
+      "Contacta conmigo en otro correo",
+      "No pedí esa devolución"
+    ]
+  },
+  "Return withdrawn": {
+    "en": [
+      "I take that back",
+      "I no longer need a return",
+      "I won't be sending anything back",
+      "Don't go ahead with it",
+      "I've decided to keep this one after all"
+    ],
+    "es": [
+      "He cambiado de opinión",
+      "Ya no necesito hacer la devolución",
+      "Prefiero quedármelo al final",
+      "Lo voy a conservar"
+    ]
+  },
+  "other": {
+    "en": [
+      "I want to return the order",
+      "I sent it to the wrong address",
+      "This is the wrong size",
+      "I'm not happy with the colour",
+      "The delivery is on its way",
+      "Where is my order",
+      "I want to send this order back",
+      "It is still in the original box",
+      "How long does delivery take",
+      "I paid for this order by card",
+      "The items are undamaged"
+    ],
+    "es": [
+      "Necesito devolverlo",
+      "Quiero devolver el producto",
+      "El color no me gusta",
+      "Dónde está mi paquete",
+      "Necesito el número de seguimiento",
+      "No me gusta esta talla",
+      "La caja está en perfecto estado"
+    ]
+  }
+}

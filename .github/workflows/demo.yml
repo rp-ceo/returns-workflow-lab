@@ -8,12 +8,6 @@ on:
         default: DEMO-005
         type: choice
         options: [DEMO-001, DEMO-002, DEMO-005, DEMO-006, DEMO-010]
-      mode:
-        description: Classifier; live requires the OPENAI_API_KEY repository secret
-        required: true
-        default: demo
-        type: choice
-        options: [demo, live]
 permissions:
   contents: read
   issues: write
@@ -33,10 +27,8 @@ jobs:
       - name: Process synthetic request and create review task if needed
         env:
           TICKET: ${{ inputs.ticket }}
-          MODE: ${{ inputs.mode }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python run_case.py --ticket "$TICKET" --mode "$MODE" --publish
+        run: python run_case.py --ticket "$TICKET" --mode demo --publish
       - uses: actions/upload-artifact@v4
         if: always()
         with:

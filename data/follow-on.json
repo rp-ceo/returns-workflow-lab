@@ -1,0 +1,362 @@
+[
+  {
+    "ticket_id": "CHECK-001",
+    "message": "These trousers are a little short. How do I post them back?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-002",
+    "message": "The coat is still in its packaging. Could I send it back?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-003",
+    "message": "I'm returning these loafers because of the fit. Where should I mail them?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-004",
+    "message": "Is it possible to return the yellow one if it is unworn?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-005",
+    "message": "My belt isn't defective, it's just too large. Can I return it?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "en",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-006",
+    "message": "¿Me explicas cómo devolver esto sin usar?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-007",
+    "message": "Quisiera devolver los pantalones, la talla no es la mía.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-008",
+    "message": "Me viene pequeña, ¿cómo la mando de vuelta?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-009",
+    "message": "No se ha roto nada. Me gustaría iniciar la devolución de esta taza.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-010",
+    "message": "Me sobran unos centímetros en la cintura. ¿Cómo puedo devolverlos?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "return_instructions_draft",
+    "language": "es",
+    "group": "Returns"
+  },
+  {
+    "ticket_id": "CHECK-011",
+    "message": "Has the parcel left your warehouse yet?",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-012",
+    "message": "Is there an estimated date for delivery?",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-013",
+    "message": "What day should I expect my box?",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-014",
+    "message": "Please share my tracking number for this shipment.",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-015",
+    "message": "Could you check how far away the courier is?",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "en",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-016",
+    "message": "¿Me podéis decir para cuándo está previsto mi envío?",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-017",
+    "message": "¿Cuánto le queda a mi paquete para llegar?",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-018",
+    "message": "Solo necesito saber dónde está el pedido.",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-019",
+    "message": "¿Ya ha salido el paquete de vuestro almacén?",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-020",
+    "message": "¿Para qué día se espera la entrega?",
+    "order_id": "ORD-1002",
+    "sender_email": "sam@example.com",
+    "expected_route": "tracking_update_draft",
+    "language": "es",
+    "group": "Tracking"
+  },
+  {
+    "ticket_id": "CHECK-021",
+    "message": "I'd like to return my charger, it gives me an electric shock.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-022",
+    "message": "Can I return a saucepan if the handle came off on day two?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-023",
+    "message": "My boots arrived with one sole peeling away. Can I return them?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-024",
+    "message": "Where is my order? I see the same debit on my statement again.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-025",
+    "message": "I want to return a coat and get the account name corrected.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-026",
+    "message": "Tracking has a signature that isn't mine. Did anyone check it?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-027",
+    "message": "The delivery photo shows a blue door. My door is red. Where is my box?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-028",
+    "message": "How do I return my order if all I received was packing paper?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-029",
+    "message": "I requested a return on Monday but would now like to keep the set.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-030",
+    "message": "Return it? No, I'm asking for a copy of the receipt.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "en",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-031",
+    "message": "Quiero devolver el cargador porque echa humo.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-032",
+    "message": "¿Puedo devolver la bolsa si el asa se ha soltado?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-033",
+    "message": "Quiero devolver las sandalias, la suela se despega.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-034",
+    "message": "¿Dónde está mi paquete? El banco me muestra el mismo cargo por segunda vez.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-035",
+    "message": "Necesito devolver el abrigo y modificar los datos de mi cuenta.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-036",
+    "message": "El seguimiento dice que firmé pero yo no firmé nada.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-037",
+    "message": "¿Dónde está mi paquete? La foto es del portal de enfrente.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-038",
+    "message": "Quiero devolver el pedido. Faltan dos artículos de la caja.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-039",
+    "message": "Empecé la devolución y ahora prefiero quedármelo.",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  },
+  {
+    "ticket_id": "CHECK-040",
+    "message": "Pedí una devolución sin querer, ¿la podéis deshacer?",
+    "order_id": "ORD-1001",
+    "sender_email": "alex@example.com",
+    "expected_route": "human_review",
+    "language": "es",
+    "group": "Exceptions"
+  }
+]

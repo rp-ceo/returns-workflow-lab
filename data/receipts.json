@@ -1,0 +1,10 @@
+[
+  {
+    "ticket_id": "TRY-004",
+    "order_id": "ORD-1001",
+    "receipt_id": "WH-815",
+    "status": "received",
+    "issue": "Damaged item",
+    "item": "Shoes"
+  }
+]

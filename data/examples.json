@@ -1,0 +1,37 @@
+[
+  {
+    "ticket_id": "TRY-001",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "The shoes are too big. How can I ship them back?",
+    "label": "Size issue · text classifier",
+    "expected_issue": "Return request",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "TRY-002",
+    "sender_email": "sam@example.com",
+    "order_id": "ORD-1002",
+    "message": "Can I return these sneakers?",
+    "label": "Order still in transit",
+    "expected_issue": "Awaiting delivery",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "TRY-003",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Can I return my lamp? It sparks when I plug it in.",
+    "label": "Safety concern",
+    "expected_issue": "Product safety",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "TRY-004",
+    "sender_email": "alex@example.com",
+    "message": "I want to return my shoes. They're too small.",
+    "label": "Missing reference · shoe return",
+    "expected_issue": "Missing order reference",
+    "expected_route": "order_reference_request_draft"
+  }
+]

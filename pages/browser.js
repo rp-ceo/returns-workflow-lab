@@ -33,7 +33,7 @@ window.demoRequest = (() => {
       if (data.ready) {
         clearTimeout(timeout);
         status.textContent =
-          "When rules miss a phrase, AI suggests the intent. You review every reply.";
+          "AI suggests an intent from similar examples. You review each draft. Fictional orders only.";
         resolve();
         return;
       }
@@ -51,6 +51,11 @@ window.demoRequest = (() => {
   let first = true;
   let id = 0;
   return async (path, body) => {
+    if (path === "/api/evaluation") {
+      const response = await fetch("./evaluation.json");
+      if (!response.ok) throw new Error("Could not load the comparison.");
+      return response.json();
+    }
     const base = await initial;
     if (path === "/api/state" && first) {
       first = false;
@@ -62,6 +67,6 @@ window.demoRequest = (() => {
       pending.set(++id, { resolve, reject });
       worker.postMessage({ id, path, body });
     });
-    return path === "/api/state" ? { ...base, runs: result } : result;
+    return path === "/api/state" ? { ...base, ...result } : result;
   };
 })();

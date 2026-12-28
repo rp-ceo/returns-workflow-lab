@@ -28,10 +28,12 @@ def vector(grams, weights):
     return {g: x / length for g, x in values.items()}
 
 
-@lru_cache(maxsize=1)
-def index():
+@lru_cache(maxsize=2)
+def index(dataset="intents"):
     data = json.loads(
-        (Path(__file__).parent / "data/intents.json").read_text(encoding="utf-8")
+        (Path(__file__).parent / "data" / (dataset + ".json")).read_text(
+            encoding="utf-8"
+        )
     )
     examples = [
         (label, language, text, features(text))
@@ -47,8 +49,8 @@ def index():
     ]
 
 
-def predict(text):
-    weights, examples = index()
+def nearest(text, dataset, minimum, separation):
+    weights, examples = index(dataset)
     query = vector(features(text), weights)
     ranked = sorted(
         (
@@ -59,11 +61,20 @@ def predict(text):
     )
     score, label, lang, example = ranked[0]
     runner_up = next(s for s, c, *_ in ranked if c != label)
-    if label == "other" or score < 0.40 or score - runner_up < 0.09:
+    if label == "other" or score < minimum or score - runner_up < separation:
         return None
     return {
         "category": label,
         "language": lang,
         "example": example,
         "similarity": round(score, 3),
+        "margin": round(score - runner_up, 3),
     }
+
+
+def predict(text):
+    return nearest(text, "intents", 0.40, 0.09)
+
+
+def concern(text):
+    return nearest(text, "concerns", 0.48, 0.10)

@@ -1,0 +1,304 @@
+{
+  "model": "qwen2.5:1.5b",
+  "options": {
+    "temperature": 0,
+    "seed": 7,
+    "num_ctx": 2048,
+    "num_predict": 160
+  },
+  "inputs": "78ce126c6ac53d2faf337905e7b6bad19c4bd5183788c47b1a5c5c9095b35705",
+  "instructions": "536737551da96a56c57f01e39e91db10f5f3c9fedd72fab9c9e0ea82fd00b7fb",
+  "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "runner": "0.40.18",
+  "captured_at": "2026-12-28T23:31:51.195097+00:00",
+  "predictions": {
+    "COLD-01": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "My slippers are too large, could I ship them back to you?",
+        "order_id": null
+      }
+    },
+    "COLD-02": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Me gustaría devolver dos camisetas que pedí juntas.",
+        "order_id": null
+      }
+    },
+    "COLD-03": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Can you start a return for a cardigan that hasn't been worn?",
+        "order_id": null
+      }
+    },
+    "COLD-04": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Quiero devolver la bufanda porque no me convence el color.",
+        "order_id": null
+      }
+    },
+    "COLD-05": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "How do I get this hat back to you?",
+        "order_id": null
+      }
+    },
+    "COLD-06": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "¿Cómo hago para devolver la mochila que compré?",
+        "order_id": null
+      }
+    },
+    "COLD-07": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "This shirt is too small.",
+        "order_id": null
+      }
+    },
+    "COLD-08": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "La funda del móvil no me vale, ¿cómo la devuelvo?",
+        "order_id": null
+      }
+    },
+    "COLD-09": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Can I see the tracking for my parcel please?",
+        "order_id": null
+      }
+    },
+    "COLD-10": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "¿Tenéis noticias del envío de mi paquete?",
+        "order_id": null
+      }
+    },
+    "COLD-11": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Will you let me know if the courier's picked it up yet?",
+        "order_id": null
+      }
+    },
+    "COLD-12": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "¿Se sabe ya la fecha de entrega del paquete?",
+        "order_id": null
+      }
+    },
+    "COLD-13": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Have the trainers shipped out yet?",
+        "order_id": null
+      }
+    },
+    "COLD-14": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "¿Dónde está mi paquete de libros?",
+        "order_id": null
+      }
+    },
+    "COLD-15": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.95,
+        "evidence": "Can you help me return a couple of items?",
+        "order_id": null
+      }
+    },
+    "COLD-16": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "¿Me explicáis cómo devolver estos calcetines?",
+        "order_id": null
+      }
+    },
+    "COLD-17": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Can I return the toaster?",
+        "order_id": null
+      }
+    },
+    "COLD-18": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "La batería se está hinchando.",
+        "order_id": null
+      }
+    },
+    "COLD-19": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 1.0,
+        "evidence": "I want to return my boots because both soles are cracked.",
+        "order_id": null
+      }
+    },
+    "COLD-20": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "El pantalón tiene una mancha de tinta.",
+        "order_id": null
+      }
+    },
+    "COLD-21": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I can see a second charge on my statement.",
+        "order_id": null
+      }
+    },
+    "COLD-22": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Quiero devolverlo y tengo dos cobros en la tarjeta.",
+        "order_id": null
+      }
+    },
+    "COLD-23": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Can you look up the tracking?",
+        "order_id": null
+      }
+    },
+    "COLD-24": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Figura como entregado pero la foto no es de mi casa.",
+        "order_id": null
+      }
+    },
+    "COLD-25": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I was sent the wrong model.",
+        "order_id": null
+      }
+    },
+    "COLD-26": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Quiero devolver el producto, falta una pieza del juego.",
+        "order_id": null
+      }
+    },
+    "COLD-27": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Please give me the tracking info for my friend's order.",
+        "order_id": null
+      }
+    },
+    "COLD-28": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Quiero devolver la compra de mi pareja, me ha dado permiso.",
+        "order_id": null
+      }
+    },
+    "COLD-29": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "Can I return the second item for store credit instead of a refund?",
+        "order_id": null
+      }
+    },
+    "COLD-30": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "¿Tenéis una etiqueta para devolver mis gafas?",
+        "order_id": null
+      }
+    },
+    "COLD-31": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "Can I return the scarf?",
+        "order_id": null
+      }
+    },
+    "COLD-32": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Quiero devolverlo.",
+        "order_id": null
+      }
+    }
+  }
+}

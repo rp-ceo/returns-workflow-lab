@@ -1,87 +1,63 @@
 # ReturnOps
 
-**[Open the interactive demo](https://rp-ceo.github.io/returns-workflow-lab/)** · No account or installation required.
+**[Open the demo](https://rp-ceo.github.io/returns-workflow-lab/)** · [Test results](docs/verification.md) · [Pilot design](docs/pilot.md) · [n8n workflow](automation/n8n/README.md)
 
-ReturnOps helps a support team decide which returns need a person. Try the first message about shoes that are too big. Choose **Edit & retest**, select **Damaged item**, then **Check request**. The same order now needs a damage review instead of a standard reply.
+A shopper asks to return a pair of shoes. Then they mention the sole has split. Should the store still send the standard return instructions?
 
-It uses fictional orders and store rules. Nothing is sent to customers, and no shipping labels or refunds are issued.
+ReturnOps helps a support operator decide when a reply is ready to review and when a specialist needs to investigate. It reads English and Spanish requests, checks fictional order records and revisits the decision after each reply. A human approves every draft. No messages, labels or refunds go out.
 
-[Test results and integration records](docs/verification.md)
+![ReturnOps inbox showing a shoe return, its closest matching example and the order checks behind a suggested reply](docs/operations-workspace.jpg)
 
-![Returns inbox](docs/operations-workspace.jpg)
+## Try it
 
-## What it does
+1. Choose **Follow a return**. Add the missing order number, then report the damage in the same conversation. The original draft becomes unavailable.
+2. Enter a note, mark the investigation reviewed and check the warehouse receipt. The simulated scan confirms the store received the shoes. A review alone cannot confirm receipt.
+3. Choose **Try a message** and enter your own fictional request. Try “I want to return the lamp. It smells like burning plastic.” Reverse the sentences and check whether both versions land in review.
+4. Open **Verification** to compare decisions with rules alone, the inbox classifier and a recorded local language model. **Test a policy** previews a different review threshold. **Pilot** estimates staff time under assumptions you can change.
 
-1. Receives a request from the browser desk or an n8n workflow.
-2. Identifies the request with phrase rules and a nearest-neighbour text classifier. The local edition can also use OpenAI for extraction.
-3. Looks up a fictional order in the browser or through a local HTTP service and checks the sender, delivery date, return window, order value and country.
-4. Prepares a response draft or flags the case for review. An operator can edit the draft, add a note and record a decision.
+The public site needs no account. It loads 15 prepared cases and runs Python and SQLite in a browser worker for new requests. Reloading clears your changes. Use fictional data only.
 
-Python applies the store rules and uses fixed response templates. SQLite saves cases and review history. n8n makes the HTTP calls and records which queue receives the case. The interface uses HTML, CSS and JavaScript.
+## How it decides
 
-## Where the model helps
+- **Read the conversation.** Phrase rules identify direct requests. A nearest-neighbour classifier compares less familiar wording with labelled examples. A separate pass looks for evidence of faults, disputed charges and other problems, even when the shopper also asks for an ordinary return.
+- **Check the order.** Code checks the supplied reference, email match, delivery status, country, age and order value where applicable. The fictional store allows 30 days for returns. An order above €150 requires review. The policy clock is fixed for repeatable results.
+- **Prepare the next step.** A template asks for missing information or drafts a return or tracking reply. Conflicting records, unsupported actions and unresolved risks go to an operator with the evidence and next step.
+- **Keep the decision current.** Each change checks the processing attempt and review revision. A held draft needs an explicit release. A material customer reply invalidates the old approval. A second submission of the same event reuses its receipt.
 
-A direct request like “I want to return this” matches a phrase rule. For “The shoes are too big. How can I ship them back?” the classifier compares character patterns with [labelled English and Spanish examples](data/intents.json). The inbox shows which example was closest. The [classifier](intent.py) uses TF-IDF and cosine similarity. It abstains below 0.40 or when another intent is within 0.09 of the best match. These are development thresholds, not calibrated probabilities.
+The inbox uses a text classifier and templates. The Qwen comparison replays predictions generated locally on fixed messages. It does not generate live replies in the public site.
 
-The model only suggests intent and language. The workflow checks for disputes, conflicting order references, mismatched senders and policy restrictions before drafting a reply. Ambiguous requests go to an operator. Try **Test a policy** to see the effect of changing the value threshold without changing any saved decision.
+## What the tests show
 
-## Browser demo
+| Synthetic set | Rules only | Inbox classifier | Local Qwen with checks |
+| --- | ---: | ---: | ---: |
+| 80 regression cases | 71/80 | 78/80 | 75/80 |
+| 32 cases set aside until the first evaluation | 24/32 | 30/32 | 30/32 |
 
-The browser runs the same Python rules and review logic in a [Pyodide](https://github.com/pyodide/pyodide/tree/0.27.7) worker with a temporary SQLite database. The 15 sample cases appear while Python loads. Your edits stay in the tab and disappear on reload. Use fictional data only. The **Verification** tab shows the offline evaluation from the site build.
-
-Live model calls, the HTTP order service and n8n are optional local integrations. The public demo has no API keys or external operator queue.
+These are exact matches to the expected **route**. On the 32 held-out messages, the inbox classifier sent two routine requests to review and kept all 16 required investigations out of the draft queue. Qwen also sent two extra cases to review. The two approaches disagreed on which English request to hold. The sample is too small to estimate a real merchant’s error rate.
 
 ## Run locally
 
-Python 3.9 or later. The Python app has no third-party dependencies.
+Python 3.9 or later with SQLite is enough for the local desk. Use `py -3` in place of `python3` on Windows.
 
 ```sh
 python3 launch_demo.py
 ```
 
-Open http://127.0.0.1:8765 and click **Load sample queue**. No API key is needed. The launcher starts the desk and the local order service. `python3 app.py` starts the desk alone, using order fixtures.
-
-### Try a policy change
-
-Sort by **Highest value**. The €299 order exceeds the €150 review threshold. Open **Test a policy** and enter **299**. The preview shows which saved requests would move to a draft. Click a result to inspect the original decision. Other failed checks still block a draft. The preview counts saved requests across all filters, including separate runs in different modes. It never updates the store policy or saved cases.
-
-Filter by issue to investigate a particular cause. Use **J** and **K** to move through the list and **/** to search messages, notes, senders and order references.
-
-### Optional integrations
-
-For model extraction, copy `.env.example` to `.env.local` and add an OpenAI API key. Existing environment variables take precedence. The default model is `gpt-6-luna`, with a 400-token output limit. Only message text goes to OpenAI. Model calls use API credit.
-
-The two [n8n workflows](automation/n8n/README.md) demonstrate a standard return and a high-value exception. Their triggers are manual; no helpdesk is connected.
-
-## Build the browser demo
-
-Run `python3 pages/build.py` from the repository root, then `python3 -m http.server 8080 --bind 127.0.0.1 --directory runtime/site`. Open http://127.0.0.1:8080. The first build downloads the pinned Python runtime with curl and checks its hashes. GitHub Actions deploys this directory after checks pass on main.
-
-## Tests and reports
+Open [the local inbox](http://127.0.0.1:8765/) and load the sample queue. The local version stores changes under `runtime/` and looks up fictional orders through a separate loopback HTTP service. Stop it with Ctrl+C.
 
 ```sh
-python3 -m unittest discover -s tests -v
-python3 run_demo.py
-python3 evaluate.py --mode demo
-python3 evaluate.py --mode demo --suite challenge
+python3 -m unittest discover -s tests
+python3 evaluate.py --suite customer --compare --require-safe
+python3 evaluate.py --suite holdout --recording data/qwen-holdout.json --require-safe
 python3 run_case.py --ticket DEMO-005 --mode demo
-npm ci --ignore-scripts
-npm test
 ```
 
-Reports are saved in the ignored `runtime/reports/` directory. The Python scripts accept `--output PATH`. The evaluation reports routing, labelled intents, missed reviews and unnecessary escalations separately. The original 40 cases have route labels only; the 32 challenge cases add intent labels, negation and mixed requests. Both sets are authored development examples. Use `--cases PATH` for another labelled case file.
+For interface tests, use Node.js 24 and run `npm ci --ignore-scripts` followed by `npm test`. To build the static site, run `python3 pages/build.py`. The first build downloads pinned Pyodide files and checks their hashes. Serve the result with `python3 -m http.server 8080 --bind 127.0.0.1 --directory runtime/site`.
 
-`python3 evaluate.py --mode live` runs the original 40 cases through the model and saves the report shown in the desk. This makes paid API calls. `--suite challenge` and `--suite all` save separate files. Results on these examples do not establish production accuracy.
+## Boundaries
 
-Formatting: install `requirements-dev.txt`, then run `python3 -m black --check .` and `npm run format:check`. CI checks Python 3.9, 3.11 and 3.14, plus the frontend on Node 24.
+The optional local OpenAI adapter needs explicit opt-in and a separate key. It can incur charges and sends message text to the provider. It is off by default. The public site, automated tests and n8n example need no API key. A separate owner-triggered GitHub workflow can publish a review issue for an unchanged fictional fixture.
 
-## Behaviour and limits
+The email check only compares strings. There is no authenticated shopper or operator, live shop, warehouse connection or helpdesk. The [pilot plan](docs/pilot.md) covers the controls and measurements needed before introducing real data.
 
-- The same ticket ID and content return the saved result. Changed content needs a new ID. Different tickets process concurrently. A per-ticket lock prevents duplicate processing within one server process; separate processes may still make duplicate model calls.
-- After an extraction or order-service failure, an operator can add a note and choose **Retry processing**. This creates a new numbered attempt using the saved message. Earlier results, notes and queue receipts remain in the history. Ordinary policy exceptions cannot be retried this way. Customer follow-up replies and conversation threads are not implemented.
-- Review and retry actions check both the processing attempt and the review revision. A stale browser cannot overwrite a newer decision. Repeating a retry event returns that attempt without another model call. Approving a draft only records approval.
-- Offline extraction can still miss paraphrases, negation and mixed requests. The confidence field records a heuristic for rules or cosine similarity for nearest-neighbour matches. Damage and payment problems take priority over ordinary requests. An active return plus tracking request goes to review rather than answering only one part.
-- The return policy uses a fixed date of 22 October 2026. Sender-email matching is a fixture check, not customer authentication. The override-phrase filter catches some suspicious messages; schema validation and policy checks also run independently.
-- The app has no operator login or production shop connection. Keep it on loopback. A separate, manually triggered GitHub Actions scenario can create or reuse a fictional review issue with `issues: write` permission.
-
-[MIT licence](LICENSE) · [n8n setup](automation/n8n/README.md)
+[MIT license](LICENSE)

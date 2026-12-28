@@ -30,7 +30,9 @@ def main():
     }
     destination = args.output
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    destination.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print(str(passed) + "/" + str(len(results)) + " offline scenario checks passed.")
     print("Report: " + str(destination))
     if passed != len(results):

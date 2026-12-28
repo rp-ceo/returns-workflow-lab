@@ -69,6 +69,10 @@ class HttpTests(unittest.TestCase):
             ("/", "text/html"),
             ("/style.css", "text/css"),
             ("/app.js", "application/javascript"),
+            ("/queue.js", "application/javascript"),
+            ("/conversation.js", "application/javascript"),
+            ("/pilot.js", "application/javascript"),
+            ("/verification.js", "application/javascript"),
         ):
             with self.subTest(path=path):
                 status, body, headers = self.request("GET", path)
@@ -113,6 +117,47 @@ class HttpTests(unittest.TestCase):
             self.request("POST", "/api/process", body, headers={"Origin": origin})[0],
             200,
         )
+
+    def test_full_conversation(self):
+        case = self.process_sample("DEMO-001")
+        address = dict(mode="demo", ticket_id=case["ticket_id"])
+        second = dict(
+            address,
+            expected_attempt=1,
+            expected_revision=0,
+            event_id="add-damage",
+            message="Actually the heel is broken.",
+        )
+        code, updated, _ = self.request("POST", "/api/followup", second)
+        self.assertEqual(code, 200)
+        self.assertIsNone(updated["draft"])
+        self.assertEqual(updated["owner"], "Claims")
+        self.assertTrue(self.request("POST", "/api/followup", second)[1]["replayed"])
+        self.assertEqual(
+            self.request("POST", "/api/followup", dict(second, event_id="stale-reply"))[
+                0
+            ],
+            409,
+        )
+        code, latest, _ = self.request("POST", "/api/case", address)
+        self.assertEqual(code, 200)
+        self.assertEqual(len(latest["messages"]), 2)
+        self.assertEqual(latest["attempt"], 2)
+        code, queue, _ = self.request("POST", "/api/queue", dict(search="heel"))
+        self.assertEqual(code, 200)
+        self.assertEqual(queue["page"]["matched"], 1)
+        self.assertEqual(queue["runs"][0]["route"], "human_review")
+        self.assertEqual(
+            self.request("POST", "/api/preview", {"limit": 299})[1]["assessed"], 0
+        )
+        self.assertEqual(self.request("POST", "/api/preview", {"limit": True})[0], 400)
+
+    def test_scorecards(self):
+        code, reports, _ = self.request("GET", "/api/evaluation")
+        self.assertEqual(code, 200)
+        self.assertEqual(reports["customer"]["expected_reviews"], 58)
+        self.assertEqual(reports["customer"]["review_required_but_drafted"], 0)
+        self.assertNotIn("live", reports)
 
     def test_request_validation(self):
         for raw in ("{broken", "[]", "null", "", "x" * 12001):

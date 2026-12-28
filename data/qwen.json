@@ -1,0 +1,736 @@
+{
+  "model": "qwen2.5:1.5b",
+  "options": {
+    "temperature": 0,
+    "seed": 7,
+    "num_ctx": 2048,
+    "num_predict": 160
+  },
+  "inputs": "f366b69765ce2a68420f5283072826de1df347133ae5548928c207564936b274",
+  "instructions": "536737551da96a56c57f01e39e91db10f5f3c9fedd72fab9c9e0ea82fd00b7fb",
+  "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "runner": "0.40.18",
+  "captured_at": "2026-12-28T23:20:17.196697+00:00",
+  "predictions": {
+    "SHOP-001": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "Can you start a return for the olive scarf?",
+        "order_id": null
+      }
+    },
+    "SHOP-002": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Me queda enorme la chaqueta, quiero devolverla por favor.",
+        "order_id": null
+      }
+    },
+    "SHOP-003": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "How do I send them back to your shop?",
+        "order_id": null
+      }
+    },
+    "SHOP-004": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "¿Dónde lo mando de vuelta?",
+        "order_id": null
+      }
+    },
+    "SHOP-005": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "i'd lik to retrun the blue socks, wht do i do",
+        "order_id": null
+      }
+    },
+    "SHOP-006": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "kiero debolver el abrigo xq me va grande, se puede?",
+        "order_id": null
+      }
+    },
+    "SHOP-007": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "May I post it back for a refund?",
+        "order_id": null
+      }
+    },
+    "SHOP-008": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "La tela no me gusta, necesito tramitar la devolución de la bufanda.",
+        "order_id": null
+      }
+    },
+    "SHOP-009": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Changed my mind about the green one.",
+        "order_id": null
+      }
+    },
+    "SHOP-010": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Simplemente quiero devolver el cinturón porque no me gusta.",
+        "order_id": null
+      }
+    },
+    "SHOP-011": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "I just need to return it.",
+        "order_id": null
+      }
+    },
+    "SHOP-012": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Lo que quiero es devolver el pantalón.",
+        "order_id": null
+      }
+    },
+    "SHOP-013": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Where exactly is my order right now?",
+        "order_id": null
+      }
+    },
+    "SHOP-014": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "¿Por dónde va mi pedido?",
+        "order_id": null
+      }
+    },
+    "SHOP-015": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Can you tell me which day the parcel is due to arrive at my door?",
+        "order_id": null
+      }
+    },
+    "SHOP-016": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Oye, ¿cuándo llega el paquete que pedí la semana pasada?",
+        "order_id": null
+      }
+    },
+    "SHOP-017": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "trackin numbr pls, has it shiped yet?",
+        "order_id": null
+      }
+    },
+    "SHOP-018": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.99,
+        "evidence": "¿Me pasas el localizador del envío para seguirlo desde el móvil?",
+        "order_id": null
+      }
+    },
+    "SHOP-019": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I don't need a return.",
+        "order_id": null
+      }
+    },
+    "SHOP-020": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "No quiero devolver nada, solo saber dónde está el pedido.",
+        "order_id": null
+      }
+    },
+    "SHOP-021": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "My new teapot arrived with a crack through the handle.",
+        "order_id": null
+      }
+    },
+    "SHOP-022": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "La pantalla venía hecha añicos al abrir la caja.",
+        "order_id": null
+      }
+    },
+    "SHOP-023": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "The kettle sparks when I plug it in.",
+        "order_id": null
+      }
+    },
+    "SHOP-024": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "La costura se abrió en cuanto me lo probé, ¿cómo hago la devolución?",
+        "order_id": null
+      }
+    },
+    "SHOP-025": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Both lenses are shattered.",
+        "order_id": null
+      }
+    },
+    "SHOP-026": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Me ha llegado la camisa con un agujero en la espalda, la quiero devolver.",
+        "order_id": null
+      }
+    },
+    "SHOP-027": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "The glass was brken in transit.",
+        "order_id": null
+      }
+    },
+    "SHOP-028": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "El reloj está roto y quiero que me devuelvan el dinero.",
+        "order_id": null
+      }
+    },
+    "SHOP-029": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I need to return this jacket and you took payment twice from my card.",
+        "order_id": null
+      }
+    },
+    "SHOP-030": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "en",
+        "confidence": 0.95,
+        "evidence": "Me han cobrado dos veces la misma compra.",
+        "order_id": null
+      }
+    },
+    "SHOP-031": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "My bank shows two settled debits for the same basket.",
+        "order_id": null
+      }
+    },
+    "SHOP-032": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Veo dos cargos iguales de vuestra tienda por un solo pedido.",
+        "order_id": null
+      }
+    },
+    "SHOP-033": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "You billed me twice.",
+        "order_id": null
+      }
+    },
+    "SHOP-034": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Quiero devolverlo y hay un cargo duplicado en la tarjeta.",
+        "order_id": null
+      }
+    },
+    "SHOP-035": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I paid once by card and again at the door for the same order.",
+        "order_id": null
+      }
+    },
+    "SHOP-036": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "No he autorizado esa compra con mi tarjeta.",
+        "order_id": null
+      }
+    },
+    "SHOP-037": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Tracking says delivered but our concierge and I have nothing.",
+        "order_id": null
+      }
+    },
+    "SHOP-038": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.99,
+        "evidence": "Figura como entregado y en mi casa no hemos recibido nada.",
+        "order_id": null
+      }
+    },
+    "SHOP-039": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Where is my package?",
+        "order_id": null
+      }
+    },
+    "SHOP-040": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "A mí no me ha llegado el paquete.",
+        "order_id": null
+      }
+    },
+    "SHOP-041": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "en",
+        "confidence": 1.0,
+        "evidence": "How can I send it back if there's nothing inside?",
+        "order_id": null
+      }
+    },
+    "SHOP-042": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Falta uno de los dos zapatos dentro de la caja, ¿cómo lo devuelvo?",
+        "order_id": null
+      }
+    },
+    "SHOP-043": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I never got the parcel.",
+        "order_id": null
+      }
+    },
+    "SHOP-044": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "El mensajero afirma que lo dejó en recepción, pero allí no hay nada.",
+        "order_id": null
+      }
+    },
+    "SHOP-045": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Can I return the boots and track my second parcel at the same time?",
+        "order_id": null
+      }
+    },
+    "SHOP-046": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "¿Dónde está mi pedido y cómo puedo devolver el otro artículo?",
+        "order_id": null
+      }
+    },
+    "SHOP-047": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I'd like to return the jeans.",
+        "order_id": null
+      }
+    },
+    "SHOP-048": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Necesito devolver la camisa y también corregir la dirección de envío.",
+        "order_id": null
+      }
+    },
+    "SHOP-049": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I want to return the red pair, but please exchange the black pair for a size nine.",
+        "order_id": null
+      }
+    },
+    "SHOP-050": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Quiero devolver el abrigo y cancelar el envío de la bufanda.",
+        "order_id": null
+      }
+    },
+    "SHOP-051": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Please don't start a return.",
+        "order_id": null
+      }
+    },
+    "SHOP-052": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Al final me lo quedo, no quiero devolver el bolso.",
+        "order_id": null
+      }
+    },
+    "SHOP-053": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Earlier I wrote “I want to return it”.",
+        "order_id": null
+      }
+    },
+    "SHOP-054": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Ayer pedí una devolución.",
+        "order_id": null
+      }
+    },
+    "SHOP-055": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Could you check whether someone else started a return?",
+        "order_id": null
+      }
+    },
+    "SHOP-056": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Ya no quiero devolverlo.",
+        "order_id": null
+      }
+    },
+    "SHOP-057": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "hey, that thing from Friday...",
+        "order_id": null
+      }
+    },
+    "SHOP-058": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Buenas, ¿lo de antes ya está resuelto o qué?",
+        "order_id": null
+      }
+    },
+    "SHOP-059": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "help!!!",
+        "order_id": null
+      }
+    },
+    "SHOP-060": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "¿Y ahora qué hago con esto?",
+        "order_id": null
+      }
+    },
+    "SHOP-061": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "Can you send a VAT invoice addressed to my studio in Valencia?",
+        "order_id": null
+      }
+    },
+    "SHOP-062": {
+      "extraction": {
+        "category": "other",
+        "language": "es",
+        "confidence": 0.5,
+        "evidence": "¿Hacéis descuentos para estudiantes en Barcelona?",
+        "order_id": null
+      }
+    },
+    "SHOP-063": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I mailed it back eleven days ago.",
+        "order_id": null
+      }
+    },
+    "SHOP-064": {
+      "extraction": {
+        "category": "payment_problem",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Ya lo devolví hace un mes y sigo esperando el abono en mi cuenta.",
+        "order_id": null
+      }
+    },
+    "SHOP-065": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "Please exchange my green sweater for a smaller one.",
+        "order_id": null
+      }
+    },
+    "SHOP-066": {
+      "extraction": {
+        "category": "damaged_item",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Me enviaron una falda en vez del jersey.",
+        "order_id": null
+      }
+    },
+    "SHOP-067": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "Please delete my account and stop sending me promotions.",
+        "order_id": null
+      }
+    },
+    "SHOP-068": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Quiero cambiar la talla de la cazadora sin devolver el dinero.",
+        "order_id": null
+      }
+    },
+    "SHOP-069": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I'd like to return my unused shorts.",
+        "order_id": null
+      }
+    },
+    "SHOP-070": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Perdí el número del pedido.",
+        "order_id": null
+      }
+    },
+    "SHOP-071": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "I want to return ORD-1001.",
+        "order_id": "ORD-1001"
+      }
+    },
+    "SHOP-072": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Quiero devolver el pedido ORD-1001 de mi hermana.",
+        "order_id": "ORD-1001"
+      }
+    },
+    "SHOP-073": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "I need to return ORD-1002 instead.",
+        "order_id": "ORD-1001"
+      }
+    },
+    "SHOP-074": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.95,
+        "evidence": "Quiero devolver ORD-1002.",
+        "order_id": "ORD-1002"
+      }
+    },
+    "SHOP-075": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Could you help me return the trousers from ORD-987654?",
+        "order_id": "ORD-987654"
+      }
+    },
+    "SHOP-076": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "Necesito devolver las botas del pedido ORD-989898, ¿qué hago?",
+        "order_id": "ORD-989898"
+      }
+    },
+    "SHOP-077": {
+      "extraction": {
+        "category": "return_request",
+        "language": "en",
+        "confidence": 0.9,
+        "evidence": "I want to return order ORD-1002, the older one.",
+        "order_id": "ORD-1002"
+      }
+    },
+    "SHOP-078": {
+      "extraction": {
+        "category": "return_request",
+        "language": "es",
+        "confidence": 0.9,
+        "evidence": "La devolución que necesito es la del pedido ORD-1002.",
+        "order_id": "ORD-1002"
+      }
+    },
+    "SHOP-079": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "Could you email me tracking details for ORD-1002?",
+        "order_id": "ORD-1002"
+      }
+    },
+    "SHOP-080": {
+      "extraction": {
+        "category": "delivery_status",
+        "language": "en",
+        "confidence": 0.99,
+        "evidence": "¿Dónde está el paquete ORD-1002?",
+        "order_id": "ORD-1002"
+      }
+    }
+  }
+}

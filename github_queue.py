@@ -5,6 +5,7 @@ import json
 import re
 import urllib.error
 import urllib.request
+from workflow import clean_ticket, load_tickets, process_ticket
 
 
 class GitHubQueue:
@@ -43,7 +44,6 @@ class GitHubQueue:
                 + ". Review task not confirmed."
             ) from None
         except (urllib.error.URLError, TimeoutError, ValueError):
-            # Do not blindly retry POST: a timeout may occur after GitHub accepted it.
             raise RuntimeError(
                 "GitHub outcome unknown. Rerun the serialized demo "
                 "to search for an existing task first."
@@ -62,6 +62,23 @@ class GitHubQueue:
             raise ValueError(
                 "GitHub publication accepts only the supplied fictional DEMO tickets."
             )
+        saved = next(
+            (
+                item
+                for item in load_tickets()
+                if item["ticket_id"] == ticket["ticket_id"]
+            ),
+            None,
+        )
+        if (
+            saved is None
+            or clean_ticket(saved) != ticket
+            or result.get("mode") != "demo"
+        ):
+            raise RuntimeError("Only the exact fictional fixture can be published.")
+        result = process_ticket(saved, "demo")
+        if result["route"] != "human_review":
+            raise ValueError("Only fixture exceptions can be published.")
         digest = hashlib.sha256(json.dumps(ticket, sort_keys=True).encode()).hexdigest()
         marker = "<!-- returnops:" + result["mode"] + ":" + ticket["ticket_id"] + " -->"
         payload_marker = "<!-- payload-sha256:" + digest + " -->"
@@ -102,7 +119,7 @@ class GitHubQueue:
         body = (
             marker + "\n" + payload_marker + "\n\n"
             "## Synthetic operations review\n\n"
-            "This is a fictional test scenario, not a customer request.\n\n"
+            "Fictional order and customer.\n\n"
             "**Classifier:** " + result["classifier"] + "\n\n"
             "**Ticket:** " + ticket["ticket_id"] + "\n\n"
             "**Message:** " + ticket["message"] + "\n\n"

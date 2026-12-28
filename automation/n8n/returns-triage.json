@@ -1,6 +1,6 @@
 {
-  "id": "ReturnOpsLive001",
-  "name": "ReturnOps - request triage",
+  "id": "ReturnOpsTriage",
+  "name": "ReturnOps · Route open cases",
   "active": false,
   "nodes": [
     {
@@ -16,16 +16,31 @@
     },
     {
       "id": "d7540f4a-ef8b-5753-bb32-22a646ae7393",
-      "name": "Incoming request",
+      "name": "Return request",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
         230,
-        0
+        -105
       ],
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "{\"mode\": \"live\", \"ticket\": {\"ticket_id\": \"N8N-RETURN-001\", \"sender_email\": \"alex@example.com\", \"message\": \"I would like to return order ORD-1001 because the size is wrong.\"}}",
+        "jsonOutput": "{\"mode\": \"demo\", \"ticket\": {\"ticket_id\": \"N8N-RETURN-001\", \"sender_email\": \"alex@example.com\", \"message\": \"I would like to return order ORD-1001 because the size is wrong.\"}}",
+        "options": {}
+      }
+    },
+    {
+      "id": "183c28d4-9beb-4ae1-b578-f35a2d25a423",
+      "name": "High-value order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        230,
+        105
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"mode\": \"demo\", \"ticket\": {\"ticket_id\": \"N8N-REVIEW-001\", \"sender_email\": \"leo@example.com\", \"message\": \"Please return ORD-1004. I bought the wrong size.\"}}",
         "options": {}
       }
     },
@@ -51,7 +66,7 @@
     },
     {
       "id": "3f2984f1-56f2-5538-b895-c085abdcdbd5",
-      "name": "Needs a person",
+      "name": "Open decision",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -68,12 +83,13 @@
           },
           "conditions": [
             {
-              "id": "review-route",
-              "leftValue": "={{ $json.route }}",
-              "rightValue": "human_review",
+              "id": "open",
+              "leftValue": "={{ $json.destination ?? \"\" }}",
+              "rightValue": "",
               "operator": {
                 "type": "string",
-                "operation": "equals"
+                "operation": "notEmpty",
+                "singleValue": true
               }
             }
           ],
@@ -84,39 +100,19 @@
     },
     {
       "id": "a1da1439-6213-5636-823a-ef5a782e292a",
-      "name": "Create exception handoff",
+      "name": "Record queue handoff",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         960,
-        -110
+        -70
       ],
       "parameters": {
         "method": "POST",
         "url": "http://127.0.0.1:8765/api/dispatch",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({event_id: \"n8n-exceptions-\" + $json.mode + \"-\" + $json.ticket_id + \"-attempt-\" + ($json.attempt || 1), expected_attempt: ($json.attempt || 1), ticket_id: $json.ticket_id, mode: $json.mode, source: \"n8n\", destination: \"exceptions\"}) }}",
-        "options": {
-          "timeout": 10000
-        }
-      }
-    },
-    {
-      "id": "0699e036-2bc2-570d-83af-313d51d8dbd5",
-      "name": "Queue draft for approval",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        960,
-        110
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "http://127.0.0.1:8765/api/dispatch",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({event_id: \"n8n-draft_approval-\" + $json.mode + \"-\" + $json.ticket_id + \"-attempt-\" + ($json.attempt || 1), expected_attempt: ($json.attempt || 1), ticket_id: $json.ticket_id, mode: $json.mode, source: \"n8n\", destination: \"draft_approval\"}) }}",
+        "jsonBody": "={{ JSON.stringify({event_id: \"n8n-\" + $json.mode + \"-\" + $json.ticket_id + \"-\" + $json.attempt + \"-\" + $json.review.revision, expected_attempt: $json.attempt, expected_revision: $json.review.revision, ticket_id: $json.ticket_id, mode: $json.mode, source: \"n8n\", destination: $json.destination}) }}",
         "options": {
           "timeout": 10000
         }
@@ -128,14 +124,30 @@
       "main": [
         [
           {
-            "node": "Incoming request",
+            "node": "Return request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "High-value order",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Incoming request": {
+    "Return request": {
+      "main": [
+        [
+          {
+            "node": "Classify and check policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High-value order": {
       "main": [
         [
           {
@@ -150,29 +162,23 @@
       "main": [
         [
           {
-            "node": "Needs a person",
+            "node": "Open decision",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Needs a person": {
+    "Open decision": {
       "main": [
         [
           {
-            "node": "Create exception handoff",
+            "node": "Record queue handoff",
             "type": "main",
             "index": 0
           }
         ],
-        [
-          {
-            "node": "Queue draft for approval",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     }
   },
@@ -180,7 +186,7 @@
     "executionOrder": "v1"
   },
   "pinData": {},
-  "versionId": "66d09362-635f-56b5-b97c-acaefef7d887",
+  "versionId": "d985dc1f-2876-494e-833f-8fe3a7915489",
   "meta": {
     "templateCredsSetupCompleted": false
   },
