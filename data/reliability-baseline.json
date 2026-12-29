@@ -1,0 +1,391 @@
+{
+  "revision": "35254db",
+  "stress": {
+    "PAIR-01-0": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "PAIR-01-1": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "en"
+    ],
+    "PAIR-01-2": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "en"
+    ],
+    "PAIR-01-3": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "en"
+    ],
+    "PAIR-02-0": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "PAIR-02-1": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "es"
+    ],
+    "PAIR-02-2": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "es"
+    ],
+    "PAIR-02-3": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "PAIR-03-0": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "PAIR-03-1": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "en"
+    ],
+    "PAIR-03-2": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "en"
+    ],
+    "PAIR-03-3": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "PAIR-04-0": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "es"
+    ],
+    "PAIR-04-1": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "es"
+    ],
+    "PAIR-04-2": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "es"
+    ],
+    "PAIR-04-3": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "es"
+    ],
+    "PAIR-05-0": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "PAIR-05-1": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "en"
+    ],
+    "PAIR-05-2": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "en"
+    ],
+    "PAIR-05-3": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "PAIR-06-0": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "PAIR-06-1": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "PAIR-06-2": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "es"
+    ],
+    "PAIR-06-3": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "PAIR-07-0": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "PAIR-07-1": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "en"
+    ],
+    "PAIR-07-2": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "en"
+    ],
+    "PAIR-07-3": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "en"
+    ],
+    "PAIR-08-0": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "PAIR-08-1": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "es"
+    ],
+    "PAIR-08-2": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "es"
+    ],
+    "PAIR-08-3": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ]
+  },
+  "contrasts": {
+    "CHECK-01": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "en"
+    ],
+    "CHECK-02": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-03": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "en"
+    ],
+    "CHECK-04": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-05": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "CHECK-06": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-07": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "CHECK-08": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-09": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "en"
+    ],
+    "CHECK-10": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-11": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "CHECK-12": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-13": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "CHECK-14": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-15": [
+      "return_instructions_draft",
+      "Return request",
+      "Customer support",
+      "en"
+    ],
+    "CHECK-16": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-17": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "en"
+    ],
+    "CHECK-18": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "es"
+    ],
+    "CHECK-19": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "en"
+    ],
+    "CHECK-20": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-21": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "en"
+    ],
+    "CHECK-22": [
+      "human_review",
+      "Unclear detail",
+      "Customer support",
+      "es"
+    ],
+    "CHECK-23": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "en"
+    ],
+    "CHECK-24": [
+      "human_review",
+      "Damaged item",
+      "Claims",
+      "es"
+    ],
+    "CHECK-25": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "en"
+    ],
+    "CHECK-26": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "es"
+    ],
+    "CHECK-27": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "en"
+    ],
+    "CHECK-28": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "es"
+    ],
+    "CHECK-29": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "en"
+    ],
+    "CHECK-30": [
+      "human_review",
+      "Payment issue",
+      "Payments",
+      "es"
+    ],
+    "CHECK-31": [
+      "human_review",
+      "Product safety",
+      "Product safety",
+      "en"
+    ],
+    "CHECK-32": [
+      "human_review",
+      "Product safety",
+      "Product safety",
+      "es"
+    ]
+  }
+}

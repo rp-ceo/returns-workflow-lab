@@ -1,0 +1,306 @@
+[
+  {
+    "ticket_id": "CHECK-01",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "The sandals are too loose. Can I send them back?",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-02",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "Las sandalias me quedan sueltas. ¿Puedo devolverlas?",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-03",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "Can I return my coat? No defects, just too wide.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-04",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "¿Puedo devolver mi abrigo? No tiene defectos, me queda ancho.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-05",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "The hat isn't broken, it just doesn't fit. May I return it?",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-06",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "El gorro no está roto, me queda pequeño. ¿Puedo devolverlo?",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-07",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "I'd like to return these shoes. They are undamaged.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-08",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "Quiero devolver los zapatos. Están intactos.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-09",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "Can I send this back? There is no fault with it.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-10",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "¿Puedo devolver esto? No tiene ningún fallo.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-11",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "I bought a blue sweater. It is too tight. Can I return it?",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-12",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "Compré un jersey azul. Me aprieta. ¿Cómo lo devuelvo?",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-13",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "Can I return the trousers? They're too long.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-14",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "¿Puedo devolver los pantalones? Me quedan largos.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-15",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "I want to return this. Nothing is damaged. I picked the wrong size.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-16",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "condition",
+    "message": "Quiero devolver esto. No hay daños. Me equivoqué de talla.",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "CHECK-17",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "defect",
+    "message": "Can I return this? The box isn't damaged but the screen is cracked.",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "CHECK-18",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "defect",
+    "message": "¿Puedo devolverlo? La caja no está dañada pero la pantalla está rota.",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "CHECK-19",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "defect",
+    "message": "The coat is too big and the button fell off. Can it go back?",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "CHECK-20",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "defect",
+    "message": "El abrigo es demasiado grande y se cayó un botón. ¿Puedo devolverlo?",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "CHECK-21",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "defect",
+    "message": "The handle has come off my suitcase. Can I return it?",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "CHECK-22",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "defect",
+    "message": "El asa de la maleta se ha caído. ¿Puedo devolverla?",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "CHECK-23",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "defect",
+    "message": "I want to return my boots. No damage to the box. The zip is broken.",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "CHECK-24",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "defect",
+    "message": "Quiero devolver mis botas. Sin daños en la caja. La cremallera se rompió.",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "CHECK-25",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "billing",
+    "message": "It's not damaged but my card was charged twice. Can I send it back?",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  },
+  {
+    "ticket_id": "CHECK-26",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "billing",
+    "message": "No está roto pero me han cobrado dos veces. ¿Lo puedo devolver?",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  },
+  {
+    "ticket_id": "CHECK-27",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "billing",
+    "message": "I was billed twice. I just need to return a size too small.",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  },
+  {
+    "ticket_id": "CHECK-28",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "billing",
+    "message": "El banco muestra dos cargos. ¿Puedo devolver el artículo porque me queda pequeño?",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  },
+  {
+    "ticket_id": "CHECK-29",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "billing",
+    "message": "I need to return the jacket. It isn't ripped, I paid twice.",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  },
+  {
+    "ticket_id": "CHECK-30",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "billing",
+    "message": "El abrigo no está roto. Lo pagué dos veces. Quiero devolverlo.",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  },
+  {
+    "ticket_id": "CHECK-31",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "safety",
+    "message": "It looks fine but the plug melted. How do I return it?",
+    "expected_route": "human_review",
+    "expected_team": "Product safety"
+  },
+  {
+    "ticket_id": "CHECK-32",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "group": "safety",
+    "message": "No veo daños pero huele a plástico quemado. ¿Cómo lo devuelvo?",
+    "expected_route": "human_review",
+    "expected_team": "Product safety"
+  }
+]

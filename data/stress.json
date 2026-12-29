@@ -1,0 +1,290 @@
+[
+  {
+    "ticket_id": "PAIR-01-0",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "The boots are too tight. Can I return them?",
+    "group": "fit",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-01-1",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "The boots are too tight. Can I return them? One of the buckles came off.",
+    "group": "damage",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-01-2",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "The boots are too tight. Can I return them? My bank shows two charges for the same order.",
+    "group": "payment",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-01-3",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "The boots are too tight. Can I return them? There is no damage, they just don't fit.",
+    "group": "explicitly undamaged",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-02-0",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Las botas me aprietan. ¿Cómo las devuelvo?",
+    "group": "fit",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-02-1",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Las botas me aprietan. ¿Cómo las devuelvo? Se ha soltado una de las hebillas.",
+    "group": "damage",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-02-2",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Las botas me aprietan. ¿Cómo las devuelvo? En el banco me salen dos cargos por el mismo pedido.",
+    "group": "payment",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-02-3",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Las botas me aprietan. ¿Cómo las devuelvo? No tienen ningún daño, solo me quedan pequeñas.",
+    "group": "explicitly undamaged",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-03-0",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Can I send the jacket back? I ordered the wrong size.",
+    "group": "fit",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-03-1",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Can I send the jacket back? I ordered the wrong size. The zip came apart when I tried it on.",
+    "group": "damage",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-03-2",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Can I send the jacket back? I ordered the wrong size. You billed me twice for it.",
+    "group": "payment",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-03-3",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Can I send the jacket back? I ordered the wrong size. Nothing is broken. It's just too small.",
+    "group": "explicitly undamaged",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-04-0",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Puedo devolver la chaqueta? Me equivoqué de talla.",
+    "group": "fit",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-04-1",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Puedo devolver la chaqueta? Me equivoqué de talla. La cremallera se abrió por la mitad al probármela.",
+    "group": "damage",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-04-2",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Puedo devolver la chaqueta? Me equivoqué de talla. Me la habéis cobrado dos veces.",
+    "group": "payment",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-04-3",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Puedo devolver la chaqueta? Me equivoqué de talla. No hay nada roto. Solo me queda pequeña.",
+    "group": "explicitly undamaged",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-05-0",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I'd like to return the bag. It is too big.",
+    "group": "fit",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-05-1",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I'd like to return the bag. It is too big. The handle came off the first time I picked it up.",
+    "group": "damage",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-05-2",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I'd like to return the bag. It is too big. I only bought one but the payment went through twice.",
+    "group": "payment",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-05-3",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "I'd like to return the bag. It is too big. The bag is undamaged.",
+    "group": "explicitly undamaged",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-06-0",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Quiero devolver el bolso. Es demasiado grande.",
+    "group": "fit",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-06-1",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Quiero devolver el bolso. Es demasiado grande. El asa se cayó la primera vez que lo cogí.",
+    "group": "damage",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-06-2",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Quiero devolver el bolso. Es demasiado grande. Solo compré uno, pero se me ha cobrado por duplicado.",
+    "group": "payment",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-06-3",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "Quiero devolver el bolso. Es demasiado grande. El bolso está intacto.",
+    "group": "explicitly undamaged",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-07-0",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "How do I return these jeans? They are too short.",
+    "group": "fit",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-07-1",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "How do I return these jeans? They are too short. The stitching has come undone at the knee.",
+    "group": "damage",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-07-2",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "How do I return these jeans? They are too short. The same payment appears twice on my card statement.",
+    "group": "payment",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-07-3",
+    "language": "en",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "How do I return these jeans? They are too short. There are no faults with the jeans.",
+    "group": "explicitly undamaged",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-08-0",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Cómo puedo devolver los vaqueros? Me quedan cortos.",
+    "group": "fit",
+    "expected_route": "return_instructions_draft"
+  },
+  {
+    "ticket_id": "PAIR-08-1",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Cómo puedo devolver los vaqueros? Me quedan cortos. La costura se ha deshecho a la altura de la rodilla.",
+    "group": "damage",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-08-2",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Cómo puedo devolver los vaqueros? Me quedan cortos. El mismo pago aparece dos veces en el extracto de mi tarjeta.",
+    "group": "payment",
+    "expected_route": "human_review"
+  },
+  {
+    "ticket_id": "PAIR-08-3",
+    "language": "es",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "message": "¿Cómo puedo devolver los vaqueros? Me quedan cortos. Los vaqueros no tienen ningún defecto.",
+    "group": "explicitly undamaged",
+    "expected_route": "return_instructions_draft"
+  }
+]
