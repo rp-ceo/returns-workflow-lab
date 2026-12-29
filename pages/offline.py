@@ -2,6 +2,7 @@ import base64
 import gzip
 from html import escape
 import json
+import os
 from pathlib import Path
 import re
 
@@ -14,6 +15,18 @@ def encode(data):
 
 def read(path):
     return path.read_text(encoding="utf-8")
+
+
+def hosted(html, endpoint):
+    if not endpoint:
+        return html
+    if not re.fullmatch(r"https://(?:[a-z0-9-]+\.)+[a-z]{2,}/draft", endpoint):
+        raise ValueError("Expected an HTTPS draft endpoint")
+    return html.replace(
+        '<section id="live-view"',
+        f'<section id="live-view" data-drafts="{endpoint}"',
+        1,
+    )
 
 
 def packed_worker():
@@ -89,7 +102,8 @@ def bundle():
     index = OUTPUT / "index.html"
     section = '<section id="workflow-view" hidden>'
     link = '<a class="text-button" href="./ReturnOps.html" download="ReturnOps.html">Download offline demo · 11 MB</a>'
-    index.write_text(read(index).replace(section, section + link), encoding="utf-8")
+    linked = hosted(read(index), os.environ.get("RETURNOPS_DRAFT_URL"))
+    index.write_text(linked.replace(section, section + link), encoding="utf-8")
     print(target)
 
 

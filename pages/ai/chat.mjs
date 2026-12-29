@@ -1,10 +1,18 @@
 import { checker } from "./check.mjs";
 import { browserDraft } from "./browser.mjs";
+import { hostedDraft } from "./hosted.mjs";
 import { decoder } from "./decoder.mjs";
 import { writeDraft } from "./compose.mjs";
 import { issueWith, prompt } from "./reply.mjs";
 
 const checkTicket = checker(JSON.parse(byId("chat-catalog").textContent));
+const gateway =
+  !window.offlineDesk && location.protocol === "https:"
+    ? byId("live-view").dataset.drafts
+    : null;
+const ask = hostedDraft(gateway);
+const online = byId("use-hosted");
+if (gateway) byId("hosted-option").hidden = false;
 let compact;
 async function prepare() {
   const read = window.offlineDesk?.read || fetch;
@@ -62,13 +70,22 @@ function controls() {
   for (const choice of byId("chat-examples").children)
     choice.disabled = input.readOnly;
   send.disabled = !typed || busy;
-  large.disabled = busy;
+  large.disabled = busy || Boolean(gateway && online.checked);
   large.textContent = model
     ? "Use the compact model"
     : cached
       ? "Start saved LFM2.5"
       : "Load LFM2.5 · 745 MB";
-  byId("engine-name").textContent = model ? "LFM2.5 · 1.2B" : "Local AI";
+  online.disabled = busy || Boolean(model) || conversation.length > 0;
+  const remote = gateway && online.checked && !model;
+  byId("engine-name").textContent = model
+    ? "LFM2.5 · 1.2B"
+    : remote
+      ? "GPT-5.4 mini + local fallback"
+      : "Local AI";
+  byId("chat-privacy").textContent = remote
+    ? "Fictional orders only. Messages may go to OpenAI for drafting."
+    : "Fictional orders only. Your messages stay in this tab.";
   status.textContent = transferring
     ? "Opening inbox"
     : task
@@ -161,6 +178,12 @@ async function reply(run, turns, signal) {
   signal.throwIfAborted();
   const text = writeDraft(decode, run, turns);
   if (!model) {
+    if (gateway && online.checked) {
+      const draft = await ask(run, turns, signal);
+      signal.throwIfAborted();
+      if (draft) return { text: draft, name: "GPT-5.4 mini" };
+      return text ? { text, name: "Returns model · local fallback" } : null;
+    }
     const native = await browserDraft(run, turns, signal);
     if (native) return { text: native, name: "Browser AI" };
     return text ? { text, name: "Returns model" } : null;
@@ -286,6 +309,7 @@ async function moveTicket() {
   }
 }
 
+online.onchange = controls;
 input.oninput = controls;
 input.onkeydown = (event) => {
   if (
@@ -320,6 +344,7 @@ stop.onclick = () => {
 };
 function clearChat() {
   current = null;
+  online.checked = false;
   conversation.length = 0;
   input.value = "";
   log.querySelectorAll(".chat-turn").forEach((e) => e.remove());

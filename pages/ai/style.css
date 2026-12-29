@@ -240,6 +240,16 @@ main:has(#live-view:not([hidden])) {
   margin: 9px 0 0;
   text-align: center;
 }
+#hosted-option:not([hidden]) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+}
+#hosted-option input {
+  width: auto;
+  margin: 0;
+}
 .chat-review,
 .chat-note {
   padding: 22px;

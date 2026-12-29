@@ -573,6 +573,14 @@ DETAILS = re.compile(
     r"pero|también|y|aunque|porque|además|salvo|sin embargo)\b",
     re.I,
 )
+APPAREL_PURCHASE = re.compile(
+    r"^(?:i (?:ordered|bought|purchased) (?:a pair of |a |an |some |the |these |this )?"
+    r"(?:(?:black|white|red|blue|green|brown|grey|gray|pink|navy) )?"
+    r"(?:boots|shoes|sneakers|trainers|jeans|pants|trousers|shirt|coat|jacket|dress|sweater)"
+    r"|(?:yo )?(?:pedi|compre) (?:(?:un|una|unos|unas|el|la|los|las) )?"
+    r"(?:botas|zapatos|zapatillas|vaqueros|pantalones|camisa|abrigo|chaqueta|vestido|jersey)"
+    r"(?: (?:negr[oa]s?|blanc[oa]s?|roj[oa]s?|azul(?:es)?|verdes?|gris(?:es)?|rosas?))?)$"
+)
 ROUTINE = words(
     r"retur\w*|retr\w*|de[vbu]ol\w*|devuel\w*|back|de vuelta|mail them|ship it|post it|"
     r"track\w*|seguimiento|localizador|eta|cuanto le queda|"
@@ -644,6 +652,8 @@ def extra_detail(message):
                 r"it|is|the|my|reference|order|number|this|mi|este|pedido|numero|el|es"
             ).sub("", ORDER_PATTERN.sub("", text)),
         ):
+            continue
+        if APPAREL_PURCHASE.fullmatch(text):
             continue
         if first(text, TRACK, check_negation=False) or any(
             pattern.search(text)

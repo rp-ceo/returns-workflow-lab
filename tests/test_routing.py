@@ -88,10 +88,22 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(result["requests"], ["return_request"])
         self.assertEqual(result["actions_executed"], [])
 
+    def test_fit_returns(self):
+        for message in (
+            "I ordered green boots but they're a size too big. Can I send them back?",
+            "I bought a coat. The sleeves are too short. Can I return it?",
+            "Pedí unas botas verdes pero me quedan grandes. ¿Puedo devolverlas?",
+        ):
+            with self.subTest(message=message):
+                result = self.route(message)
+                self.assertEqual(result["route"], "return_instructions_draft")
+                self.assertEqual(result["actions_executed"], [])
+
     def test_unsupported_details_in_either_order(self):
         for request, detail in (
             ("Please return my item", "The display blinks at unexpected intervals"),
             ("Quiero devolverlo", "El aparato hace cosas raras"),
+            ("I ordered green boots. Can I return them?", "There was a weird mark"),
             ("Please check my tracking", "Someone contacted me about a customs debt"),
             ("¿Dónde está mi pedido?", "Ha aparecido una luz roja"),
         ):
@@ -112,6 +124,8 @@ class RoutingTests(unittest.TestCase):
             ("I didn't place that order.", "Account support"),
             ("This was charged to a stolen card.", "Payments"),
             ("The zip has come undone.", "Claims"),
+            ("I ordered green boots but they have a stain.", "Claims"),
+            ("Compré unas botas con una mancha rara.", "Claims"),
             ("I ordered red and got yellow.", "Fulfilment"),
             ("Me cobraron de más.", "Payments"),
             ("La cremallera no sube.", "Claims"),
