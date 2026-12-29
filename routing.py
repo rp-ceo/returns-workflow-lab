@@ -156,12 +156,14 @@ CONTEXT = {
 }
 
 
+CONCERN_SPLIT = re.compile(
+    r"[.!?;,\n]|\b(?:but|however|because|although|and|pero|porque|aunque|sino|y)\b",
+    re.I,
+)
+
+
 def learned_concerns(message):
-    parts = re.split(
-        r"[.!?;,\n]|\b(?:but|however|because|although|and|pero|porque|aunque|sino|y)\b",
-        message,
-        flags=re.I,
-    )
+    parts = CONCERN_SPLIT.split(message)
     if len(parts) > 24:
         return [], True
     found = {}
@@ -259,30 +261,28 @@ def assess(ticket, extraction, external, *, rules_only):
     }
 
 
+EXTRA_REFERENCE = re.compile(
+    (
+        r"\b(?:ord[\s#:-]*|order(?: number)?[ :#-]*|pedido[ :#-]*|reference[ :#-]*)\d+\b|"
+        r"#\d{4,8}\b"
+    )
+)
+LOST_REFERENCE = re.compile(
+    (
+        r"\b(?:lost|forgot\w*|can't find|cannot find|not sure|perdi\w*|no (?:tengo|"
+        r"encuentro|recuerdo))\b.{0,48}\b(?:reference|number|order|pedido|numero)\b"
+    )
+)
+
+
 def references(ticket):
     text = ticket["message"]
     refs = {match.group().upper() for match in ORDER_PATTERN.finditer(text)}
     if ticket.get("order_id"):
         refs.add(ticket["order_id"])
     remainder = ORDER_PATTERN.sub("", fold(text))
-    extra = bool(
-        re.search(
-            (
-                r"\b(?:ord[\s#:-]*|order(?: number)?[ :#-]*|pedido[ :#-]*|reference[ :#-]*)\d+\b|"
-                r"#\d{4,8}\b"
-            ),
-            remainder,
-        )
-    )
-    lost = bool(
-        re.search(
-            (
-                r"\b(?:lost|forgot\w*|can't find|cannot find|not sure|perdi\w*|no (?:tengo|"
-                r"encuentro|recuerdo))\b.{0,48}\b(?:reference|number|order|pedido|numero)\b"
-            ),
-            remainder,
-        )
-    )
+    extra = bool(EXTRA_REFERENCE.search(remainder))
+    lost = bool(LOST_REFERENCE.search(remainder))
     unclear = bool(refs) and (
         lost
         and not ORDER_PATTERN.search(text)

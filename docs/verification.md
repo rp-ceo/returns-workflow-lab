@@ -1,6 +1,12 @@
 # Which messages can safely receive a draft?
 
-A **route match** means that the system selected the expected action. The choices are to ask for an order number, draft return instructions, draft a tracking update or send the request to review. A correct route can still have the wrong reason, language or wording. The [Verification tab](https://rp-ceo.github.io/returns-workflow-lab/) shows each message and counts those differences separately where labels exist.
+A **route match** means that the system selected the expected action. The choices are to ask for an order number, draft return instructions, draft a tracking update or send the request to review. A correct route can still have the wrong reason, language or wording. The [Verification tab](https://rp-ceo.github.io/returns-workflow-lab/#inbox) shows each message and counts those differences separately where labels exist.
+
+## Live chat
+
+The [chat checks](../tests/instant.test.js) compare the fast browser decision with Python for 398 inputs, including 18 examples and 380 evaluation cases. Matching decisions show consistency between implementations. They can still share a mistake. The compact model's [training data and limitations](../training/README.md) are documented separately.
+
+A [Chrome test](../pages/live.cjs) opens the chat in a clean profile, sends a free-text request, disconnects the network and adds a damage report. It checks the first reply stays within a 600 KB page transfer budget, the new concern blocks approval, and no chat text is uploaded. The optional LFM download requires a separate action and is outside this budget.
 
 ## First evaluation on 32 new messages
 
@@ -23,7 +29,7 @@ These are fictional examples. Even with zero observed misses in 16 required revi
 | [Customer messages](../data/customer-cases.json) | 71/80 | 78/80 | 0/58 | 2 |
 | [Mixed requests](../data/mixed-cases.json) | 48/48 | 48/48 | 0/36 | 0 |
 | [Follow-on messages](../data/follow-on.json) | 28/40 | 40/40 | 0/20 | 0 |
-| [Phrasing variations](../data/phrasing.json) | 98/108 | 108/108 | 0/54 | 0 |
+| [Phrasing variations](../data/phrasing.json) | 99/108 | 108/108 | 0/54 | 0 |
 | Original development sets | 72/72 | 72/72 | 0/42 | 0 |
 
 These sets informed development. They include repeated scenarios and intentionally similar controls. The mixed set tests each routine request and concern on their own, then together in both sentence orders.

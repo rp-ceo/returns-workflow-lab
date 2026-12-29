@@ -21,7 +21,8 @@
       <div>
         <h2>Shopper chat</h2>
         <div class="chat-engine">
-          Liquid LFM2.5 · 1.2B <span id="ai-status">On device</span>
+          <span id="engine-name">Local AI</span>
+          <span id="ai-status" class="ready">Ready</span>
         </div>
       </div>
       <button id="clear-chat" class="button" type="button" hidden>
@@ -43,8 +44,8 @@
       tabindex="0"
     >
       <div id="chat-empty">
-        <h3>What would you ask the store?</h3>
-        <p>Write your own message or edit an example.</p>
+        <h3>How can I help with your order?</h3>
+        <p>Ask about this order or start with an example.</p>
         <div id="chat-examples">
           <button type="button">Return an item</button>
           <button type="button">Dispute a charge</button>
@@ -54,9 +55,6 @@
     </div>
     <form id="chat-form">
       <div id="model-notice">
-        <div id="model-info">
-          First load ≈ 745 MB. Your browser can save the model.
-        </div>
         <div id="chat-progress" role="status" hidden></div>
         <progress
           id="model-progress"
@@ -76,13 +74,13 @@
           spellcheck="false"
           autocomplete="off"
         ></textarea>
-        <button class="button primary" id="chat-send" type="submit">
-          Load model
+        <button class="button primary" id="chat-send" type="submit" disabled>
+          Send
         </button>
         <button class="button" type="button" id="chat-stop" hidden>Stop</button>
       </div>
       <div class="chat-fine">
-        Fictional orders only. Messages stay in this tab.
+        Fictional orders only. Your messages stay in this tab.
       </div>
     </form>
   </div>
@@ -92,16 +90,16 @@
       <div id="decision-empty">
         <ol>
           <li>
-            <strong>Check the request</strong>ReturnOps checks the message
-            against the order and store policy.
+            <strong>Read the message</strong>The agent looks for a request and
+            any risks, such as a disputed charge.
           </li>
           <li>
-            <strong>Write a reply</strong>LFM2.5 uses those checks to draft a
-            response to your exact question.
+            <strong>Check the order</strong>Store rules decide whether a return
+            is routine or needs a specialist.
           </li>
           <li>
-            <strong>Review before acting</strong>Staff decide what to send. A
-            disputed charge goes to Payments.
+            <strong>Draft a reply</strong>A small model writes a response for
+            review. Try adding new information to see what changes.
           </li>
         </ol>
       </div>
@@ -117,27 +115,46 @@
       </div>
     </div>
     <div class="chat-note">
-      <strong>Local generation</strong>
-      <p>AI drafts can be wrong. Nothing is sent, refunded or booked.</p>
+      <strong>Runs on this device</strong>
+      <p>
+        The model covers returns, payment issues and deliveries. Nothing is
+        sent, refunded or booked.
+      </p>
       <details>
-        <summary>Model and storage</summary>
+        <summary>How the model works</summary>
         <p>
-          <a
-            href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Liquid AI’s LFM2.5 1.2B</a
-          >
-          loads from Hugging Face and runs on your CPU using
-          <a href="./ai/LICENSE.txt" target="_blank" rel="noopener">wllama</a>.
-          <a href="./ai/LFM-LICENSE.txt" target="_blank" rel="noopener"
-            >Model license</a
-          >. A desktop browser is recommended. Refresh to clear the chat.
+          A small neural network generates each word from the case details and
+          previous words. It learned from synthetic English and Spanish examples
+          and can miss unfamiliar questions.
         </p>
-        <button type="button" id="remove-model" class="text-button" hidden>
-          Remove saved model
-        </button>
-        <p id="cache-state" role="status" hidden></p>
+        <p>
+          If your browser already has a language model ready, it can write the
+          draft. The label on each reply shows which model wrote it.
+        </p>
+        <div id="large-options" hidden>
+          <p>Optional larger model</p>
+          <p>
+            <a
+              href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Liquid AI’s LFM2.5 1.2B</a
+            >
+            loads from Hugging Face and runs on your CPU using
+            <a href="./ai/LICENSE.txt" target="_blank" rel="noopener">wllama</a
+            >.
+            <a href="./ai/LFM-LICENSE.txt" target="_blank" rel="noopener"
+              >Model license</a
+            >. A desktop browser is recommended. Refresh to clear the chat.
+          </p>
+          <button type="button" id="load-large" class="text-button">
+            Load LFM2.5 · 745 MB
+          </button>
+          <button type="button" id="remove-model" class="text-button" hidden>
+            Remove saved model
+          </button>
+          <p id="cache-state" role="status" hidden></p>
+        </div>
       </details>
     </div>
   </aside>

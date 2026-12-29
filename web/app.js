@@ -120,12 +120,11 @@ function setView(next) {
   ))
     section.hidden = section.id !== `${next}-view`;
   byId("new-request").hidden = next === "live";
-  if (byId("live-view") && (location.hash === "#live" || next === "live"))
-    history.replaceState(
-      null,
-      "",
-      next === "live" ? "#live" : location.pathname + location.search,
-    );
+  if (
+    byId("live-view") &&
+    (next === "queue" || next === "live" || location.hash === "#live")
+  )
+    history.replaceState(null, "", next === "live" ? "#live" : "#inbox");
   document
     .querySelectorAll(".nav-item")
     .forEach((button) =>
@@ -139,8 +138,8 @@ function setView(next) {
   const labels = {
     live: [
       "Live AI",
-      "Try live AI",
-      "Write as a shopper. See what the model suggests and which checks control the next step.",
+      "Returns assistant",
+      "Write as a shopper. See how each new detail changes the reply and the store’s decision.",
     ],
     pilot: [
       "Pilot",
@@ -669,6 +668,10 @@ byId("load-scenarios").addEventListener("click", async () => {
     byId("start").disabled = byId("load-scenarios").disabled = false;
   }
 });
+if (byId("live-view") && (!location.hash || location.hash === "#live")) {
+  setView("live");
+  document.documentElement.classList.remove("chat-first");
+}
 refresh()
   .then(() => {
     state.samples.forEach((sample) => {

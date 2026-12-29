@@ -5,6 +5,40 @@ async function get(name) {
   return response;
 }
 async function start() {
+  if (!self.packageRoot && self.DecompressionStream) {
+    const fetchAsset = self.fetch.bind(self);
+    let received = 0;
+    let report = 0;
+    function track(response) {
+      if (!response.ok || !response.body) return response;
+      const stream = response.body.pipeThrough(
+        new TransformStream({
+          transform(bytes, controller) {
+            received += bytes.length;
+            if (received - report >= 220000) {
+              report = received;
+              self.postMessage({ loading: received });
+            }
+            controller.enqueue(bytes);
+          },
+        }),
+      );
+      return new Response(stream, { headers: response.headers });
+    }
+    self.fetch = async (input, options) => {
+      const name = input instanceof Request ? input.url : String(input);
+      if (!name.endsWith("/pyodide.asm.wasm"))
+        return track(await fetchAsset(input, options));
+      const compressed = await fetchAsset("./python/core.bin");
+      if (!compressed.ok) return fetchAsset(input, options);
+      const stream = track(compressed).body.pipeThrough(
+        new DecompressionStream("gzip"),
+      );
+      return new Response(stream, {
+        headers: { "Content-Type": "application/wasm" },
+      });
+    };
+  }
   importScripts("./python/pyodide.js");
   const [py, files, db] = await Promise.all([
     loadPyodide({

@@ -19,7 +19,9 @@ async function verify(page, url) {
   page.on("console", (m) => {
     if (m.type() === "error") console.error(m.text());
   });
-  const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+  const response = await page.goto(new URL("#inbox", url).href, {
+    waitUntil: "domcontentloaded",
+  });
   if (response) assert.equal(response.status(), 200);
   else assert.ok(url.startsWith("file:"));
   await page.waitForFunction(
