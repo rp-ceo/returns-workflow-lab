@@ -411,13 +411,13 @@ class Operations:
         return self._record(payload, "dispatch")
 
 
+THANKS = re.compile(
+    r"(?:(?:ok(?:ay)?|great|perfect|vale|perfecto|genial)[!,.\s]+)?"
+    r"(?:(?:thank you|thanks|thx)(?: so much| a lot| very much| for (?:the|your) help)?|"
+    r"(?:muchas |mil )?gracias(?: por (?:tu|la|su) ayuda)?)"
+)
+
+
 def is_thanks(text):
     line = fold(text).strip(" \n.!¡,🙏👍")
-    return bool(
-        re.fullmatch(
-            r"(?:(?:ok(?:ay)?|great|perfect|vale|perfecto|genial)[!,.\s]+)?"
-            r"(?:(?:thank you|thanks|thx)(?: so much| a lot| very much| for (?:the|your) help)?|"
-            r"(?:muchas |mil )?gracias(?: por (?:tu|la|su) ayuda)?)",
-            line,
-        )
-    )
+    return bool(THANKS.fullmatch(line))

@@ -3,7 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ReturnOps · Returns workspace</title>
+    <meta
+      name="description"
+      content="Change a shopper’s message and trace when a returns assistant should stop drafting and bring in a specialist."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Second Turn · When should AI step aside?"
+    />
+    <meta
+      property="og:description"
+      content="Change one shopper message. See a return draft become a case for Claims or Payments."
+    />
+    <meta
+      property="og:url"
+      content="https://rp-ceo.github.io/returns-workflow-lab/"
+    />
+    <meta
+      property="og:image"
+      content="https://rp-ceo.github.io/returns-workflow-lab/preview.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Second Turn. When should AI step aside? A return study by Roman Petrov."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Second Turn · AI Decision Systems &amp; Reliability</title>
     <link rel="stylesheet" href="/style.css" />
     <script src="/queue.js" defer></script>
     <script src="/conversation.js" defer></script>
@@ -14,18 +42,22 @@
   <body>
     <div class="app-shell">
       <header class="mast">
-        <a class="brand" href="/" aria-label="ReturnOps home"
-          ><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-            <rect width="32" height="32" rx="9" fill="currentColor" />
+        <a class="brand" href="/" aria-label="Second Turn home"
+          ><svg
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 40 40"
+            width="40"
+            height="40"
+            fill="none"
+          >
             <path
-              d="m13 7-6 6 6 6M8 13h11a6 6 0 0 1 0 12h-4"
-              fill="none"
-              stroke="white"
-              stroke-width="3"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-            /></svg
-          >ReturnOps</a
+              d="M3 36V28A13 13 0 0 1 16 15H24V7L38 19L24 31V23H16A5 5 0 0 0 11 28V36Z"
+              fill="#313BD8"
+            />
+            <path d="M3 3H11V12H3Z" fill="#313BD8" />
+          </svg>
+          Second Turn</a
         >
         <nav aria-label="Workspace">
           <button class="nav-item active" data-view="queue">Inbox</button>
@@ -171,6 +203,10 @@
                     <span id="case-state" class="pill"></span>
                   </div>
                   <div class="case-meta" id="case-meta"></div>
+                  <div
+                    id="case-progress"
+                    aria-label="Current case status"
+                  ></div>
                 </div>
                 <div class="case-body" id="case-body">
                   <section class="case-section">
@@ -474,7 +510,12 @@
                 </select>
               </label>
             </div>
-            <div class="table-scroll evaluation-table">
+            <div
+              class="table-scroll evaluation-table"
+              tabindex="0"
+              role="region"
+              aria-label="Result details"
+            >
               <table class="case-table">
                 <thead>
                   <tr>
@@ -505,7 +546,7 @@
           <div class="information-grid">
             <section class="content-card">
               <div class="eyebrow">ILLUSTRATIVE ASSUMPTIONS</div>
-              <h2>What would a draft save?</h2>
+              <h2>Set the assumptions</h2>
               <p>
                 Start with staff time per request, including the order lookup
                 and any edits. Count additional work if customers have to ask
@@ -554,7 +595,7 @@
                       required
                   /></label>
                   <label
-                    >Extra repeat contacts (%)<input
+                    >Extra contacts per 100 assisted cases<input
                       type="number"
                       id="rework"
                       min="0"
@@ -594,6 +635,9 @@
                       required
                   /></label>
                 </div>
+                <button class="button" type="button" id="loss-scenario">
+                  Try a loss
+                </button>
                 <button class="text-button" type="reset">
                   Reset assumptions
                 </button>
@@ -624,6 +668,15 @@
               </details>
             </section>
           </div>
+          <section class="content-card">
+            <div class="eyebrow">ONE INPUT AT A TIME</div>
+            <h2>Which assumptions change the result?</h2>
+            <p>
+              Each pair shows net monthly capacity value at two settings. The
+              centre line is €0. All other inputs stay as entered above.
+            </p>
+            <div id="sensitivity"></div>
+          </section>
           <section class="content-card">
             <div class="eyebrow">PROPOSED PILOT</div>
             <h2>What would justify a rollout?</h2>

@@ -50,7 +50,7 @@ def rule_extract(ticket):
 SUPPORT = {
     "return_request": r"back|retu\w*|retr\w*|de[vbu]ol\w*|devuel\w*|vuelta",
     "damaged_item": (
-        r"broken|damag\w*|crack\w*|dent|broke|loose|apart|undo\w*|fray\w*|pieces|off|"
+        r"broken|damag\w*|crack\w*|dent|broke|(?<!too )loose|apart|undo\w*|fray\w*|pieces|off|"
         r"split|stuck|defect\w*|mancha|descos\w*|desprend\w*|suelta|partida|tara|pierde|"
         r"cierra|pedazos|no funciona"
     ),

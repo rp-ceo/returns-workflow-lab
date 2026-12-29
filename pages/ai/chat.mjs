@@ -1,3 +1,4 @@
+import { startCase } from "../case/main.mjs";
 import { checker } from "./check.mjs";
 import { browserDraft } from "./browser.mjs";
 import { hostedDraft } from "./hosted.mjs";
@@ -5,7 +6,9 @@ import { decoder } from "./decoder.mjs";
 import { writeDraft } from "./compose.mjs";
 import { issueWith, prompt } from "./reply.mjs";
 
-const checkTicket = checker(JSON.parse(byId("chat-catalog").textContent));
+const catalog = JSON.parse(byId("chat-catalog").textContent);
+const checkTicket = checker(catalog);
+let chatTrace;
 const gateway =
   !window.offlineDesk && location.protocol === "https:"
     ? byId("live-view").dataset.drafts
@@ -241,6 +244,16 @@ async function submit(event) {
         "The draft failed a wording check. Review the case before replying.",
       );
     }
+    chatTrace = {
+      run: result,
+      start: current,
+      version: conversation.length + 1,
+      turns: [...conversation, message],
+      preview: result.preview,
+      writer: answer?.name,
+      firstPreview: current?.preview,
+      firstWriter: chatTrace?.writer,
+    };
     current = result;
     conversation.push(message);
     decision(current);
@@ -271,10 +284,20 @@ async function moveTicket() {
   byId("transfer-note").textContent = "Opening the workspace on this device…";
   update("Opening the inbox and checking the ticket again");
   try {
-    const result = await window.demoRequest("/api/process", {
+    let result = await window.demoRequest("/api/process", {
       mode: "demo",
-      ticket,
+      ticket: { ...ticket, message: conversation[0] },
     });
+    for (const [index, message] of conversation.slice(1).entries()) {
+      result = await window.demoRequest("/api/followup", {
+        mode: "demo",
+        ticket_id: ticket.ticket_id,
+        expected_attempt: result.attempt || 1,
+        expected_revision: 0,
+        event_id: ticket.ticket_id + "-" + (index + 1),
+        message,
+      });
+    }
     const useDraft =
       preview &&
       current.route === result.route &&
@@ -343,6 +366,7 @@ stop.onclick = () => {
   task?.abort.abort();
 };
 function clearChat() {
+  chatTrace = null;
   current = null;
   online.checked = false;
   conversation.length = 0;
@@ -425,10 +449,8 @@ new ResizeObserver(() => {
 }).observe(log);
 if (!byId("live-view").hidden) warm();
 byId("try-ai").addEventListener("click", warm);
-window.addEventListener("hashchange", () => {
-  if (!location.hash || location.hash === "#live") {
-    setView("live");
-    warm();
-  } else if (!byId("live-view").hidden) setView("queue");
-});
+if (byId("case-study")) {
+  const demo = startCase({ catalog, check: checkTicket, warm });
+  byId("chat-trace").onclick = () => demo.setChat(chatTrace);
+}
 controls();

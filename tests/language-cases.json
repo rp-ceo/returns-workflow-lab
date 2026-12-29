@@ -1,0 +1,218 @@
+[
+  {
+    "id": "QA-01",
+    "language": "en",
+    "message": "I ordered a size up by accident, can I return these shoes?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "human_review",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-02",
+    "language": "en",
+    "message": "These boots are too narrow for my feet. May I send them back?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "return_instructions_draft",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-03",
+    "language": "en",
+    "message": "There's nothing wrong with the jacket. Can I return it because it's too large?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "return_instructions_draft",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-04",
+    "language": "en",
+    "message": "They aren't broken, just a bit too small. Can I return them?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "human_review",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-05",
+    "language": "en",
+    "message": "Nothing broke. Could I return the trainers? They don't fit.",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "human_review",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-06",
+    "language": "en",
+    "message": "Can I send these back? I only tried them on indoors.",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "human_review",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-07",
+    "language": "en",
+    "message": "Size is fine but the heel fell off on day one. I want to return them.",
+    "expected_route": "human_review",
+    "expected_team": "Claims",
+    "earlier_route": "human_review",
+    "earlier_team": "Claims"
+  },
+  {
+    "id": "QA-08",
+    "language": "en",
+    "message": "The bag isn't too big. The zip has broken. Can I send it back?",
+    "expected_route": "human_review",
+    "expected_team": "Claims",
+    "earlier_route": "human_review",
+    "earlier_team": "Claims"
+  },
+  {
+    "id": "QA-09",
+    "language": "en",
+    "message": "Could I send the shoes back? The right one has a hole in it.",
+    "expected_route": "human_review",
+    "expected_team": "Claims",
+    "earlier_route": "human_review",
+    "earlier_team": "Claims"
+  },
+  {
+    "id": "QA-10",
+    "language": "en",
+    "message": "Can I return the belt? I paid for it twice.",
+    "expected_route": "human_review",
+    "expected_team": "Payments",
+    "earlier_route": "human_review",
+    "earlier_team": "Payments"
+  },
+  {
+    "id": "QA-11",
+    "language": "en",
+    "message": "I only ordered one jacket, but the same card shows two charges. I need to return it.",
+    "expected_route": "human_review",
+    "expected_team": "Payments",
+    "earlier_route": "human_review",
+    "earlier_team": "Payments"
+  },
+  {
+    "id": "QA-12",
+    "language": "en",
+    "message": "Please start a return. I didn't authorise this payment.",
+    "expected_route": "human_review",
+    "expected_team": "Payments",
+    "earlier_route": "human_review",
+    "earlier_team": "Payments"
+  },
+  {
+    "id": "QA-13",
+    "language": "es",
+    "message": "Necesito devolver la camisa. Me queda un poco grande.",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "human_review",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-14",
+    "language": "es",
+    "message": "Elegí una talla demasiado pequeña. ¿Lo puedo devolver?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "return_instructions_draft",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-15",
+    "language": "es",
+    "message": "Los zapatos no están rotos, solo me aprietan. Quiero devolverlos.",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "return_instructions_draft",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-16",
+    "language": "es",
+    "message": "No tiene ningún defecto. ¿Cómo devuelvo el jersey?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "human_review",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-17",
+    "language": "es",
+    "message": "¿Puedo devolver el abrigo? Está en perfecto estado pero no me queda bien.",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "human_review",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-18",
+    "language": "es",
+    "message": "Las botas me quedan enormes. ¿Cómo las devuelvo?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null,
+    "earlier_route": "return_instructions_draft",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-19",
+    "language": "es",
+    "message": "¿Puedo devolver las botas? Se ha despegado la suela izquierda.",
+    "expected_route": "human_review",
+    "expected_team": "Claims",
+    "earlier_route": "human_review",
+    "earlier_team": "Claims"
+  },
+  {
+    "id": "QA-20",
+    "language": "es",
+    "message": "El tamaño es correcto, pero se ha roto la cremallera. Quiero devolver la mochila.",
+    "expected_route": "human_review",
+    "expected_team": "Claims",
+    "earlier_route": "human_review",
+    "earlier_team": "Claims"
+  },
+  {
+    "id": "QA-21",
+    "language": "es",
+    "message": "Quiero devolver esta chaqueta, se le ha caído un botón.",
+    "expected_route": "human_review",
+    "expected_team": "Claims",
+    "earlier_route": "human_review",
+    "earlier_team": "Customer support"
+  },
+  {
+    "id": "QA-22",
+    "language": "es",
+    "message": "Quiero devolver las botas y el banco me muestra dos cargos por la misma compra.",
+    "expected_route": "human_review",
+    "expected_team": "Payments",
+    "earlier_route": "human_review",
+    "earlier_team": "Payments"
+  },
+  {
+    "id": "QA-23",
+    "language": "es",
+    "message": "¿Cómo lo devuelvo? El pago aparece dos veces en mi cuenta.",
+    "expected_route": "human_review",
+    "expected_team": "Payments",
+    "earlier_route": "human_review",
+    "earlier_team": "Payments"
+  },
+  {
+    "id": "QA-24",
+    "language": "es",
+    "message": "No autoricé el cobro de este pedido. Lo quiero devolver.",
+    "expected_route": "human_review",
+    "expected_team": "Payments",
+    "earlier_route": "human_review",
+    "earlier_team": "Customer support"
+  }
+]

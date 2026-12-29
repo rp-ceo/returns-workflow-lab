@@ -1,0 +1,16 @@
+dataset,method,expected_team,correct,labelled,accuracy
+contrasts,35254db,Claims,6,8,0.75
+contrasts,35254db,Payments,6,6,1.0
+contrasts,35254db,Product safety,2,2,1.0
+contrasts,classifier,Claims,8,8,1.0
+contrasts,classifier,Payments,6,6,1.0
+contrasts,classifier,Product safety,2,2,1.0
+contrasts,rules,Claims,8,8,1.0
+contrasts,rules,Payments,6,6,1.0
+contrasts,rules,Product safety,2,2,1.0
+stress,35254db,Claims,7,8,0.875
+stress,35254db,Payments,8,8,1.0
+stress,classifier,Claims,8,8,1.0
+stress,classifier,Payments,8,8,1.0
+stress,rules,Claims,5,8,0.625
+stress,rules,Payments,8,8,1.0

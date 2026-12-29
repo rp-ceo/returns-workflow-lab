@@ -214,6 +214,10 @@ def compare(cases, recording=None):
     for row, base in zip(report["cases"], baseline["cases"]):
         row["rules_route"] = base["actual_route"]
         row["rules_issue"] = base["issue"]
+        row["rules_owner"] = base["owner"]
+        row["rules_language"] = base["detected_language"]
+        row["rules_category"] = base["actual_category"]
+        row["rules_reason"] = base["reason"]
     report["gains"] = sum(
         row["matched"] and not base["matched"]
         for row, base in zip(report["cases"], baseline["cases"])

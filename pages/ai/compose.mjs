@@ -55,7 +55,11 @@ function namedItem(turns, lang, reader) {
       .toLowerCase()
       .match(/\p{L}+(?:-\p{L}+)*/gu)
       ?.find((word) => reader.nouns.has(fold(word)));
-    const product = span && (!known || span.includes(known)) ? span : known;
+    const raw = span && (!known || span.includes(known)) ? span : known;
+    const product = raw?.replace(
+      /^(?:(?:un|una|unas|unos|el|la|los|las|mis|mi|estas|estos|tus|tu|a|an|the|my|your|these|some) )+/i,
+      "",
+    );
     if (!product) continue;
     if (lang === "en") return "your " + product;
     const plural =
@@ -66,7 +70,7 @@ function namedItem(turns, lang, reader) {
 
 function stateOf(text) {
   if (
-    /\b(?:unworn|unused|unopened|pristine|never (?:even )?(?:used|wore|worn|opened|tried)|not (?:been )?(?:used|worn|opened)|haven't (?:even )?(?:used|worn|opened)|sin (?:usar|estrenar|abrir)|nunca (?:lo |la )?(?:use|abri)|no (?:lo |la )?he (?:usado|abierto))\b/.test(
+    /\b(?:unworn|unused|unopened|pristine|never (?:even )?(?:used|wore|worn|opened|tried)|not (?:been )?(?:used|worn|opened)|haven't (?:even )?(?:used|worn|opened)|sin (?:usar|estrenar|abrir)|nunca (?:lo |la )?(?:use|abri)|no (?:l[oa]s? )?he (?:usad[oa]s?|abierto))\b/.test(
       text,
     )
   )
@@ -78,7 +82,7 @@ function stateOf(text) {
   )
     return "used";
   if (
-    /\b(?:sealed|original packaging|still packaged|good condition|perfect condition|as new|brand new|tags? (?:(?:is|are) )?(?:still )?(?:on|attached)|etiqueta (?:sigue )?(?:puesta|pegada|original)|precintad\w*|embalaje original|buen estado|como nuev[oa]s?|perfecto estado)\b/.test(
+    /\b(?:no (?:visible )?damage|not damaged|no (?:tienen?|hay) (?:ningun )?danos?|sin danos?|sealed|original packaging|still packaged|good condition|perfect condition|as new|brand new|tags? (?:(?:is|are) )?(?:still )?(?:on|attached)|etiqueta (?:sigue )?(?:puesta|pegada|original)|precintad\w*|embalaje original|buen estado|como nuev[oa]s?|perfecto estado)\b/.test(
       text,
     )
   )

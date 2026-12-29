@@ -1,0 +1,81 @@
+<div id="case-study" class="study">
+  <a href="#turn-choice" class="st-skip">Skip to the conversation</a>
+  <header class="st-bar">
+    <a href="#live" class="st-brand" aria-label="Second Turn home">{{logo}}Second Turn</a>
+    <nav id="st-nav" aria-label="Case study">
+      <a href="#live">Overview</a>
+      <a href="#architecture">How it works</a>
+      <a href="#evaluation">Evaluation</a>
+      <a href="#impact">Impact</a>
+      <button id="st-more" aria-controls="st-directory" aria-expanded="false">Explore <span data-icon="down"></span></button>
+    </nav>
+    <div class="st-tools">
+      <a class="st-repo" href="https://github.com/rp-ceo/returns-workflow-lab" target="_blank" rel="noopener">GitHub <span data-icon="external"></span></a>
+      <a class="st-button dark" href="#inbox"><span data-icon="desk"></span><span>Open Workspace</span></a>
+      <button id="st-mobile" aria-label="Explore sections" aria-expanded="false" aria-controls="st-directory"><span data-icon="menu"></span></button>
+    </div>
+    <div id="st-directory" hidden></div>
+  </header>
+  <div id="st-intro" class="st-width" hidden>
+    <section class="st-hero" aria-label="Second Turn demo">
+      <div class="st-pitch">
+        <div class="kicker"><span class="st-dash"></span>AI Decision Systems &amp; Reliability</div>
+        <h1>When should<br> AI <em>step aside?</em></h1>
+        <p class="st-line">One sentence can change the decision.</p>
+        <p class="st-lead">AI drafts a reply to a return request. Change the shopper’s next message to see when the draft should stop and a specialist should step in.</p>
+        <div class="st-actions"><button class="st-button primary" id="try-damage">Try a damaged sole <span data-icon="arrow"></span></button>
+          <a href="#playground" class="st-link">Try your own case <span data-icon="external"></span></a></div>
+        <div class="st-note"><span data-icon="lock"></span> Simulated orders. No emails or refunds.</div>
+      </div>
+      <div class="experiment" id="turn-choice" tabindex="-1">
+        <div class="order-line">
+          <div class="st-boots">{{boots}}</div>
+          <div class="order-title"><strong>Order #1001 <span>·</span> €79</strong><small>Spain · Delivered 7 days ago</small></div>
+          <div class="st-segment" id="turn-lang" role="group" aria-label="Message language">
+            <button type="button" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" data-lang="es" aria-pressed="false">ES</button>
+          </div>
+        </div>
+        <div class="turns">
+          <div class="turn first">
+            <span class="turn-num">01</span>
+            <p id="initial-copy"></p>
+            <span id="initial-tag"></span>
+          </div>
+          <div class="turn second">
+            <span class="turn-num">02</span>
+            <div class="turn-head"><strong>Choose the next message</strong><button id="turn-reset"><span data-icon="reset"></span>Reset</button></div>
+            <div class="options" id="turn-options"></div>
+            <form id="turn-form"><input id="turn-input" aria-label="Write your own follow-up" placeholder="Or write your own follow-up…" autocomplete="off" required maxlength="1200"><button aria-label="Try this follow-up"><span data-icon="send"></span></button></form>
+          </div>
+        </div>
+        <div id="turn-result" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </section>
+    <section class="st-signal" aria-label="Evaluation finding">
+      <div><span class="kicker">Original holdout · 32 synthetic cases</span>
+        <h2>Fewer routine cases sent for investigation.</h2>
+        <p>All three methods caught {{caught}} of {{mandatory}} mandatory reviews here. Larger samples could expose new misses.</p>
+      </div>
+      <div class="st-bars">
+        <div class="kicker">Unnecessary investigations</div>
+        <div><span>Rules only</span><span class="st-track"><i style="width:{{rule_pct}}%"></i></span><b>{{rule_extra}}/{{routine}}</b></div>
+        <div><span>+ Classifier</span><span class="st-track"><i style="width:{{class_pct}}%"></i></span><b>{{class_extra}}/{{routine}}</b></div>
+      </div>
+      <a href="#evaluation" class="st-link">See the cases <span data-icon="arrow"></span></a>
+    </section>
+    <section class="case-story">
+      <div class="kicker">Why the second turn matters</div>
+      <div><h2>An easy return can hide a payment dispute.</h2>
+        <p>Support teams have to spot the detail that makes a standard reply unsafe. A draft saves time only if the next message can stop it.</p>
+        <a href="#failures" class="st-link">Investigate this failure <span data-icon="arrow"></span></a>
+      </div>
+      <article><span class="kicker">SHOP-029 · Synthetic regression</span>
+        <blockquote>“I need to return this jacket and you took payment twice from my card.”</blockquote>
+        <div><s>Return draft</s><span data-icon="arrow"></span><b>Payments investigation</b></div>
+        <p>An early version missed the second request. The current workflow checks for payment risk before it looks up the order.</p>
+      </article>
+    </section>
+  </div>
+  <div id="st-content" tabindex="-1" class="st-width" hidden></div>
+</div>

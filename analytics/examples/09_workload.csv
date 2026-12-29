@@ -1,0 +1,4 @@
+source,team,distinct_tickets,drafts,investigations,saved_actions
+scripted,Carrier support,1,0,1,0
+scripted,Claims,2,0,2,2
+scripted,Customer support,3,4,0,2

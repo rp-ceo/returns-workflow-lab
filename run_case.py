@@ -74,7 +74,7 @@ def main():
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
             summary.write(
-                "## ReturnOps scenario\n\n"
+                "## Second Turn scenario\n\n"
                 "- Ticket: " + args.ticket + "\n"
                 "- Classifier: " + result["classifier"] + "\n"
                 "- Outcome: " + result["route"] + "\n"

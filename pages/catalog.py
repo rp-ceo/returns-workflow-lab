@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import inbox
+from operations import THANKS
 import routing
 import signals
 import workflow
@@ -24,6 +25,7 @@ def catalog():
 
     return {
         "policy": policy,
+        "thanks": THANKS.pattern,
         "orders": orders,
         "patterns": patterns,
         "override": workflow.OVERRIDE_PATTERNS,

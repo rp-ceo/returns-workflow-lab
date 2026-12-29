@@ -120,7 +120,8 @@ function setView(next) {
   ))
     section.hidden = section.id !== `${next}-view`;
   byId("new-request").hidden = next === "live";
-  if (
+  if (window.workspaceView) window.workspaceView(next);
+  else if (
     byId("live-view") &&
     (next === "queue" || next === "live" || location.hash === "#live")
   )
@@ -200,6 +201,32 @@ function renderDetail() {
   const changedCase = byId("case-detail").dataset.caseKey !== caseVersion;
   byId("case-detail").dataset.caseKey = caseVersion;
   const status = statusOf(run);
+  const progress = byId("case-progress");
+  progress.replaceChildren();
+  const checked = status === "reviewed" || status === "resolved";
+  const investigation = checked
+    ? "Reviewed"
+    : status === "needs_review"
+      ? run.draft
+        ? "On hold"
+        : "Open"
+      : "Not needed";
+  const receipt = run.review?.receipt;
+  for (const [name, value] of [
+    [
+      "Next owner",
+      status === "resolved" ? "Warehouse" : run.owner || "Customer support",
+    ],
+    ["Investigation", investigation],
+    [
+      "Return receipt",
+      receipt ? "Verified · " + receipt.receipt_id : "Not confirmed",
+    ],
+  ]) {
+    const item = element("div");
+    item.append(element("small", name), element("b", value));
+    progress.append(item);
+  }
   byId("case-id").textContent = run.ticket_id;
   byId("case-title").textContent = issueOf(run);
   byId("case-state").textContent = stateLabel[status];
@@ -524,6 +551,8 @@ document.addEventListener("keydown", (event) => {
     event.altKey ||
     event.defaultPrevented ||
     byId("queue-view").hidden ||
+    (window.workspaceView &&
+      document.documentElement.dataset.chapter !== "inbox") ||
     byId("reply-dialog").open ||
     byId("request-dialog").open ||
     byId("preview").open ||
@@ -668,7 +697,12 @@ byId("load-scenarios").addEventListener("click", async () => {
     byId("start").disabled = byId("load-scenarios").disabled = false;
   }
 });
-if (byId("live-view") && (!location.hash || location.hash === "#live")) {
+if (
+  byId("live-view") &&
+  (!location.hash ||
+    location.hash === "#live" ||
+    location.hash === "#playground")
+) {
   setView("live");
   document.documentElement.classList.remove("chat-first");
 }

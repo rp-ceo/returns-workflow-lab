@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 
 from build import build, OUTPUT, PAGES
 
@@ -57,6 +58,19 @@ def bundle():
         '<link rel="stylesheet" href="./ai/style.css" />',
         "<style>" + read(OUTPUT / "ai/style.css") + "</style>",
     )
+    study = read(OUTPUT / "study.css")
+    for font in ("geist", "geist-mono"):
+        uri = "data:font/woff2;base64," + encode(
+            (OUTPUT / (font + ".woff2")).read_bytes()
+        )
+        study = re.sub(
+            r'url\(["\x27]?(?:\./)?' + font + r'\.woff2["\x27]?\)',
+            "url(" + uri + ")",
+            study,
+        )
+    html = html.replace(
+        '<link rel="stylesheet" href="./study.css" />', "<style>" + study + "</style>"
+    )
     chat = read(OUTPUT / "ai/chat.js").replace("</script", r"<\/script")
     html = html.replace(
         '<script type="module" src="./ai/chat.js"></script>',
@@ -67,12 +81,18 @@ def bundle():
         'href="./returns-triage.json"',
         f'href="data:application/json;base64,{workflow}"',
     )
-    licenses = ["LICENSE", "python/LICENSE.txt", "python/PYTHON-LICENSE.txt"]
+    licenses = [
+        "LICENSE",
+        "python/LICENSE.txt",
+        "python/PYTHON-LICENSE.txt",
+        "geist-LICENSE.txt",
+        "geist-mono-LICENSE.txt",
+    ]
     terms = "\n\n".join(escape(read(OUTPUT / name)) for name in licenses)
     html = html.replace(
         '<section id="workflow-view" hidden>',
         '<section id="workflow-view" hidden>'
-        "<details><summary>Offline licenses · ReturnOps, Pyodide and Python</summary>"
+        "<details><summary>Offline licenses · Second Turn, Pyodide, Python and Geist</summary>"
         '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'
         + terms
         + "</pre></details>",
@@ -80,7 +100,13 @@ def bundle():
     scripts = re.compile(r'<script src="\./([a-z]+\.js)" defer></script>')
     files = {
         "./" + name: encode((OUTPUT / name).read_bytes())
-        for name in ("initial.json", "evaluation.json", "ai/returns.bin")
+        for name in (
+            "initial.json",
+            "evaluation.json",
+            "ai/returns.bin",
+            "lab.json",
+            "library.json",
+        )
     }
     files["worker"] = packed_worker()
     tags = [
@@ -99,9 +125,10 @@ def bundle():
     target.write_text(
         html.replace("</body>", "\n".join(tags) + "</body>"), encoding="utf-8"
     )
+    shutil.copyfile(target, OUTPUT / "Second-Turn.html")
     index = OUTPUT / "index.html"
     section = '<section id="workflow-view" hidden>'
-    link = '<a class="text-button" href="./ReturnOps.html" download="ReturnOps.html">Download offline demo · 11 MB</a>'
+    link = '<a class="text-button" href="./Second-Turn.html" download="Second-Turn.html">Download offline demo</a>'
     linked = hosted(read(index), os.environ.get("RETURNOPS_DRAFT_URL"))
     index.write_text(linked.replace(section, section + link), encoding="utf-8")
     print(target)

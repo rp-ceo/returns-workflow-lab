@@ -14,6 +14,8 @@ def tickets():
         "phrasing",
         "holdout",
         "follow-on",
+        "stress",
+        "contrasts",
     ):
         path = ROOT / "data" / (name + ".json")
         yield from json.loads(path.read_text(encoding="utf-8"))

@@ -297,6 +297,25 @@ REVIEW_TEAMS = {
 }
 
 
+def version_of(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def routing_version():
+    inputs = (
+        "signals.py",
+        "routing.py",
+        "intent.py",
+        "data/intents.json",
+        "data/concerns.json",
+        "workflow.py",
+    )
+    return version_of([(ROOT / name).read_text(encoding="utf-8") for name in inputs])
+
+
+ROUTING_VERSION = routing_version()
+
+
 class Decision:
     def __init__(self, ticket, mode, policy):
         self.started = time.perf_counter()
@@ -315,6 +334,8 @@ class Decision:
                 else None
             ),
             "reference_date": policy["reference_date"],
+            "policy_version": version_of(policy),
+            "routing_version": ROUTING_VERSION,
             "extraction": None,
             "flags": [],
             "owner": None,

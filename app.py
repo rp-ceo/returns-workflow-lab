@@ -219,5 +219,5 @@ if __name__ == "__main__":
     shop = ShopClient(shop_url) if shop_url else None
     port = int(os.environ.get("PORT", "8765"))
     handler = create_handler(Application(shop=shop))
-    print(f"ReturnOps desk: http://127.0.0.1:{port}", flush=True)
+    print(f"Second Turn desk: http://127.0.0.1:{port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), handler).serve_forever()

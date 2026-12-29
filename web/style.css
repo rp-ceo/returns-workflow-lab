@@ -1,11 +1,11 @@
 :root {
-  --ink: #1c2034;
-  --muted: #656b80;
-  --line: #e1e3eb;
-  --canvas: #f6f7fb;
+  --ink: #142521;
+  --muted: #55645e;
+  --line: #d5d7cc;
+  --canvas: #f5f3eb;
   --paper: #ffffff;
-  --navy: #172b34;
-  --accent: #5246d9;
+  --navy: #142521;
+  --accent: #313bd8;
   --amber: #996021;
   --radius: 9px;
 }
@@ -1674,4 +1674,232 @@ main:has(#session-status:not([hidden])) .desk {
   button.nav-item {
     padding: 6px 3px;
   }
+}
+
+#case-progress {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+#case-progress small,
+#case-progress b {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#case-progress small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+#case-progress b {
+  margin-top: 3px;
+  font-weight: 590;
+  color: var(--ink);
+}
+#case-id,
+.eyebrow {
+  font-family: var(--code, monospace);
+}
+#page-title {
+  font-weight: 580;
+  letter-spacing: -0.05em;
+}
+#case-title {
+  font-weight: 590;
+  letter-spacing: -0.04em;
+}
+#case-rows tr.selected {
+  background: #ecedff;
+}
+#case-rows tr:hover {
+  background: #f0f1ea;
+}
+#case-rows tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.review-section {
+  background: #f7f8f3;
+}
+#pilot-view .content-card {
+  border-radius: 18px;
+  box-shadow: none;
+}
+#pilot-view .content-card h2 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  font-weight: 570;
+}
+#pilot-view .eyebrow {
+  letter-spacing: 0.08em;
+  font-weight: 530;
+}
+#pilot-view label {
+  color: var(--ink);
+  font-size: 13px;
+}
+#pilot-view .model-fields input {
+  border: 1px solid var(--line);
+  background: #faf9f5;
+  padding: 8px 12px;
+  font-family: var(--code, monospace);
+  font-weight: 500;
+}
+#model-result {
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  color: white;
+  font-variant-numeric: tabular-nums;
+  margin: 14px 0;
+}
+#pilot-view #model-result strong {
+  color: #81e4be;
+  font-weight: 550;
+  line-height: 1.18;
+}
+#pilot-view #model-result.loss strong,
+#pilot-view #model-result.loss span {
+  color: #ffc074;
+}
+#pilot-view #model-result p {
+  color: #dde8e1;
+  font-size: 13px;
+}
+#pilot-view #model-result span {
+  color: white;
+  font-size: 18px;
+  margin: 5px 0 15px;
+}
+#pilot-view .capacity-values {
+  margin: 8px 0 14px;
+}
+.capacity-values div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #3c514a;
+}
+.capacity-values dt {
+  color: #cbd9d3;
+}
+.capacity-values dd {
+  margin: 0;
+  font-family: var(--code, monospace);
+  text-align: right;
+}
+#sensitivity {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 48px;
+  margin-top: 20px;
+}
+.sens-group b {
+  font-weight: 560;
+}
+.sens-line {
+  display: grid;
+  grid-template-columns: 100px 1fr minmax(96px, auto);
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.sens-line > strong {
+  font: 500 13px var(--code, monospace);
+  text-align: right;
+}
+.sens-bar {
+  height: 10px;
+  position: relative;
+  background: #e5e8e0;
+}
+.sens-bar:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 16px;
+  top: -3px;
+  border-left: 1px solid var(--ink);
+}
+.sens-bar i {
+  background: var(--accent);
+  height: 100%;
+  position: absolute;
+  left: 50%;
+}
+.sens-bar i.minus {
+  background: #bb520c;
+  left: auto;
+  right: 50%;
+}
+#loss-scenario {
+  margin-right: 12px;
+}
+@media (max-width: 1020px) {
+  #sensitivity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .sens-line {
+    grid-template-columns: 77px minmax(30px, 1fr) auto;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .sens-line > strong {
+    font-size: 12px;
+    max-width: 122px;
+    overflow-wrap: anywhere;
+  }
+  #model-result {
+    padding: 16px;
+  }
+  #case-progress small {
+    font-size: 10.5px;
+  }
+  #case-progress b {
+    font-size: 11px;
+  }
+}
+
+.decision-banner p {
+  opacity: 1;
+}
+#draft-status,
+#check-summary,
+.flow small,
+.flow span,
+.tool-list dd,
+#policy-details dt,
+#policy-details dd,
+.policy-rule,
+.flow > b {
+  color: var(--muted);
+}
+.flow small {
+  font: 520 11px/1.4 var(--code, monospace);
+}
+.flow span,
+.tool-list dd {
+  font-size: 13px;
+}
+.flow strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+.tool-list dt {
+  font-size: 13px;
+}
+#workflow-view .tool-list {
+  grid-template-columns: minmax(70px, 20%) 1fr;
+}
+#workflow-view .tool-list dd {
+  overflow-wrap: anywhere;
 }

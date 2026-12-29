@@ -63,6 +63,7 @@ window.demoRequest = (() => {
     ready.catch(() => {});
     return ready;
   }
+  window.addEventListener("open-inbox", start);
   if (location.hash === "#inbox" || !document.getElementById("live-view"))
     start();
   document

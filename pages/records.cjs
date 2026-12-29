@@ -135,13 +135,19 @@ async function holdDraft(page) {
 }
 async function batch(page) {
   const rows = await page.evaluate(
-    async (tickets) => {
+    async (suites) => {
       const errors = [];
       const missed = [];
-      for (const ticket of tickets) {
+      const tickets = Object.entries(suites).flatMap(([suite, cases]) =>
+        cases.map((ticket) => ({ suite, ticket })),
+      );
+      for (const { suite, ticket } of tickets) {
         const result = await window.demoRequest("/api/process", {
           mode: "demo",
-          ticket: { ...ticket, ticket_id: "CHECK-" + ticket.ticket_id },
+          ticket: {
+            ...ticket,
+            ticket_id: "CHECK-" + suite + "-" + ticket.ticket_id,
+          },
         });
         if (result.route !== ticket.expected_route)
           errors.push(ticket.ticket_id);
@@ -150,18 +156,20 @@ async function batch(page) {
       }
       return { errors, missed, count: tickets.length };
     },
-    [
-      ...customerCases,
-      ...mixedCases,
-      ...followOn,
-      ...development,
-      ...phrasing,
-      ...holdout,
-    ],
+    {
+      customer: customerCases,
+      mixed: mixedCases,
+      follow: followOn,
+      development,
+      phrasing,
+      holdout,
+      stress: require("../data/stress.json"),
+      contrasts: require("../data/contrasts.json"),
+    },
   );
   assert.deepEqual(rows.missed, []);
   assert.deepEqual(rows.errors, ["SHOP-007", "SHOP-009", "COLD-08", "COLD-11"]);
-  assert.equal(rows.count, 380);
+  assert.equal(rows.count, 444);
   console.log(rows.count, "synthetic routes checked in browser Python.");
   await page.click("#new-request");
   await page.selectOption("#sample", "DEMO-006");

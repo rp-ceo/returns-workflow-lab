@@ -1,6 +1,6 @@
 # Return triage with n8n
 
-[Download the workflow](returns-triage.json). It submits two fictional requests to a local ReturnOps desk and records which queue should receive each open case. The workflow starts manually. It needs no API key and sends no customer messages.
+[Download the workflow](returns-triage.json). It submits two fictional requests to a local Second Turn desk and records which queue should receive each open case. The workflow starts manually. It needs no API key and sends no customer messages.
 
 ## Run it locally
 

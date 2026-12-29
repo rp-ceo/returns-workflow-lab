@@ -132,7 +132,7 @@ class GitHubQueue:
             "POST",
             "/issues",
             {
-                "title": "ReturnOps review: "
+                "title": "Second Turn review · "
                 + ticket["ticket_id"]
                 + " ("
                 + result["mode"]

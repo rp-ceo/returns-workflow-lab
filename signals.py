@@ -134,11 +134,17 @@ DAMAGE = (
         r"agujer\w*|manchad\w*|descos\w*|se (?:ha )?rompi\w*|rot[oa]s?|danad\w*|"
         r"defectuos\w*|anicos|rajad\w*|grieta\w*|despeg\w*"
     ),
-    (PART_ES + PART_LINK + r"(?:abrio|solt\w*|suelto|suelta|atasc\w*|no cierra)"),
+    (
+        PART_ES
+        + PART_LINK
+        + r"(?:abrio|solt\w*|suelto|suelta|atasc\w*|no cierra|cayo|caido|desprend\w*)"
+    ),
     (
         r"(?:does not|doesn't|won't|will not) (?:work|turn on|switch on)|no (?:funciona|"
         r"enciende)"
     ),
+    r"(?:se (?:ha )?(?:cayo|caido|desprendio|desprendido)) (?:la |el |un |una )?"
+    + PART_ES,
     r"(?:a |the )?(?:tear|rip|scratch) (?:in|on|across)|rasgad\w*|aranazo\w*|desgarr\w*",
 )
 PAYMENT = (
@@ -524,6 +530,7 @@ UNRECOGNISED = (
     r"(?:do not|don't|cannot|can't|never) (?:recogni[sz]e|remember|"
     r"approve\w*)\b.{0,35}\b(?:payment|transaction|charge|debit|purchase)",
     r"no reconozco\b.{0,30}\b(?:operacion|transaccion|cargo|pago)",
+    r"no (?:he |hemos )?(?:hecho|hice|realizado|realice) (?:este |ese |el |ningun )?(?:pago|cargo|abono)",
 )
 MISSING_EMAIL = re.compile(
     r"(?:never|did not|didn't|haven't|have not) (?:received?|got|get) (?:a |the |any |"
@@ -587,11 +594,13 @@ ROUTINE = words(
     r"has it ship\w*|expected delivery|fecha de entrega|delivery date|me llega|"
     r"has .* arrived|my (?:parcel|order) is late|pedido .* retraso|"
     r"too (?:long|big|small|narrow|wide|large|short|tight|loose)|fit\w*|wrong size|size is wrong|"
-    r"me (?:van?|quedan?|vienen?) (?:muy )?(?:grandes?|enormes?|pequen\w*|mal|bien)|talla|"
+    r"me (?:van?|quedan?|vienen?) (?:muy |demasiado )?(?:grandes?|enormes?|pequen\w*|mal|bien|"
+    r"(?:larg|cort|anch|estrech|apretad|suelt)[oa]s?)|talla|"
+    r"me aprietan?|demasiado (?:grandes?|pequen[oa]s?|(?:cort|larg|anch|estrech)[oa]s?)|"
     r"(?:ordered|picked|bought) (?:a |an )?(?:small|medium|large|xl|size [0-9]+)|"
     r"bunch\w* up|waist|a little short|loose at|centimetros|cintura|"
     r"not my (?:colour|color|style|size)|don't like|no me (?:convence|gusta)|"
-    r"(?:un)?worn|unopened|unused|sealed|original packaging|still in .*packaging|"
+    r"(?:un)?worn|(?:no )?(?:l[ao]s? )?(?:he |han )?usad[oa]s?|unopened|unused|sealed|original packaging|still in .*packaging|"
     r"sin usar|sin estrenar|precintad\w*|embalaje original|en buen estado|"
     r"etiqueta (?:sigue )?(?:puesta|pegada|original)|tags? (?:(?:is|are) )?(?:still )?(?:on|attached)|"
     r"still new|never (?:wore|used|opened)|days (?:do i have|left)|time (?:do )?i have left|return window|plazo de devolucion|"
@@ -612,6 +621,12 @@ REFERENCE_DETAIL = words(
     r".{0,45}\b(?:number|order|reference|email|numero|pedido|correo)|(?:i |lo )?found it"
 )
 REASSURANCE = words(
+    r"(?:no|without) (?:visible |any )?(?:damage|faults?|defects?)|"
+    r"(?:sin|no (?:hay|tienen?|veo)) (?:ningun )?(?:danos?|fallos?|defectos?)|"
+    r"(?:esta|estan) intact[oa]s?|no (?:es|son) (?:un |una )?(?:defecto|fallo|tara)s?|"
+    r"no (?:esta|estan|llegaron|vinieron) (?:danad|rot|defectuos)[oa]s?|"
+    r"no (?:me )?(?:han |he |habian )?(?:cobrado|cobraron|facturado) dos veces|"
+    r"(?:hasn't|haven't|didn't|not) (?:ever )?(?:split|cracked|snapped|torn)|"
     r"(?:not|isn't) (?:for me|my style|my thing)|no (?:esta|vino|llego) danad\w*|"
     r"(?:nothing|not|isn't|wasn't|was not|is not|no)\b.{0,20}\b(?:wrong|defective|"
     r"damaged|broken|charged twice|billed twice|faulty|roto|rota|duplicado)|"

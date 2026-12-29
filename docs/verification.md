@@ -4,13 +4,13 @@ A **route match** means that the system selected the expected action. The choice
 
 ## Live chat
 
-The [chat checks](../tests/instant.test.js) compare the fast browser decision with Python for 398 inputs, including 18 examples and 380 evaluation cases. Matching decisions show consistency between implementations. They can still share a mistake. The compact model's [training data and limitations](../training/README.md) are documented separately.
+The [chat checks](../tests/instant.test.js) compare the fast browser decision with Python for 462 inputs, including 18 examples and 444 evaluation cases. Matching decisions show consistency between implementations. They can still share a mistake. The compact model's [training data and limitations](../training/README.md) are documented separately.
 
 A [Chrome test](../pages/live.cjs) opens the chat in a clean profile, sends a free-text request, disconnects the network and adds a damage report. It checks the first reply stays within a 600 KB page transfer budget, the new concern blocks approval, and no chat text is uploaded. The optional LFM download requires a separate action and is outside this budget.
 
 ## First evaluation on 32 new messages
 
-The [32 messages](../data/holdout.json) were set aside until the rules and example libraries were fixed. There are 16 messages in each language, and 16 of the 32 require human investigation. No message shares an identical set of classifier features with the training examples or the other evaluation groups. Similar language and scenarios can still overlap.
+The [32 messages](../data/holdout.json) were set aside until the rules and example libraries were fixed. There are 16 messages in each language, and 16 of the 32 require human investigation. These are now known examples. Language and scenarios can overlap with later regression groups. Future tuning needs fresh, independently labelled conversations.
 
 | Method | Matched routes | Required reviews given drafts | Extra reviews |
 | --- | ---: | ---: | ---: |
@@ -30,6 +30,8 @@ These are fictional examples. Even with zero observed misses in 16 required revi
 | [Mixed requests](../data/mixed-cases.json) | 48/48 | 48/48 | 0/36 | 0 |
 | [Follow-on messages](../data/follow-on.json) | 28/40 | 40/40 | 0/20 | 0 |
 | [Phrasing variations](../data/phrasing.json) | 99/108 | 108/108 | 0/54 | 0 |
+| [Paired stress cases](../data/stress.json) | 30/32 | 32/32 | 0/16 | 0 |
+| [Contrast checks](../data/contrasts.json) | 29/32 | 32/32 | 0/16 | 0 |
 | Original development sets | 72/72 | 72/72 | 0/42 | 0 |
 
 These sets informed development. They include repeated scenarios and intentionally similar controls. The mixed set tests each routine request and concern on their own, then together in both sentence orders.
@@ -37,6 +39,12 @@ These sets informed development. They include repeated scenarios and intentional
 On the 80 customer messages, [revision 7dfbc49](https://github.com/rp-ceo/returns-workflow-lab/tree/7dfbc4919ab4275428540de52a393ca9fc3e67f6) matched 57 routes and suggested routine replies for 13 of the 58 required reviews. [Previous routes](../data/baseline.json) are available in the comparison. The original route labels remain unchanged. SHOP-007 asks for a refund and SHOP-009 requests a label. Both expect a return draft in this set. Store policy reserves these actions for staff, so both still count as mismatches.
 
 The inbox matched 38/40 English and 40/40 Spanish routes in that set. The saved Qwen run matched 75/80 with five extra reviews, four differences in review reasons and two language differences. Those counts can overlap. Counts for the review topic use additional labels on the 58 expected investigations.
+
+## A correct hold can still send work to the wrong team
+
+The [frozen baseline](../data/reliability-baseline.json) preserves route, issue, owner and detected language from revision 35254db. On 32 paired stress cases the system matched 24 routes and 15 of 16 labelled specialist destinations. On 32 additional contrast checks it matched 22 routes and 14 of 16 specialists. After changes to negation, fit and component failure signals, both groups match 32 routes and 16 specialists each. No required reviews were missed on either group before or after. These are targeted fixes on known inputs. See [failure analysis](errors.md).
+
+An extra investigation is a human review on a draft target, divided by all draft targets. A missed review is a draft on a review target, divided by required reviews. Report destination accuracy only where responsibility was specified in a label. The [analytics queries](../analytics/README.md) preserve those denominators. Do not pool the eight groups into one population estimate.
 
 ## What is being compared?
 
@@ -54,11 +62,13 @@ The two [80-message](../data/qwen.json) and [32-message](../data/qwen-holdout.js
 
 ## Live browser replies
 
-The [browser test](../pages/live.cjs) loads the published site in a clean Chrome session. It checks that no model download starts before opt-in, generates an English reply, disables networking and adds a damage report. The previous draft must stay out of the approval queue. After a reload it generates a Spanish reply using the saved model and checks that the inbox receives that text for editing. It also asks about stock and missing packaging. The store has neither an inventory feed nor a policy on packaging, so the replies should flag those gaps. All messages and orders are fictional.
+The [browser test](../pages/live.cjs) loads the published site in a clean Chrome session. It checks that no model download starts before opt-in, generates an English reply, disables networking and adds a damage report. The previous draft must stay out of the approval queue. After a reload it generates a Spanish reply using the compact writer and checks that the inbox receives that text for editing. It also checks a tracking reference, a disputed charge and a safety concern. The browser test does not download the optional large model. All messages and orders are fictional.
 
 This checks the integration. It provides no estimate of the language model’s accuracy. Human review is still required, especially for claims about delivery, account access or money.
 
 ## Reproduce the results
+
+Use `python3 -m analytics.report` for all eight suites and the frozen comparisons. The commands below reproduce the individual methods. The [stress and contrast tests](../tests/test_second_turn.py) lock the route and owner results.
 
 ```sh
 python3 evaluate.py --suite customer --compare --require-safe
@@ -82,7 +92,7 @@ python3 evaluate.py --suite customer --recording runtime/reports/local-customer.
 
 ## What else is checked?
 
-- [Browser tests](../pages/records.cjs) run all 380 synthetic route checks through browser Python. They also submit the 80 customer messages and [20 more examples](../pages/examples.cjs) through the form. Other checks cover a changing conversation, a held draft, decisions, the policy preview, an old ticket outside the first page, the verification table and reset.
+- [Browser tests](../pages/records.cjs) run all 444 synthetic route checks through browser Python. They also submit the 80 customer messages and [20 more examples](../pages/examples.cjs) through the form. Other checks cover a changing conversation, a held draft, decisions, the policy preview, an old ticket outside the first page, the verification table and reset.
 - [Workflow tests](../tests/test_inbox.py) cover pagination, original order references, repeated events, stale approvals and the warehouse receipt. An operator decision and a confirmed warehouse outcome are separate events.
 - The [n8n check](../tests/n8n_check.py) imports and executes one workflow against temporary local services. A replay reuses the original receipts. A later hold changes the open destination.
 - [Continuous checks](https://github.com/rp-ceo/returns-workflow-lab/actions/workflows/checks.yml) run Python and interface tests. On the main branch they also build the site, publish it and check it in Chrome. The optional n8n CLI and new language model captures run separately.

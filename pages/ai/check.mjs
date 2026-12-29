@@ -11,6 +11,13 @@ export function checker(data) {
       extraction: { language: parsed.language, category: parsed.category },
       flags: parsed.flags,
       requests: parsed.requests || [],
+      reading: {
+        evidence: parsed.evidence || {},
+        examples: parsed.examples || [],
+        match: parsed.match,
+        normalized: parsed.normalized,
+        reference: parsed.reference,
+      },
       order: null,
       checks: [],
       route: "human_review",

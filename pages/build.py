@@ -14,6 +14,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from analytics.report import evidence, totals
 from evaluate import scorecards
 from catalog import catalog
 from operations import Operations
@@ -74,6 +75,101 @@ def seed():
     (OUTPUT / "initial.json").write_text(json.dumps(state), encoding="utf-8")
 
 
+def case_study(html):
+    library = {}
+    files = [
+        "LICENSE",
+        "training/train.py",
+        "training/README.md",
+        "automation/n8n/returns-triage.json",
+        "gateway/draft.mjs",
+        "pages/worker.js",
+        "pages/ai/model.mjs",
+        "analytics/export.py",
+        "analytics/report.py",
+        "analytics/README.md",
+        "analytics/schema.sql",
+        "evaluate.py",
+        "drafts.py",
+        "data/policy.json",
+        "shop_api.py",
+        "data/customer-cases.json",
+        "data/stress.json",
+        "data/holdout.json",
+        "data/contrasts.json",
+        "workflow.py",
+        "signals.py",
+        "inbox.py",
+        "intent.py",
+        "routing.py",
+        "app.py",
+        "operations.py",
+        "decisions.py",
+    ]
+    for pattern in (
+        "tests/test_*.py",
+        "docs/*.md",
+        "research/*.md",
+        "research/*.csv",
+        "pages/ai/*.mjs",
+        "analytics/queries/*.sql",
+        "pages/case/*.mjs",
+    ):
+        files.extend(p.relative_to(ROOT).as_posix() for p in ROOT.glob(pattern))
+    for path in sorted(set(files)):
+        if (ROOT / path).is_file():
+            library[path] = (ROOT / path).read_text(encoding="utf-8")
+    (OUTPUT / "library.json").write_text(
+        json.dumps(library, ensure_ascii=False), encoding="utf-8"
+    )
+    reports = evidence()
+    (OUTPUT / "lab.json").write_text(
+        json.dumps(reports, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    assets = ROOT / "assets"
+    for item in assets.iterdir():
+        if item.is_file():
+            shutil.copyfile(item, OUTPUT / item.name)
+    marks = {
+        name: (assets / (name + ".svg"))
+        .read_text()
+        .replace("<svg ", '<svg aria-hidden="true" ')
+        for name in ("turn", "boots")
+    }
+    rows = reports["holdout"]["rows"]
+    rules = totals(rows, "rules")
+    current = totals(rows, "classifier")
+    values = {
+        "logo": marks["turn"],
+        "boots": marks["boots"],
+        "mandatory": current["mandatory"],
+        "caught": current["mandatory"] - current["missed"],
+        "rule_extra": rules["extra"],
+        "class_extra": current["extra"],
+        "routine": current["routine"],
+        "rule_pct": 100 * rules["extra"] / rules["routine"],
+        "class_pct": 100 * current["extra"] / current["routine"],
+    }
+    shell = (PAGES / "case/shell.html").read_text()
+    for name, value in values.items():
+        shell = shell.replace("{{" + name + "}}", str(value))
+    if "{{" in shell:
+        raise ValueError("Unresolved case study data")
+    subprocess.run(
+        [
+            str(ROOT / "node_modules/.bin/esbuild"),
+            "pages/case/style.css",
+            "--minify",
+            "--outfile=runtime/site/study.css",
+        ],
+        cwd=ROOT,
+        check=True,
+    )
+    return html.replace("<body>", "<body>" + shell).replace(
+        "</head>", '<link rel="stylesheet" href="./study.css" /></head>'
+    )
+
+
 def add_chat():
     target = OUTPUT / "ai"
     target.mkdir(exist_ok=True)
@@ -119,7 +215,7 @@ def add_chat():
     html = index.read_text(encoding="utf-8")
     html = html.replace(
         "</head>",
-        '<script>if(!location.hash || location.hash==="#live"){'
+        '<script>if(!location.hash || location.hash==="#live" || location.hash==="#playground"){'
         'document.documentElement.classList.add("chat-first");'
         'if(location.protocol!=="file:")window.chatDownload=fetch("./ai/returns.bin").catch(()=>null)'
         "}</script>"
@@ -132,7 +228,9 @@ def add_chat():
         'id="try-ai">Try live AI</button>',
     )
     section = '<section id="queue-view">'
-    index.write_text(html.replace(section, view + section), encoding="utf-8")
+    index.write_text(
+        case_study(html.replace(section, view + section)), encoding="utf-8"
+    )
 
 
 def build(*, chat=True):
@@ -178,17 +276,14 @@ def build(*, chat=True):
     ]:
         shutil.copyfile(path, OUTPUT / path.name)
     html = (ROOT / "web/index.html").read_text(encoding="utf-8")
-    icon = html[html.index("<svg") : html.index("</svg")] + "</svg>"
-    icon = icon.replace(
-        "<svg ", '<svg xmlns="http://www.w3.org/2000/svg" color="#5246d9" '
-    )
+    icon = (ROOT / "assets/turn.svg").read_text(encoding="utf-8")
     encoded = base64.b64encode(icon.encode("utf-8")).decode("ascii")
     html = html.replace(
         "</head>",
         f'<link rel="icon" href="data:image/svg+xml;base64,{encoded}" /></head>',
     )
     html = html.replace('href="/style.css"', 'href="./style.css"')
-    html = html.replace('href="/"', 'href="./"')
+    html = html.replace('href="/"', 'href="#live"')
     html = html.replace('href="/api/workflow"', 'href="./returns-triage.json"')
     for filename in ("queue.js", "conversation.js", "verification.js", "pilot.js"):
         html = html.replace(f'src="/{filename}"', f'src="./{filename}"')

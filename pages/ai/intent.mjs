@@ -58,6 +58,7 @@ export function classifier(groups, min, margin) {
         scores.set(row.category, {
           category: row.category,
           language: row.language,
+          example: row.text,
           similarity,
         });
     }
@@ -67,7 +68,12 @@ export function classifier(groups, min, margin) {
     return best.category !== "other" &&
       best.similarity >= min &&
       best.similarity - second.similarity >= margin
-      ? best
+      ? {
+          ...best,
+          gap: best.similarity - second.similarity,
+          threshold: min,
+          margin,
+        }
       : null;
   };
 }
@@ -208,20 +214,23 @@ export function reader(data) {
     const text = fold(message);
     const matches = new Set();
     const flags = new Set();
+    const evidence = {};
+    const examples = [];
+    let match = null;
     const add = (issue, enabled) => {
-      if (enabled) flags.add(issue);
+      if (!enabled) return;
+      flags.add(issue);
+      if (typeof enabled === "string") evidence[issue] = enabled;
     };
     const hazard = first(text, signals.HAZARD);
-    if (first(text, signals.PAYMENT)) matches.add("payment_problem");
-    if (hazard || first(text, signals.DAMAGE)) matches.add("damaged_item");
+    const payment = first(text, signals.PAYMENT);
+    const damage = first(text, signals.DAMAGE);
+    if (payment) matches.add("payment_problem");
+    if (hazard || damage) matches.add("damaged_item");
     if (first(text, signals.RETURN)) matches.add("return_request");
     if (first(text, signals.TRACK)) matches.add("delivery_status");
     add("Product safety", hazard);
-    add(
-      "Payment issue",
-      first(text, signals.UNRECOGNISED, false) ||
-        matches.has("payment_problem"),
-    );
+    add("Payment issue", first(text, signals.UNRECOGNISED, false) || payment);
     add("Account verification", first(text, signals.ACCOUNT, false));
     add("Missing contents", first(text, signals.CONTENTS, false));
     const shipping = text.replace(
@@ -229,7 +238,7 @@ export function reader(data) {
       "",
     );
     add("Delivery dispute", first(shipping, signals.NON_DELIVERY, false));
-    add("Damaged item", !hazard && matches.has("damaged_item"));
+    add("Damaged item", !hazard && damage);
     add("Order change", first(text, signals.CHANGE));
     const stop = first(text, signals.WITHDRAW, false);
     if (
@@ -256,7 +265,10 @@ export function reader(data) {
       const pick =
         choices.find((c) => data.review[c.category]) ||
         (category === "other" && choices.length === 1 && choices[0]);
-      if (pick) ({ category, language } = pick);
+      if (pick) {
+        match = pick;
+        ({ category, language } = pick);
+      }
     }
     const parts = message.split(rules.CONCERN_SPLIT);
     if (parts.length > 24) flags.add("Unclear request");
@@ -275,6 +287,7 @@ export function reader(data) {
           rules.BLOCK_NEGATED.test(fold(part))
         )
           continue;
+        examples.push(risk);
         flags.add(label);
       }
     if (
@@ -302,6 +315,10 @@ export function reader(data) {
       category,
       language,
       requests,
+      evidence,
+      examples,
+      match,
+      normalized: text,
       conflict,
       reference: [...ids][0],
       flags: precedence.filter((name) => flags.has(name)),

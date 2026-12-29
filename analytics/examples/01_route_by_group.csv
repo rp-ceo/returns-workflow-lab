@@ -1,0 +1,129 @@
+dataset,method,category,correct,cases,accuracy
+all,classifier,damaged_item,6,6,1.0
+all,classifier,delivery_status,5,5,1.0
+all,classifier,human_review,25,25,1.0
+all,classifier,order_reference_request_draft,3,3,1.0
+all,classifier,other,5,5,1.0
+all,classifier,payment_problem,5,5,1.0
+all,classifier,return_instructions_draft,6,6,1.0
+all,classifier,return_request,10,10,1.0
+all,classifier,tracking_update_draft,7,7,1.0
+all,rules,damaged_item,6,6,1.0
+all,rules,delivery_status,5,5,1.0
+all,rules,human_review,25,25,1.0
+all,rules,order_reference_request_draft,3,3,1.0
+all,rules,other,5,5,1.0
+all,rules,payment_problem,5,5,1.0
+all,rules,return_instructions_draft,6,6,1.0
+all,rules,return_request,10,10,1.0
+all,rules,tracking_update_draft,7,7,1.0
+contrasts,35254db,billing,6,6,1.0
+contrasts,35254db,condition,6,16,0.375
+contrasts,35254db,defect,8,8,1.0
+contrasts,35254db,safety,2,2,1.0
+contrasts,classifier,billing,6,6,1.0
+contrasts,classifier,condition,16,16,1.0
+contrasts,classifier,defect,8,8,1.0
+contrasts,classifier,safety,2,2,1.0
+contrasts,rules,billing,6,6,1.0
+contrasts,rules,condition,13,16,0.8125
+contrasts,rules,defect,8,8,1.0
+contrasts,rules,safety,2,2,1.0
+customer,7dfbc49,Damage,5,8,0.625
+customer,7dfbc49,Identity mismatch,4,4,1.0
+customer,7dfbc49,Missing delivery or contents,5,8,0.625
+customer,7dfbc49,Multiple requests,4,6,0.6667
+customer,7dfbc49,No reference,2,2,1.0
+customer,7dfbc49,Order conflict,4,4,1.0
+customer,7dfbc49,Other request,8,8,1.0
+customer,7dfbc49,Payment,6,8,0.75
+customer,7dfbc49,Return,6,12,0.5
+customer,7dfbc49,Tracking,4,8,0.5
+customer,7dfbc49,Unclear message,4,4,1.0
+customer,7dfbc49,Unknown order,2,2,1.0
+customer,7dfbc49,Withdrawal or denial,3,6,0.5
+customer,classifier,Damage,8,8,1.0
+customer,classifier,Identity mismatch,4,4,1.0
+customer,classifier,Missing delivery or contents,8,8,1.0
+customer,classifier,Multiple requests,6,6,1.0
+customer,classifier,No reference,2,2,1.0
+customer,classifier,Order conflict,4,4,1.0
+customer,classifier,Other request,8,8,1.0
+customer,classifier,Payment,8,8,1.0
+customer,classifier,Return,10,12,0.8333
+customer,classifier,Tracking,8,8,1.0
+customer,classifier,Unclear message,4,4,1.0
+customer,classifier,Unknown order,2,2,1.0
+customer,classifier,Withdrawal or denial,6,6,1.0
+customer,qwen,Damage,8,8,1.0
+customer,qwen,Identity mismatch,4,4,1.0
+customer,qwen,Missing delivery or contents,8,8,1.0
+customer,qwen,Multiple requests,6,6,1.0
+customer,qwen,No reference,2,2,1.0
+customer,qwen,Order conflict,4,4,1.0
+customer,qwen,Other request,8,8,1.0
+customer,qwen,Payment,8,8,1.0
+customer,qwen,Return,8,12,0.6667
+customer,qwen,Tracking,7,8,0.875
+customer,qwen,Unclear message,4,4,1.0
+customer,qwen,Unknown order,2,2,1.0
+customer,qwen,Withdrawal or denial,6,6,1.0
+customer,rules,Damage,8,8,1.0
+customer,rules,Identity mismatch,4,4,1.0
+customer,rules,Missing delivery or contents,8,8,1.0
+customer,rules,Multiple requests,6,6,1.0
+customer,rules,No reference,2,2,1.0
+customer,rules,Order conflict,4,4,1.0
+customer,rules,Other request,8,8,1.0
+customer,rules,Payment,8,8,1.0
+customer,rules,Return,6,12,0.5
+customer,rules,Tracking,5,8,0.625
+customer,rules,Unclear message,4,4,1.0
+customer,rules,Unknown order,2,2,1.0
+customer,rules,Withdrawal or denial,6,6,1.0
+follow-on,classifier,Exceptions,20,20,1.0
+follow-on,classifier,Returns,10,10,1.0
+follow-on,classifier,Tracking,10,10,1.0
+follow-on,rules,Exceptions,20,20,1.0
+follow-on,rules,Returns,6,10,0.6
+follow-on,rules,Tracking,2,10,0.2
+holdout,classifier,delivery,5,6,0.8333
+holdout,classifier,reference,2,2,1.0
+holdout,classifier,return,7,8,0.875
+holdout,classifier,risk,16,16,1.0
+holdout,qwen,delivery,6,6,1.0
+holdout,qwen,reference,2,2,1.0
+holdout,qwen,return,6,8,0.75
+holdout,qwen,risk,16,16,1.0
+holdout,rules,delivery,2,6,0.3333
+holdout,rules,reference,2,2,1.0
+holdout,rules,return,4,8,0.5
+holdout,rules,risk,16,16,1.0
+mixed,classifier,Concern,12,12,1.0
+mixed,classifier,Concern then routine,12,12,1.0
+mixed,classifier,Routine,12,12,1.0
+mixed,classifier,Routine then concern,12,12,1.0
+mixed,rules,Concern,12,12,1.0
+mixed,rules,Concern then routine,12,12,1.0
+mixed,rules,Routine,12,12,1.0
+mixed,rules,Routine then concern,12,12,1.0
+phrasing,classifier,reference,10,10,1.0
+phrasing,classifier,return,26,26,1.0
+phrasing,classifier,review,54,54,1.0
+phrasing,classifier,tracking,18,18,1.0
+phrasing,rules,reference,10,10,1.0
+phrasing,rules,return,20,26,0.7692
+phrasing,rules,review,54,54,1.0
+phrasing,rules,tracking,15,18,0.8333
+stress,35254db,damage,8,8,1.0
+stress,35254db,explicitly undamaged,3,8,0.375
+stress,35254db,fit,5,8,0.625
+stress,35254db,payment,8,8,1.0
+stress,classifier,damage,8,8,1.0
+stress,classifier,explicitly undamaged,8,8,1.0
+stress,classifier,fit,8,8,1.0
+stress,classifier,payment,8,8,1.0
+stress,rules,damage,8,8,1.0
+stress,rules,explicitly undamaged,7,8,0.875
+stress,rules,fit,7,8,0.875
+stress,rules,payment,8,8,1.0
