@@ -154,12 +154,34 @@ class RoutingTests(unittest.TestCase):
 
     def test_no_false_damage(self):
         for text in (
+            "The zip isn't stuck, I just want to return it.",
+            "Quiero devolver el bolso. La cremallera no está atascada.",
             "No llegó roto. Quiero devolver el bolso.",
             "Nothing is damaged, I just want to return my order.",
             "I have not been billed twice, I want to return the shoes.",
         ):
             with self.subTest(text=text):
                 self.assertEqual(self.route(text)["route"], "return_instructions_draft")
+
+    def test_part_failure(self):
+        for message in (
+            "The handle on the side of the luggage has come loose.",
+            "Can I return my coat? The zipper on one of the pockets keeps getting stuck.",
+            "La cremallera del bolsillo lateral de mi chaqueta se atasca.",
+            "La cremallera está bien pero la correa se ha roto.",
+        ):
+            with self.subTest(message=message):
+                result = self.route(message)
+                self.assertEqual(result["issue_name"], "Damaged item")
+                self.assertIsNone(result["draft"])
+
+    def test_casual_tracking(self):
+        for question in ("Hey, where’s my stuff?", "Hola, ¿dónde están mis cosas?"):
+            with self.subTest(question=question):
+                self.assertEqual(self.route(question)["route"], "tracking_update_draft")
+        for question in ("Where's my order confirmation email?", "Where's my refund?"):
+            with self.subTest(question=question):
+                self.assertIsNone(self.route(question)["draft"])
 
     def test_draft_uses_details(self):
         draft = self.route("I want to return my sealed scarf.")["draft"]

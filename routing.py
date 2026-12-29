@@ -4,6 +4,7 @@ from dataclasses import asdict
 
 from signals import (
     OWNERS,
+    PART_OK,
     ORDER_PATTERN,
     CLAUSE,
     flag,
@@ -174,6 +175,8 @@ def learned_concerns(message):
         if not match:
             continue
         label = match["category"]
+        if label == "Damaged item" and PART_OK.search(fold(part)):
+            continue
         if label in CONTEXT and not CONTEXT[label].search(fold(part)):
             continue
         if label in (

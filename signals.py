@@ -80,14 +80,31 @@ TRACK = (
     r"(?:ya )?ha llegado|where (?:it is|they are)",
     r"cuando (?:recibire|llegara) (?:el |mi )?(?:pedido|paquete|envio)",
     (
-        r"where\s+(?:is|are)\s+(?:(?:my|the|our) )?(?:ord-\d+|it|they|order|parcel|"
-        r"package|shipment|delivery|items?)"
+        r"where(?:'s|\s+(?:is|are))\s+(?:(?:my|the|our) )?(?:ord-\d+|it|they|order|parcel|"
+        r"package|shipment|delivery|items?|things|stuff)"
+        r"(?!\s+(?:confirmation|receipt|email|number|invoice|address|details|history))"
     ),
+    r"how(?:'s| is) (?:my|our|the) (?:shipment|delivery|order) (?:going|doing)",
+    r"donde (?:estan|van) (?:mis|los|las) (?:cosas|paquetes|pedidos|envios|articulos)",
+    r"(?:order|package|shipment|parcel) (?:is |has been )?stuck (?:at|in) (?:customs|transit)",
+    r"(?:pedido|paquete|envio) (?:esta |se ha quedado )?(?:atascado|retenido) en (?:aduanas?|transito)",
     r"tracking|track (?:my|the)|(?:delivery|shipment) (?:status|update)",
     (
         r"donde estan? (?:el|mi|la) (?:pedido|paquete|envio|ord-\d+)|seguimiento|"
         r"estado del pedido"
     ),
+)
+PART = r"(?:zip(?:per)?|strap|handle|seam|button|sole|clasp|screen|lid)"
+PART_ES = r"(?:cremallera|cierre|asa|correa|suela|boton|costura)"
+PART_OK = words(
+    PART + r" "
+    r"(?:(?:works|looks|is|seems) (?:just )?fine|(?:isn't|is not) (?:stuck|jammed|loose))|"
+    + PART_ES
+    + r" (?:(?:esta|funciona) bien|no esta (?:atascad[oa]|suelt[oa]))"
+)
+PART_LINK = (
+    r"(?:'s)?(?:\s+(?!(?:no|not|never|isn't|aren't|wasn't|doesn't|without|sin|nunca|"
+    r"but|pero|order|delivery|shipment|parcel|pedido|paquete|envio)\b)[a-z]+){0,8}\s+"
 )
 DAMAGE = (
     (
@@ -95,8 +112,10 @@ DAMAGE = (
         r"not working|stopped working"
     ),
     (
-        r"(?:zip\w*|strap|handle|seam|button|sole|clasp|screen|"
-        r"lid)\b.{0,30}\b(?:coming away|opened up|undone|unravell?ing|come away)"
+        PART
+        + PART_LINK
+        + r"(?:coming away|opened up|undone|unravell?ing|come away|snapped|split|stuck|"
+        r"jam(?:med|s|ming)|failed|loose|apart|off)"
     ),
     (
         r"(?:a |the )?(?:tear|rip|scratch) (?:near|by|at)|flicker(?:s|ing)|"
@@ -112,17 +131,10 @@ DAMAGE = (
         r"won't (?:open|close|start|charge)"
     ),
     (
-        r"(?:zip\w*|strap|handle|seam|button|sole|clasp|screen)\b.{0,28}\b(?:snapped|"
-        r"split|stuck|jammed|failed|loose|apart|off)"
-    ),
-    (
         r"agujer\w*|manchad\w*|descos\w*|se (?:ha )?rompi\w*|rot[oa]s?|danad\w*|"
         r"defectuos\w*|anicos|rajad\w*|grieta\w*|despeg\w*"
     ),
-    (
-        r"(?:costura|asa|correa|suela|boton|cremallera)\b.{0,30}\b(?:abrio|solt\w*|"
-        r"suelto|suelta|atasc\w*|no cierra)"
-    ),
+    (PART_ES + PART_LINK + r"(?:abrio|solt\w*|suelto|suelta|atasc\w*|no cierra)"),
     (
         r"(?:does not|doesn't|won't|will not) (?:work|turn on|switch on)|no (?:funciona|"
         r"enciende)"
@@ -634,7 +646,8 @@ def extra_detail(message):
         ):
             continue
         if first(text, TRACK, check_negation=False) or any(
-            pattern.search(text) for pattern in (ROUTINE, REFERENCE_DETAIL, REASSURANCE)
+            pattern.search(text)
+            for pattern in (ROUTINE, REFERENCE_DETAIL, REASSURANCE, PART_OK)
         ):
             continue
         remaining = CONVERSATION.sub("", text)

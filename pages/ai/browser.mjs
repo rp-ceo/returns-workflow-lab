@@ -17,13 +17,15 @@ export async function browserDraft(run, turns, signal, timeout = 1250) {
     expectedOutputs: [{ type: "text", languages: [run.extraction.language] }],
   };
   signal.addEventListener("abort", stop, { once: true });
-  const timer = setTimeout(stop, timeout);
+  let timer = setTimeout(stop, Math.min(150, timeout));
   async function tryNative() {
     if (
       (await api.availability(options)) !== "available" ||
       task.signal.aborted
     )
       return;
+    clearTimeout(timer);
+    timer = setTimeout(stop, timeout);
     const [system, user] = prompt(run, turns);
     const session = await api.create({
       ...options,

@@ -117,6 +117,49 @@ test("The shopper's language and the type of label matter", () => {
   assert.equal(payment.run.issue_name, "Refund or exchange");
 });
 
+test("Casual status questions use the tracking code for the selected order", () => {
+  for (const question of [
+    "Hey, where’s my order?",
+    "How's my delivery going?",
+    "Hola, ¿dónde están mis cosas?",
+    "Hi! Where are my things?",
+  ]) {
+    const { run, text } = chat([question], "ORD-1002");
+    assert.equal(run.issue_name, "Delivery question");
+    assert.match(text, /DEMO-TRACK-1002/);
+  }
+  for (const message of [
+    "Where's my order confirmation email?",
+    "Where's my stuff? There are two charges for it.",
+    "Where's my order? It's for my sister.",
+  ]) {
+    const { run, text } = chat([message], "ORD-1002");
+    assert.equal(run.route, "human_review");
+    assert.doesNotMatch(text, /DEMO-TRACK/);
+  }
+});
+
+test("A fault belongs to the part described in the same clause", () => {
+  for (const report of [
+    "The zipper on these trousers keeps getting stuck.",
+    "The zipper on the front pocket sometimes jams.",
+    "La cremallera del bolsillo lateral de mi chaqueta se atasca.",
+  ]) {
+    const { run, text } = chat([report]);
+    assert.equal(run.issue_name, "Damaged item");
+    assert.equal(run.route, "human_review");
+    assert.match(text, /claims|reclamaciones/i);
+  }
+  const shipping = chat(
+    ["The zipper is fine. My order is stuck in transit."],
+    "ORD-1002",
+  );
+  assert.equal(shipping.run.issue_name, "Delivery question");
+  assert.match(shipping.text, /in transit/);
+  const fault = chat(["The zipper is fine, but the strap is broken."]);
+  assert.equal(fault.run.issue_name, "Damaged item");
+});
+
 test("A new concern blocks a routine draft even on a matching order", () => {
   const first = "I need to return the charger.";
   for (const [message, issue, expected] of [

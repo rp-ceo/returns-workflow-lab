@@ -169,9 +169,12 @@ export function reader(data) {
         continue;
       if (
         first(t, signals.TRACK, false) ||
-        [rules.ROUTINE, rules.REFERENCE_DETAIL, rules.REASSURANCE].some((r) =>
-          r.test(t),
-        )
+        [
+          rules.ROUTINE,
+          rules.REFERENCE_DETAIL,
+          rules.REASSURANCE,
+          rules.PART_OK,
+        ].some((r) => r.test(t))
       )
         continue;
       const extra = t
@@ -262,6 +265,8 @@ export function reader(data) {
         const risk = concern(part);
         if (!risk) continue;
         const label = risk.category;
+        if (label === "Damaged item" && rules.PART_OK.test(fold(part)))
+          continue;
         if (matchContext[label] && !matchContext[label].test(fold(part)))
           continue;
         if (

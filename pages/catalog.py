@@ -16,7 +16,7 @@ def catalog():
     patterns = {}
     for name in (
         "ORDER_PATTERN CLAUSE NEGATION SPANISH DETAILS ROUTINE CONVERSATION "
-        "REFERENCE_DETAIL REASSURANCE OWNERSHIP MISSING_EMAIL STOP_RETURN"
+        "REFERENCE_DETAIL REASSURANCE PART_OK OWNERSHIP MISSING_EMAIL STOP_RETURN"
     ).split():
         patterns[name] = getattr(signals, name).pattern
     for name in ("BLOCK_NEGATED", "CONCERN_SPLIT", "EXTRA_REFERENCE", "LOST_REFERENCE"):
