@@ -1,5 +1,6 @@
 """Build an isolated browser demo from a clean set of fictional tickets."""
 
+import base64
 import hashlib
 from html import escape
 import json
@@ -148,12 +149,15 @@ def build(*, chat=True):
     ]:
         shutil.copyfile(path, OUTPUT / path.name)
     html = (ROOT / "web/index.html").read_text(encoding="utf-8")
-    html = html.replace("</head>", '<link rel="icon" href="./icon.svg" /></head>')
     icon = html[html.index("<svg") : html.index("</svg")] + "</svg>"
     icon = icon.replace(
         "<svg ", '<svg xmlns="http://www.w3.org/2000/svg" color="#5246d9" '
     )
-    (OUTPUT / "icon.svg").write_text(icon, encoding="utf-8")
+    encoded = base64.b64encode(icon.encode("utf-8")).decode("ascii")
+    html = html.replace(
+        "</head>",
+        f'<link rel="icon" href="data:image/svg+xml;base64,{encoded}" /></head>',
+    )
     html = html.replace('href="/style.css"', 'href="./style.css"')
     html = html.replace('href="/"', 'href="./"')
     html = html.replace('href="/api/workflow"', 'href="./returns-triage.json"')

@@ -48,7 +48,7 @@ The two [80-message](../data/qwen.json) and [32-message](../data/qwen-holdout.js
 
 ## Live browser replies
 
-The [browser test](../pages/live.cjs) loads the published site in a clean Chrome session. It checks that no model download starts before opt-in, generates an English reply, disables networking and adds a damage report. The previous draft must stay out of the approval queue. After a reload it generates a Spanish reply using the saved model and checks that the inbox receives that text for editing. Both messages and order records are fictional.
+The [browser test](../pages/live.cjs) loads the published site in a clean Chrome session. It checks that no model download starts before opt-in, generates an English reply, disables networking and adds a damage report. The previous draft must stay out of the approval queue. After a reload it generates a Spanish reply using the saved model and checks that the inbox receives that text for editing. It also asks about stock and missing packaging. The store has neither an inventory feed nor a policy on packaging, so the replies should flag those gaps. All messages and orders are fictional.
 
 This checks the integration. It provides no estimate of the language model’s accuracy. Human review is still required, especially for claims about delivery, account access or money.
 
