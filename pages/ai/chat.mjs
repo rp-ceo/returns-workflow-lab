@@ -147,14 +147,14 @@ async function reply(run, turns, signal) {
     update(attempt ? "Checking a new draft" : "Writing on this device");
     const answer = await generate(
       model,
-      prompt(run, turns, correction, current?.preview),
+      prompt(run, turns, correction),
       signal,
       (n) => {
         if (n % 8 === 0)
           update((attempt ? "Rewriting" : "Writing") + " · " + n + " tokens");
       },
     );
-    correction = issueWith(answer.text, run);
+    correction = issueWith(answer.text, run, turns.at(-1));
     if (!correction)
       return { text: answer.text, seconds: (performance.now() - start) / 1000 };
   }

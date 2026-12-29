@@ -35,6 +35,11 @@ async function verify(page, base) {
   const errors = [];
   const site = new URL(base).origin;
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("requestfailed", (req) => {
+    const url = new URL(req.url());
+    if (url.protocol.startsWith("http"))
+      errors.push("Network error on " + url.hostname);
+  });
   page.on("request", (req) => {
     const url = new URL(req.url());
     if (req.method() !== "GET" || req.postData())
@@ -59,6 +64,9 @@ async function verify(page, base) {
     page,
     "Can I return my green boots? They are a size too big.",
   );
+  assert.match(first, /boots/i);
+  assert.match(first, /condition|state|worn|used/i);
+  assert.doesNotMatch(first, /photos?|eligible|approved/i);
   assert.equal(downloads, 1);
   assert.equal(await page.innerText("#decision-state"), "Draft allowed");
   assert.equal(await page.innerText("#ai-status"), "Ready");
@@ -103,6 +111,19 @@ async function verify(page, base) {
   console.log(
     "Spanish reply from saved weights opened for review. No additional model download.",
   );
+  await page.click("#try-ai");
+  await page.context().setOffline(true);
+  const stock = await send(page, "Do you have these trousers in a size XL?");
+  assert.match(stock, /no access|cannot|don['’]t have|can['’]t|unable/i);
+  assert.doesNotMatch(stock, /in stock|sold out/i);
+  await page.click("#clear-chat");
+  const terms = await send(
+    page,
+    "Can I send back cowboy boots with no original box?",
+  );
+  assert.match(terms, /check|verify|confirm|policy|unsure|not sure/i);
+  assert.doesNotMatch(terms, /allowed|allows|not required|you can send/i);
+  assert.equal(downloads, 1);
   assert.deepEqual(errors, []);
 }
 

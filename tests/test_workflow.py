@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from drafts import return_details
 from workflow import (
     Store,
     TicketConflict,
@@ -24,6 +25,13 @@ class WorkflowTests(unittest.TestCase):
             "sender_email": "alex@example.com",
             "message": "I would like to return ORD-1001.",
         }
+
+    def test_return_details_across_messages(self):
+        self.assertEqual(return_details("Can I return my blue coat?"), (True, False))
+        self.assertEqual(return_details("The item is still sealed."), (False, True))
+        self.assertEqual(
+            return_details("Quiero devolver la camisa.\nEstá sin usar."), (True, True)
+        )
 
     def test_partial_order_number(self):
         ticket = dict(self.ticket, message="Please return ORD-10012.")

@@ -46,7 +46,7 @@ def tracking_update(order, language, message=""):
     return text + f"Your tracking reference is {tracking}."
 
 
-def return_instructions(reference, language, message=""):
+def return_details(message):
     text = fold(message)
     item = re.search(
         (
@@ -63,6 +63,11 @@ def return_instructions(reference, language, message=""):
         ),
         text,
     )
+    return bool(item), bool(condition)
+
+
+def return_instructions(reference, language, message=""):
+    item, condition = return_details(message)
     if language == "es":
         intro = f"El pedido {reference} sigue dentro del plazo de devolución. "
         if item and condition:

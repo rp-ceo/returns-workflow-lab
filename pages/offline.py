@@ -40,12 +40,11 @@ def bundle():
         '<link rel="stylesheet" href="./style.css" />',
         "<style>" + read(OUTPUT / "style.css") + "</style>",
     )
-    for name, content_type in (
-        ("icon.svg", "image/svg+xml"),
-        ("returns-triage.json", "application/json"),
-    ):
-        uri = "data:" + content_type + ";base64," + encode((OUTPUT / name).read_bytes())
-        html = html.replace('href="./' + name + '"', 'href="' + uri + '"')
+    workflow = encode((OUTPUT / "returns-triage.json").read_bytes())
+    html = html.replace(
+        'href="./returns-triage.json"',
+        f'href="data:application/json;base64,{workflow}"',
+    )
     licenses = ["LICENSE", "python/LICENSE.txt", "python/PYTHON-LICENSE.txt"]
     terms = "\n\n".join(escape(read(OUTPUT / name)) for name in licenses)
     html = html.replace(
