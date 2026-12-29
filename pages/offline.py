@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from build import build, OUTPUT, PAGES
+from build import add_chat, build, OUTPUT, PAGES
 
 
 def encode(data):
@@ -86,5 +86,6 @@ def bundle():
 
 
 if __name__ == "__main__":
-    build()
+    build(chat=False)
     bundle()
+    add_chat()

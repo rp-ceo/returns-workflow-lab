@@ -82,7 +82,9 @@ function renderActions(run) {
     ? "On hold"
     : decided
       ? "Saved version"
-      : "Editable template";
+      : edits.get(selectedId)?.generated
+        ? "AI draft · check before approval"
+        : "Editable template";
   let hint = {
     draft_ready: "Saves your decision. Nothing is sent.",
     needs_review: held

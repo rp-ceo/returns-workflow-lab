@@ -1,6 +1,7 @@
 """Build an isolated browser demo from a clean set of fictional tickets."""
 
 import hashlib
+from html import escape
 import json
 from pathlib import Path
 import shutil
@@ -66,7 +67,45 @@ def seed():
     (OUTPUT / "initial.json").write_text(json.dumps(state), encoding="utf-8")
 
 
-def build():
+def add_chat():
+    target = OUTPUT / "ai"
+    shutil.copytree(PAGES / "ai", target, ignore=shutil.ignore_patterns("*.html"))
+    modules = ROOT / "node_modules/@wllama"
+    for name, asset in {
+        "wllama.js": "wllama/esm/index.min.js",
+        "wllama.wasm": "wllama/esm/wasm/wllama.wasm",
+        "compat.wasm": "wllama-compat/wasm/wllama.wasm",
+        "LICENSE.txt": "wllama/LICENCE",
+    }.items():
+        shutil.copyfile(modules / asset, target / name)
+
+    options = []
+    for reference, order in load_data()[1].items():
+        status = order["status"].replace("_", " ").capitalize()
+        label = f"{reference} · {status} · €{order['total_eur']}"
+        options.append(
+            f'<option value="{escape(reference)}" data-sender="{escape(order["customer_email"])}">'
+            f"{escape(label)}</option>"
+        )
+    view = (PAGES / "ai/view.html").read_text(encoding="utf-8")
+    view = view.replace("{{orders}}", "\n".join(options))
+    index = OUTPUT / "index.html"
+    html = index.read_text(encoding="utf-8")
+    html = html.replace(
+        "</head>",
+        '<link rel="stylesheet" href="./ai/style.css" />'
+        '<script type="module" src="./ai/chat.mjs"></script></head>',
+    )
+    html = html.replace(
+        '<div class="merchant">',
+        '<div class="merchant"><button class="nav-item" data-view="live" '
+        'id="try-ai">Try live AI</button>',
+    )
+    section = '<section id="queue-view">'
+    index.write_text(html.replace(section, view + section), encoding="utf-8")
+
+
+def build(*, chat=True):
     OUTPUT.parent.mkdir(exist_ok=True)
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
@@ -126,6 +165,8 @@ def build():
         '<script src="./app.js" defer></script>',
     )
     (OUTPUT / "index.html").write_text(html, encoding="utf-8")
+    if chat:
+        add_chat()
 
 
 if __name__ == "__main__":

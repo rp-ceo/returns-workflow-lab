@@ -44,7 +44,13 @@ The comparison measures each complete workflow. It cannot isolate the model from
 
 The [classifier](../intent.py) represents words with distinct three- and four-character fragments. Inverse document frequency gives uncommon fragments more weight. The top cosine match must score at least 0.40 and lead the next category by 0.09. For concerns the cutoffs are 0.48 and 0.10. These are engineering choices. Similarity scores and a model’s self-rating do not measure the probability of a correct decision.
 
-The two [80-message](../data/qwen.json) and [32-message](../data/qwen-holdout.json) recordings contain structured predictions from Qwen2.5 1.5B through a local Ollama service. Both runs produced a valid structure for every request. The recordings include hashes of the input messages and extraction instructions, the model identifier and sampling settings. The site replays the results without downloading model weights or making model calls.
+The two [80-message](../data/qwen.json) and [32-message](../data/qwen-holdout.json) recordings contain structured predictions from Qwen2.5 1.5B through a local Ollama service. Both runs produced a valid structure for every request. The recordings include hashes of the input messages and extraction instructions, the model identifier and sampling settings. Opening Verification reads the saved results without loading a model.
+
+## Live browser replies
+
+The [browser test](../pages/live.cjs) loads the published site in a clean Chrome session. It checks that no model download starts before opt-in, generates an English reply, disables networking and adds a damage report. The previous draft must stay out of the approval queue. After a reload it generates a Spanish reply using the saved model and checks that the inbox receives that text for editing. Both messages and order records are fictional.
+
+This checks the integration. It provides no estimate of the language model’s accuracy. Human review is still required, especially for claims about delivery, account access or money.
 
 ## Reproduce the results
 

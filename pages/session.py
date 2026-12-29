@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from operations import Operations
-from workflow import Store, TicketConflict, load_tickets
+from workflow import Store, TicketConflict, load_tickets, process_ticket
 
 
 def open_session():
@@ -19,6 +19,8 @@ def handle(path, body, store, ops):
         return ops.preview(body.get("limit"))
     if body.get("mode") != "demo":
         raise ValueError("Only offline classification is available here.")
+    if path == "/api/check-ticket":
+        return process_ticket(body.get("ticket"))
     if path == "/api/case":
         return ops.get(body)
     if path == "/api/followup":
