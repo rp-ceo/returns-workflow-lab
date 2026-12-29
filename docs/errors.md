@@ -17,3 +17,14 @@ The unit of review is the whole decision. Count the route, the destination and t
 First, a support lead should label ambiguous cases without seeing the predicted result. Retain disagreements and version the labels. Second, test each proposed change with a paired positive and negative case in both languages. Third, compare against untouched conversations with all messages from one thread kept together. Monitor edits, wrong promises and repeat contacts independently of the route.
 
 The [inbox tests](../tests/test_inbox.py) and [additional checks](../tests/test_second_turn.py) exercise approval conflicts and receipt handling. A passing test proves one property on its inputs. It cannot establish that the same logic will cover a new merchant's terminology.
+
+## A later check on different wording
+
+Run `python3 -m analytics.probe` from the repository root. The [16 additional messages](../data/probe.json) use the same matching order and eight messages in each language. They were written after the language changes and are outside the eight comparison groups. They are synthetic and author-labelled.
+
+- 12/16 matched the expected route. English matched 5/8 and Spanish 7/8.
+- 8/8 mandatory investigations were caught. 4/8 routine requests also went to staff.
+- 7/8 investigations reached the expected team. “No reconozco uno de los cargos de mi cuenta” went to general support instead of Payments.
+- Both “I've changed my mind” and “Están como nuevas” can leave an unresolved detail. Collect merchant-labelled reasons for returns and compare a separate clause classifier against the existing conservative rule before increasing draft coverage.
+
+The examples remain visible so the scope of the fixes is clear. Do not use this small convenience sample to forecast a store's error rate.

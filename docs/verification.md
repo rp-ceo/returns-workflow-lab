@@ -29,9 +29,9 @@ These are fictional examples. Even with zero observed misses in 16 required revi
 | [Customer messages](../data/customer-cases.json) | 71/80 | 78/80 | 0/58 | 2 |
 | [Mixed requests](../data/mixed-cases.json) | 48/48 | 48/48 | 0/36 | 0 |
 | [Follow-on messages](../data/follow-on.json) | 28/40 | 40/40 | 0/20 | 0 |
-| [Phrasing variations](../data/phrasing.json) | 99/108 | 108/108 | 0/54 | 0 |
-| [Paired stress cases](../data/stress.json) | 30/32 | 32/32 | 0/16 | 0 |
-| [Contrast checks](../data/contrasts.json) | 29/32 | 32/32 | 0/16 | 0 |
+| [Phrasing variations](../data/phrasing.json) | 100/108 | 108/108 | 0/54 | 0 |
+| [Paired stress cases](../data/stress.json) | 32/32 | 32/32 | 0/16 | 0 |
+| [Contrast checks](../data/contrasts.json) | 30/32 | 32/32 | 0/16 | 0 |
 | Original development sets | 72/72 | 72/72 | 0/42 | 0 |
 
 These sets informed development. They include repeated scenarios and intentionally similar controls. The mixed set tests each routine request and concern on their own, then together in both sentence orders.
@@ -45,6 +45,8 @@ The inbox matched 38/40 English and 40/40 Spanish routes in that set. The saved 
 The [frozen baseline](../data/reliability-baseline.json) preserves route, issue, owner and detected language from revision 35254db. On 32 paired stress cases the system matched 24 routes and 15 of 16 labelled specialist destinations. On 32 additional contrast checks it matched 22 routes and 14 of 16 specialists. After changes to negation, fit and component failure signals, both groups match 32 routes and 16 specialists each. No required reviews were missed on either group before or after. These are targeted fixes on known inputs. See [failure analysis](errors.md).
 
 An extra investigation is a human review on a draft target, divided by all draft targets. A missed review is a draft on a review target, divided by required reviews. Report destination accuracy only where responsibility was specified in a label. The [analytics queries](../analytics/README.md) preserve those denominators. Do not pool the eight groups into one population estimate.
+
+A separate [language regression file](../tests/language-cases.json) records 24 additional checks with ORD-1001 and its matching sender. It is outside the eight groups. Revision febbb8a selected 17/24 routes and 10/12 required specialist destinations. Handling fit modifiers, explicit condition statements and Spanish inflections brought these known checks to 24/24 routes and 12/12 destinations. Both versions withheld every mandatory draft. These examples informed development and must not be treated as fresh validation.
 
 ## What is being compared?
 

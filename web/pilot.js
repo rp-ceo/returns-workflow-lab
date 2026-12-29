@@ -123,7 +123,9 @@ function updateEstimate() {
     element(
       "strong",
       quantity(Math.abs(r.hours)) +
-        (r.hours < 0 ? " extra hours" : " hours freed"),
+        (r.hours < 0 ? " extra hour" : " hour") +
+        (Math.abs(r.hours) === 1 ? "" : "s") +
+        (r.hours < 0 ? "" : " freed"),
     ),
     element("span", money(r.net) + " net capacity value"),
   );
@@ -150,7 +152,9 @@ function updateEstimate() {
       ? "No positive contribution per draft. More volume cannot produce a gain at these settings."
       : "Break-even requires " +
         quantity(r.needed) +
-        " usable drafts per month." +
+        (r.needed === 1
+          ? " usable draft per month."
+          : " usable drafts per month.") +
         (r.needed > inputs.volume
           ? " Even 100% coverage falls short at this volume."
           : r.needed > r.used

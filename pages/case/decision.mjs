@@ -25,6 +25,15 @@ export const choices = [
   ["No damage", "check"],
 ];
 
+export function acknowledgement(data, reply) {
+  return (
+    reply.length <= 100 &&
+    new RegExp("^(?:" + data.thanks + ")$").test(
+      fold(reply).replace(/^[ \n.!¡,🙏👍]+|[ \n.!¡,🙏👍]+$/gu, ""),
+    )
+  );
+}
+
 export function evaluate(check, data, language, reply = "") {
   const first = prompts[language][0];
   const order = data.orders["ORD-1001"];
@@ -35,11 +44,7 @@ export function evaluate(check, data, language, reply = "") {
     message: first,
   };
   const start = check(ticket);
-  const ack =
-    reply.length <= 100 &&
-    new RegExp("^(?:" + data.thanks + ")$").test(
-      fold(reply).replace(/^[ \n.!¡,🙏👍]+|[ \n.!¡,🙏👍]+$/gu, ""),
-    );
+  const ack = acknowledgement(data, reply);
   const turns = reply && !ack ? [first, reply] : [first];
   const run =
     turns.length > 1 ? check({ ...ticket, message: turns.join("\n") }) : start;

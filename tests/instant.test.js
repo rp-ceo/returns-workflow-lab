@@ -37,7 +37,7 @@ function chat(turns, id = "ORD-1001") {
 }
 
 test("Browser and Python agree on the order, checks and destination", () => {
-  assert.ok(cases.length >= 380);
+  assert.equal(cases.length, 462);
   for (const {
     ticket,
     route,
@@ -254,4 +254,14 @@ test("An installed browser model must pass the same checks or yield to compact g
   assert.equal(closed, 2);
   globalThis.LanguageModel.availability = () => new Promise(() => {});
   assert.equal(await browserDraft(run, turns, signal, 10), undefined);
+});
+
+test("English and Spanish variations preserve the route and responsible team", () => {
+  for (const entry of require("./language-cases.json")) {
+    const { run } = chat([entry.message]);
+    assert.equal(run.route, entry.expected_route, entry.id);
+    assert.equal(run.extraction.language, entry.language, entry.id);
+    if (entry.expected_team)
+      assert.equal(run.owner, entry.expected_team, entry.id);
+  }
 });

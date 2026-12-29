@@ -76,10 +76,10 @@ export function policy(body, catalog) {
     };
     const result = comparePolicy(catalog, proposed);
     $("val-cap-value").textContent = moneyLabel(value);
-    $("day-cap-value").textContent = days + " days";
+    $("day-cap-value").textContent = days + (days === 1 ? " day" : " days");
     $("policy-result").innerHTML = `<div class="st-ink">
   <div class="kicker">Investigation workload · same ${result.rows.length} orders</div>
-  <div class="policy-delta"><b>${result.current} ${icon("arrow")} ${result.expected}</b><span>${result.changed} route changes<br>${moneyLabel(result.value)} in affected orders</span></div>
+  <div class="policy-delta"><b>${result.current} ${icon("arrow")} ${result.expected}</b><span>${result.changed} route change${result.changed === 1 ? "" : "s"}<br>${moneyLabel(result.value)} in affected orders</span></div>
   <div class="prev-line">${result.toReview} moved to investigation · ${result.toDraft} newly eligible for drafts</div></div>
   <div class="smooth-scroll"><table class="policy-table"><thead><tr><th>Order</th><th>Delivered</th><th>Current</th><th>Proposed</th></tr></thead><tbody>${result.rows.map(({ order, before, after, age, changed }) => `<tr class="${changed ? "affected" : ""}"><th scope="row">${order.order_id}<small>${order.country} · ${moneyLabel(order.total_eur)}</small></th><td>${age === null ? "In transit" : age + " days ago"}</td><td>${describe(before)}</td><td>${changed ? icon("arrow") : ""} ${describe(after)}</td></tr>`).join("")}</tbody></table></div>
    <p class="note-text">Current · ${moneyLabel(base.manual_review_above_eur)} inclusive · ${base.return_window_days} days · ${base.supported_countries.join(", ")}. Reference date ${base.reference_date}. All orders have matching senders.</p>`;

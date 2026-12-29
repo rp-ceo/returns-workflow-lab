@@ -1,3 +1,4 @@
+import { acknowledgement } from "../case/decision.mjs";
 import { startCase } from "../case/main.mjs";
 import { checker } from "./check.mjs";
 import { browserDraft } from "./browser.mjs";
@@ -50,6 +51,7 @@ const progress = byId("model-progress");
 const note = byId("chat-progress");
 const warning = byId("chat-error");
 const conversation = [];
+const received = [];
 let current;
 let model;
 let task;
@@ -163,7 +165,9 @@ function decision(result) {
 
 function ticketFor(message) {
   const text = [...conversation, message].join("\n");
-  if (text.length > 4000)
+  if (received.length >= 41)
+    throw new Error("Start a new chat after 40 replies.");
+  if ([...received, message].join("\n").length > 4000)
     throw new Error(
       "This chat has reached the ticket limit. Start a new chat.",
     );
@@ -224,6 +228,14 @@ async function submit(event) {
     const ticket = ticketFor(message);
     pending = bubble("shopper", "You · Shopper", message);
     input.value = "";
+    if (current && acknowledgement(catalog, message)) {
+      received.push(message);
+      chatTrace = { ...chatTrace, ack: true, reply: message };
+      const response =
+        current.extraction.language === "es" ? "¡De nada!" : "You're welcome!";
+      bubble("generated", "Acknowledgement · No decision change", response);
+      return;
+    }
     const result = checkTicket(ticket);
     decision(result);
     update("Writing a reply");
@@ -256,6 +268,7 @@ async function submit(event) {
     };
     current = result;
     conversation.push(message);
+    received.push(message);
     decision(current);
   } catch (reason) {
     pending?.remove();
@@ -284,20 +297,11 @@ async function moveTicket() {
   byId("transfer-note").textContent = "Opening the workspace on this device…";
   update("Opening the inbox and checking the ticket again");
   try {
-    let result = await window.demoRequest("/api/process", {
+    const result = await window.demoRequest("/api/import-chat", {
       mode: "demo",
-      ticket: { ...ticket, message: conversation[0] },
+      ticket: { ...ticket, message: received[0] },
+      replies: received.slice(1),
     });
-    for (const [index, message] of conversation.slice(1).entries()) {
-      result = await window.demoRequest("/api/followup", {
-        mode: "demo",
-        ticket_id: ticket.ticket_id,
-        expected_attempt: result.attempt || 1,
-        expected_revision: 0,
-        event_id: ticket.ticket_id + "-" + (index + 1),
-        message,
-      });
-    }
     const useDraft =
       preview &&
       current.route === result.route &&
@@ -370,6 +374,7 @@ function clearChat() {
   current = null;
   online.checked = false;
   conversation.length = 0;
+  received.length = 0;
   input.value = "";
   log.querySelectorAll(".chat-turn").forEach((e) => e.remove());
   byId("chat-empty").hidden = false;

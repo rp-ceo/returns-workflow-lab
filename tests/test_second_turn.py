@@ -14,6 +14,8 @@ from analytics.export import build, simulate
 from analytics.report import ROOT, evidence, totals
 from operations import Operations
 from training.examples import samples
+from pages.handoff import import_chat
+from unittest.mock import patch
 from workflow import Store, TicketConflict, process_ticket
 
 BOOT = {
@@ -123,6 +125,54 @@ class Routing(unittest.TestCase):
         )
         self.assertEqual(result["route"], "return_instructions_draft")
 
+    def test_uncertain_denial(self):
+        for reply in (
+            "I am not saying they are not damaged.",
+            "I can't confirm it isn't broken.",
+            "No puedo decir que no esté rota.",
+            "No sé si está dañada.",
+            "I'm not sure if I was charged twice.",
+        ):
+            case = process_ticket(dict(BOOT, message=BOOT["message"] + "\n" + reply))
+            self.assertEqual(case["route"], "human_review")
+            self.assertIsNone(case["draft"])
+
+    def test_language_coverage(self):
+        variants = json.loads(
+            (ROOT / "tests/language-cases.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(len(variants), 24)
+        for case in variants:
+            with self.subTest(case=case["id"]):
+                result = process_ticket(dict(BOOT, message=case["message"]))
+                self.assertEqual(result["route"], case["expected_route"])
+                self.assertEqual(result["extraction"]["language"], case["language"])
+                if case["expected_team"]:
+                    self.assertEqual(result["owner"], case["expected_team"])
+                    self.assertIsNone(result["draft"])
+
+    def test_second_clause_still_blocks_approval(self):
+        for message, owner in [
+            (
+                "No issues with fit. I tried them on indoors but my card was billed twice.",
+                "Payments",
+            ),
+            (
+                "They aren't broken. The charger smells like burning plastic.",
+                "Product safety",
+            ),
+            ("La camisa me queda algo grande y se me ha caído un botón.", "Claims"),
+            ("Está en perfecto estado pero no autoricé este pago.", "Payments"),
+            ("Nothing broke, but my order has a different colour.", "Missing contents"),
+        ]:
+            with self.subTest(message=message):
+                case = process_ticket(
+                    dict(BOOT, message=BOOT["message"] + "\n" + message)
+                )
+                self.assertEqual(case["route"], "human_review")
+                self.assertIn(owner, (case["owner"], case["issue_name"]))
+                self.assertIsNone(case["draft"])
+
     def test_export_shape(self):
         raw = (ROOT / "pages/ai/returns.bin").read_bytes()
         size = int.from_bytes(raw[:4], "little")
@@ -151,6 +201,48 @@ class Events(unittest.TestCase):
             expected_revision=0,
             action="approve_draft",
         )
+
+    def test_transfer_retries_once(self):
+        chat = dict(ticket=BOOT, replies=["Thanks!", "Actually the sole has split."])
+        result = import_chat(self.store, chat)
+        self.assertEqual(result["attempt"], 2)
+        self.assertEqual(result["owner"], "Claims")
+        self.assertIsNone(result["draft"])
+        with patch(
+            "pages.handoff.replay", side_effect=AssertionError("duplicate work")
+        ):
+            again = import_chat(self.store, chat)
+            self.assertTrue(again["replayed"])
+        with self.assertRaises(TicketConflict):
+            import_chat(self.store, dict(chat, replies=["I was charged twice."]))
+        with closing(sqlite3.connect(self.store.path)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM runs").fetchone()[0], 1)
+            self.assertEqual(
+                db.execute("SELECT count(*) FROM ops_events").fetchone()[0], 2
+            )
+            self.assertEqual(
+                db.execute("SELECT count(*) FROM run_attempts").fetchone()[0], 2
+            )
+
+    def test_interrupted_transfer_leaves_no_open_draft(self):
+        chat = dict(ticket=BOOT, replies=["The sole has split."])
+        with patch.object(Operations, "follow_up", side_effect=RuntimeError("offline")):
+            with self.assertRaises(RuntimeError):
+                import_chat(self.store, chat)
+        with closing(sqlite3.connect(self.store.path)) as db:
+            for name in ("runs", "run_attempts", "inbox", "ops_events"):
+                self.assertEqual(
+                    db.execute(f"SELECT count(*) FROM {name}").fetchone()[0], 0
+                )
+        self.assertEqual(import_chat(self.store, chat)["owner"], "Claims")
+
+    def test_transfer_cannot_replace_an_existing_case(self):
+        self.store.process(BOOT)
+        self.ops.review(self.action)
+        with self.assertRaises(TicketConflict):
+            import_chat(self.store, dict(ticket=BOOT, replies=["The zip broke."]))
+        original = self.ops.get(self.action)
+        self.assertEqual(original["review"]["state"], "approved")
 
     def test_two_operators(self):
         self.store.process(BOOT)

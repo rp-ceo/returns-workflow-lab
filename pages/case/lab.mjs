@@ -453,6 +453,7 @@ function failures(body) {
    .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
    .join("")}</dl></div>
  <p class="note-text">${gains} route gains and ${losses} regressions. Missed mandatory reviews went from ${frac(...a.missed)} to ${frac(...b.missed)}. Extra investigations went from ${frac(...a.extra)} to ${frac(...b.extra)}. These cases informed the changes. They cannot estimate the next shopper’s risk.</p>
+ <div class="st-end"><div><h3>How well did the fixes travel?</h3><p>On 16 more synthetic messages outside the tuning sets, 12 routes matched. All eight required investigations were held. Four routine returns were held too, and a Spanish charge dispute went to general support instead of Payments.</p></div><div>${source("data/probe.json", "Read the 16 messages")} ${source("analytics/probe.py", "Reproduce the check")}</div></div>
  <div class="st-end"><div><h3>Before changing the rules again</h3><p>Freeze the current decisions, have reviewers label new messages independently, then rerun both versions. Check safety, assignment and language before counting extra drafts.</p></div>${action("evaluation", "Compare methods")}</div>`;
   function select(i) {
     const [set, key, name, state, kind, effect, cause, plan] = cases[i];

@@ -154,9 +154,25 @@ async function verify(page, url) {
   await page.fill("#shopper-text", "I want to return my boots.");
   await click("#chat-send");
   await page.waitForSelector(".generated");
+  await page.fill("#shopper-text", "Thank you!");
+  await click("#chat-send");
+  await page.waitForSelector("#chat-log .generated:nth-last-child(1)");
+  assert.match(await text("#chat-log"), /No decision change/);
   await click("#chat-trace");
   await page.waitForSelector("#st-log");
+  assert.match(await text(".trace-top"), /V1/);
   assert.match(await text(".st-heading"), /Free chat/i);
+  await enter("playground");
+  await page.fill("#shopper-text", "The sole has split.");
+  await click("#chat-send");
+  await page.waitForFunction(
+    () =>
+      document.getElementById("decision-issue").textContent === "Damaged item",
+  );
+  await click("#chat-inbox");
+  await page.waitForSelector("#queue-view.reading");
+  assert.match(await text("#case-meta"), /Attempt 2/);
+  assert.equal(await page.isVisible("#approve-draft"), false);
   console.log(
     "Interactive decisions, trace, approvals, evaluation, impact, policy and source passed.",
   );

@@ -35,3 +35,7 @@ A per-ticket lock serialises work within one process. A crash or a second proces
 ## Optional paths
 
 The [draft gateway](../gateway/README.md) is a separate server deployment and is disabled in the default build. Browser-native language models can help when available. A larger opt-in local writer requires a substantial download. Saved Qwen extracts are confined to the evaluation. The [pilot](pilot.md) defines what must be in place before real data or external actions could be considered.
+
+## Moving a conversation into the inbox
+
+The browser passes the original ticket and replies to one worker operation. The [transfer](../pages/handoff.py) replays those events into an isolated store and inserts the completed history in a single SQLite transaction. A failed replay leaves no intermediate approvable draft. A repeated transfer with the same ticket and content returns the saved case. Reusing the identifier for different content conflicts. This import is internal to the demo worker. It adds no public endpoint.

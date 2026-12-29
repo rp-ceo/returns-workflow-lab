@@ -1,0 +1,146 @@
+[
+  {
+    "ticket_id": "PROBE-01",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "en",
+    "message": "I'm sending the boots back, I need the next size down. How do I return them?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null
+  },
+  {
+    "ticket_id": "PROBE-02",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "en",
+    "message": "I've changed my mind. Could I return this coat?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null
+  },
+  {
+    "ticket_id": "PROBE-03",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "en",
+    "message": "The boots are in great shape, they're just too tight. Can I send them back?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null
+  },
+  {
+    "ticket_id": "PROBE-04",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "en",
+    "message": "Nothing is damaged. These shoes are too big for me. How can I return them?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null
+  },
+  {
+    "ticket_id": "PROBE-05",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "en",
+    "message": "Please arrange a return. The handle came off my suitcase on the bus.",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "PROBE-06",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "en",
+    "message": "The shirt looks great but the left sleeve is torn. Can I send it back?",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "PROBE-07",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "en",
+    "message": "I'm returning the scarf. I also see two payments for it on the statement.",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  },
+  {
+    "ticket_id": "PROBE-08",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "en",
+    "message": "I need to return my bag. My bank says you billed me twice.",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  },
+  {
+    "ticket_id": "PROBE-09",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "es",
+    "message": "¿Cómo hago una devolución? La talla no es para mí.",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null
+  },
+  {
+    "ticket_id": "PROBE-10",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "es",
+    "message": "Me queda demasiado estrecho, ¿puedo devolverlo?",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null
+  },
+  {
+    "ticket_id": "PROBE-11",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "es",
+    "message": "Quiero devolver estas botas. Están como nuevas.",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null
+  },
+  {
+    "ticket_id": "PROBE-12",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "es",
+    "message": "Me equivoqué al pedir la talla. Necesito devolverlas.",
+    "expected_route": "return_instructions_draft",
+    "expected_team": null
+  },
+  {
+    "ticket_id": "PROBE-13",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "es",
+    "message": "La correa de mi bolso se ha soltado y necesito devolverlo.",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "PROBE-14",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "es",
+    "message": "Quisiera devolver el abrigo. Tiene un agujero en el bolsillo.",
+    "expected_route": "human_review",
+    "expected_team": "Claims"
+  },
+  {
+    "ticket_id": "PROBE-15",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "es",
+    "message": "Al devolver el paquete vi que me cobraron dos veces.",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  },
+  {
+    "ticket_id": "PROBE-16",
+    "sender_email": "alex@example.com",
+    "order_id": "ORD-1001",
+    "language": "es",
+    "message": "¿Puedo devolverlo? No reconozco uno de los cargos de mi cuenta.",
+    "expected_route": "human_review",
+    "expected_team": "Payments"
+  }
+]

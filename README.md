@@ -1,88 +1,107 @@
-# ReturnOps
+# Second Turn
 
-**[Try live AI](https://rp-ceo.github.io/returns-workflow-lab/#live)** · [Open the inbox](https://rp-ceo.github.io/returns-workflow-lab/#inbox) · [Test results](docs/verification.md) · [Pilot design](docs/pilot.md) · [n8n workflow](automation/n8n/README.md)
+**AI Decision Systems & Reliability** · A bilingual returns assistant for support teams.
 
-A shopper asks to return a pair of shoes. Then they mention the sole has split. Should the store still send the standard return instructions?
+**When should AI step aside?** A shopper wants to return their boots. The store can prepare a reply. Then the shopper mentions a split sole. Second Turn blocks the original draft, sends the case to Claims and shows the operator which detail changed the decision.
 
-ReturnOps helps a support operator decide when a reply is ready to review and when a specialist needs to investigate. It reads English and Spanish requests, checks fictional order records and revisits the decision after each reply. A human approves every draft. No messages, labels or refunds go out.
+[Try the demo](https://rp-ceo.github.io/returns-workflow-lab/#live) · [Open the workspace](https://rp-ceo.github.io/returns-workflow-lab/#inbox) · [Evaluation](docs/verification.md) · [Architecture](docs/architecture.md) · [Pilot design](docs/pilot.md)
 
-![A shopper mentions a split sole in a follow-up. The browser model responds and the case moves to Claims.](docs/live-chat.jpg)
+![Second Turn with a €79 order, the shopper’s first message and four ways to change the decision](docs/second-turn.jpg)
 
-## Write as a shopper
+## One sentence can change the decision
 
-[Open the chat](https://rp-ceo.github.io/returns-workflow-lab/#live) and write in English or Spanish. Try “Can I return my green boots?” Then add “Actually the sole has split.” The second message changes the case from a routine draft to a claims review.
+Try the same order with three different follow-ups. Use **See decision trace** to inspect the signals, skipped checks and version history. Use **Try your own case** to start from a different message in English or Spanish. Use fictional details only.
 
-The chat works without an account, installation, API key or inference server. A [small returns model](training/README.md) runs in your browser. Its weights are under 170 KB. It handles a limited set of store questions and can repeat itself or misunderstand unfamiliar wording. Messages stay in the tab. Use fictional details only.
+| Shopper's next message | Current action | Reason |
+| --- | --- | --- |
+| “I haven't worn them.” | Prepare a new draft for approval | The order still meets the policy. |
+| “Actually, the sole has split.” | Stop and assign Claims | A reported fault needs investigation. |
+| “Me han cobrado dos veces.” | Stop and assign Payments | A charge dispute takes priority over the return. |
 
-The reply label shows which model wrote each draft. If the browser already has a language model ready, it can help with wording. Under **How the model works**, you can also choose to download [Liquid AI’s LFM2.5 1.2B](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF) and run it with [wllama](https://github.com/ngxson/wllama). This optional download is about 745 MB and requires a separate click. **Remove saved model** clears the cached weights.
+The name comes from that second message. The project started as a returns inbox. One early version offered ordinary return instructions for a jacket even though the customer also reported paying twice. That failure changed the design. Each decision now has to account for a second concern and remain valid when a new message arrives.
 
-## Try the inbox
+![A reply in the live playground and the checks behind its routing decision](docs/live-chat.jpg)
 
-![ReturnOps inbox showing a shoe return, its closest matching example and the order checks behind a suggested reply](docs/operations-workspace.jpg)
+## How it works
 
-1. Choose **Follow a return**. Add the missing order number, then report the damage in the same conversation. The original draft becomes unavailable.
-2. Enter a note, mark the investigation reviewed and check the warehouse receipt. The simulated scan confirms the store received the shoes. A review alone cannot confirm receipt.
-3. Choose **New ticket** and enter your own fictional request. Try “I want to return the lamp. It smells like burning plastic.” Reverse the sentences and check whether both versions land in review.
-4. Open **Verification** to compare decisions with rules alone, the inbox classifier and a recorded local language model. **Test a policy** previews a different review threshold. **Pilot** estimates staff time under assumptions you can change.
+1. A phrase matcher handles direct requests. A lightweight text classifier compares unfamiliar wording with labelled examples using IDF-weighted character fragments and cosine similarity. A separate pass looks for payment, damage, safety and other concerns.
+2. [Store rules](docs/policy.md) check a consistent order reference, sender and order record. For returns, they check delivery, country, age and value. High-risk evidence can stop this path before lookup.
+3. A [compact neural writer](training/README.md) proposes English or Spanish wording in the browser. The exported model is 168,475 bytes. A token tagger finds potential products. A GRU writes a draft from a constrained set of facts. An unsafe or incomplete reply can be withheld.
+4. A person decides whether to edit, approve, investigate or hold. New evidence can invalidate an earlier draft. A warehouse receipt is a separate event. The prototype never sends a customer email, moves money or creates a shipping label.
 
-The [inbox](https://rp-ceo.github.io/returns-workflow-lab/#inbox) starts with 15 examples. Opening it loads Python and SQLite in a browser worker. Reloading clears the chat and any inbox edits.
+JavaScript handles immediate decisions. A Pyodide worker runs the Python workflow and SQLite inbox on demand. Reloading clears the browser session. The local Python application persists decisions and uses a separate fictional order service on loopback. [See the execution paths](docs/architecture.md).
 
-For a copy that works without a connection, open **Workflow → Download offline demo**. Save the [standalone HTML file](https://rp-ceo.github.io/returns-workflow-lab/ReturnOps.html) and open it in Chrome. It includes the compact model, inbox, Python runtime and fictional data.
+## What the comparison showed
 
-## How it decides
+All messages, policies and orders are synthetic. Scores below measure **exact route matches**. The model column replays saved Qwen2.5 1.5B extractions through the application checks. No Qwen call is made when viewing the results.
 
-- **Read the conversation.** Phrase rules identify direct requests. A nearest-neighbour classifier compares less familiar wording with labelled examples. A separate pass looks for evidence of faults, disputed charges and other problems, even when the shopper also asks for an ordinary return.
-- **Check the order.** Code checks the supplied reference, email match, delivery status, country, age and order value where applicable. The fictional store allows 30 days for returns. An order above €150 requires review. The policy clock is fixed for repeatable results.
-- **Prepare the next step.** A template asks for missing information or drafts a return or tracking reply. Conflicting records, unsupported actions and unresolved risks go to an operator with the evidence and next step.
-- **Keep the decision current.** Each change checks the processing attempt and review revision. A held draft needs an explicit release. A material customer reply invalidates the old approval. A second submission of the same event reuses its receipt.
-
-The live chat uses a [JavaScript policy check](pages/ai/check.mjs) with [rules and data exported from Python](pages/catalog.py). This lets the shopper type before the inbox loads. When you move a conversation to the inbox, the [Python workflow](workflow.py) checks it again. Only a matching, draftable decision can carry the generated text into the editor. A held case moves without a draft.
-
-**Verification** separately compares saved Qwen2.5 predictions against the inbox classifier. Those scores measure routing decisions. Draft quality needs separate review.
-
-## What the tests show
-
-| Synthetic set | Rules only | Inbox classifier | Local Qwen with checks |
+| Set | Rules | Rules + classifier | Checked Qwen replay |
 | --- | ---: | ---: | ---: |
-| 80 regression cases | 71/80 | 78/80 | 75/80 |
-| 32 cases set aside until the first evaluation | 24/32 | 30/32 | 30/32 |
+| Original holdout, now known | 24/32 | 30/32 | 30/32 |
+| Customer-style regression | 71/80 | 78/80 | 75/80 |
 
-These are exact matches to the expected **route**. On the 32 held-out messages, the inbox classifier sent two routine requests to review and kept all 16 required investigations out of the draft queue. Qwen also sent two extra cases to review. The two approaches disagreed on which English request to hold. The sample is too small to estimate a real merchant’s error rate.
+On the original holdout, unnecessary investigations fell from **8/16** routine messages with rules to **2/16** with the classifier. All three methods caught **16/16** mandatory investigations. Qwen misread a shirt that was too small. The classifier struggled with a courier question. Both held a Spanish request about a phone case. The small classifier is the starting point for a shadow pilot.
+
+On a [separate 16-message check](data/probe.json) the classifier matched 12 routes. It held all eight risky cases but sent one payment dispute to general support. The [failure analysis](docs/errors.md) also covers negation, specialist errors and disagreements between labels and store policy. Route quality, reply quality and commercial impact need separate evidence.
+
+[Reproduce the comparison](docs/verification.md) · [Inspect ten SQL queries and sample outputs](analytics/README.md)
+
+## The operator workflow
+
+![Second Turn operator inbox with the latest customer message, investigation owner and decision controls](docs/operations-workspace.jpg)
+
+- Choose **Follow a return**. Add the missing order number, approve the resulting draft and then report damage. The previous approval no longer applies.
+- Record an investigation note, mark the review complete and check the simulated warehouse receipt. These are separate steps.
+- Submit a fictional ticket under **New ticket**. Try reversing the order of a routine request and a concern. Inspect the destination, search the queue or preview a different value threshold.
+- The [HTTP examples](docs/api.md) reproduce a stale approval. The [n8n workflow](automation/n8n/README.md) exercises two dispatch destinations and retries. An optional owner-triggered [GitHub workflow](.github/workflows/demo.yml) can publish a review issue for a fixed synthetic fixture.
+
+## What would make this worth deploying?
+
+In one **illustrative scenario** 600 usable drafts save four minutes each. Thirty extra follow-ups take ten minutes each. That leaves 35 hours of capacity. At €24 per hour, after €140 of assumed operating cost, its value is €700 per month. More rework can make the result negative. No merchant savings have been measured.
+
+Start with [moderated tasks](research/protocol.md) for 3–5 operators. In a [proposed pilot](docs/pilot.md), compare all staff time per assigned order, seven-day repeat contacts, wrong destinations, missed reviews and verified outcomes. Include unused drafts and follow-up work.
 
 ## Run locally
 
-Python 3.9 or later with SQLite is enough for the local desk. Use `py -3` in place of `python3` on Windows.
+The operator desk needs Python 3.9+ with SQLite. On Windows replace `python3` with `py -3`.
 
 ```sh
 python3 launch_demo.py
 ```
 
-Open [the local inbox](http://127.0.0.1:8765/) and load the sample queue. The local version stores changes under `runtime/` and looks up fictional orders through a separate loopback HTTP service. Stop it with Ctrl+C.
+Open [the local desk](http://127.0.0.1:8765/). Data is saved under `runtime/`. Stop with Ctrl+C. Keep this unauthenticated application on loopback.
 
-```sh
-python3 -m unittest discover -s tests
-python3 evaluate.py --suite customer --compare --require-safe
-python3 evaluate.py --suite holdout --recording data/qwen-holdout.json --require-safe
-python3 run_case.py --ticket DEMO-005 --mode demo
-```
-
-To test the interface and build the web version with Live AI, use Node.js 24 and Python.
+For the full case study, including the browser writer, use Node.js 24, npm and Python. The first build downloads locked dependencies and checksum-verified Pyodide files. It needs internet access and curl. Visitors need no key or installation.
 
 ```sh
 npm ci --ignore-scripts
-npm test
 python3 pages/offline.py
 python3 -m http.server 8080 --bind 127.0.0.1 --directory runtime/site
 ```
 
-Open [Live AI on localhost](http://127.0.0.1:8080/#live). The build checks pinned Pyodide files and copies the locked wllama runtime. The compact model ships with the site. Only the larger model requires a separate download. The standalone demo is `runtime/site/ReturnOps.html`.
+Open [the local case study](http://127.0.0.1:8080/#live). For offline use, open `runtime/site/Second-Turn.html` directly in Chrome. The original `ReturnOps.html` download name remains available for existing links. The hosted release and a local checkout may differ.
 
-## Boundaries
+## Check the work
 
-The [optional draft service](gateway/README.md) runs separately from GitHub Pages. It supports GPT-5.4 mini for opt-in chats and switches back to the device model if a request fails or a draft fails its checks. The public demo has no service configured.
+```sh
+python3 -m unittest discover -s tests
+npm test
+python3 -m analytics.report
+python3 -m analytics.probe
+python3 -m analytics.export --demo --out runtime/scripted
+python3 run_case.py --ticket DEMO-005 --mode demo
+```
 
-The optional local OpenAI adapter needs explicit opt-in and a separate key. It can incur charges and sends message text to the provider. It is off by default. The public site, automated tests and n8n example need no API key. A separate owner-triggered GitHub workflow can publish a review issue for an unchanged fictional fixture.
+[Continuous checks](.github/workflows/checks.yml) include browser tests. [Evaluation instructions](docs/verification.md) explain how to replay saved predictions and use a local Ollama model. The n8n CLI test requires a separate local installation.
 
-The email check only compares strings. There is no authenticated shopper or operator, live shop, warehouse connection or helpdesk. The [pilot plan](docs/pilot.md) covers the controls and measurements needed before introducing real data.
+## Boundaries and optional models
 
-[ReturnOps license](LICENSE) · [Model license](pages/ai/LFM-LICENSE.txt) · [wllama license](https://rp-ceo.github.io/returns-workflow-lab/ai/LICENSE.txt)
+The store has six fictional orders. Email matching is a consistency check. Staff and shoppers are unauthenticated. No live merchant, warehouse or helpdesk is connected. The language coverage is narrow. Some routine messages trigger extra reviews and the compact writer can repeat familiar phrasing.
+
+A browser model already installed on the device may help with wording. [Liquid AI's LFM2.5 1.2B](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF) via [wllama](https://github.com/ngxson/wllama) is an optional download of about 745 MB. The [hosted draft gateway](gateway/README.md) and local OpenAI extractor require separate configuration, can incur charges and are off by default. The normal path needs neither.
+
+## Authorship and licences
+
+I designed the product, defined its decision policies and evaluation criteria, analysed failures and drove the iterations. I used Codex extensively for implementation, testing and debugging.
+
+Roman Petrov · [MIT](LICENSE) · [Geist](assets/geist-LICENSE.txt) · [Geist Mono](assets/geist-mono-LICENSE.txt) · [Optional model terms](pages/ai/LFM-LICENSE.txt) · [Third-party notices](docs/credits.md)

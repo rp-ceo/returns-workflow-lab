@@ -58,6 +58,7 @@ RETURN = (
     r"send\s+(?:(?:it|this|them|ord-\d+|(?:this|my|the) (?:item|order|parcel))\s+)?back",
     r"(?:enviar|mandar)(?:lo|la)? de vuelta",
     r"return|wrong size|(?:does not|doesn't) fit|devolver|devolucion|no me queda",
+    r"(?:como|donde|cuando) (?:l[oa]s? )?devuelv[oa]",
 )
 TRACK = (
     r"where (?:exactly|roughly|about) (?:is|are) (?:my|the|our) (?:package|delivery|order|parcel)|"
@@ -143,8 +144,8 @@ DAMAGE = (
         r"(?:does not|doesn't|won't|will not) (?:work|turn on|switch on)|no (?:funciona|"
         r"enciende)"
     ),
-    r"(?:se (?:ha )?(?:cayo|caido|desprendio|desprendido)) (?:la |el |un |una )?"
-    + PART_ES,
+    r"(?:se (?:me |le |les |nos )?(?:ha |han )?(?:cayo|caido|cayeron|desprendio|desprendido)) "
+    r"(?:la |el |un |una |los |las )?" + PART_ES,
     r"(?:a |the )?(?:tear|rip|scratch) (?:in|on|across)|rasgad\w*|aranazo\w*|desgarr\w*",
 )
 PAYMENT = (
@@ -525,7 +526,7 @@ def match_intents(message):
 
 UNRECOGNISED = (
     r"(?:unauthori[zs]ed|fraud\w*|did not authori[zs]e|didn't authori[zs]e|"
-    r"never authori[zs]ed|no (?:he )?autoriz\w*|sin (?:mi )?autorizacion|"
+    r"never authori[zs]ed|no (?:he |hemos )?(?:autoriz\w*|autorice)|sin (?:mi )?autorizacion|"
     r"no reconozco (?:el|este) (?:pago|cargo))",
     r"(?:do not|don't|cannot|can't|never) (?:recogni[sz]e|remember|"
     r"approve\w*)\b.{0,35}\b(?:payment|transaction|charge|debit|purchase)",
@@ -594,14 +595,16 @@ ROUTINE = words(
     r"has it ship\w*|expected delivery|fecha de entrega|delivery date|me llega|"
     r"has .* arrived|my (?:parcel|order) is late|pedido .* retraso|"
     r"too (?:long|big|small|narrow|wide|large|short|tight|loose)|fit\w*|wrong size|size is wrong|"
-    r"me (?:van?|quedan?|vienen?) (?:muy |demasiado )?(?:grandes?|enormes?|pequen\w*|mal|bien|"
+    r"me (?:van?|quedan?|vienen?) (?:muy |demasiado |algo |un poco |bastante )?(?:grandes?|enormes?|pequen\w*|mal|bien|"
     r"(?:larg|cort|anch|estrech|apretad|suelt)[oa]s?)|talla|"
     r"me aprietan?|demasiado (?:grandes?|pequen[oa]s?|(?:cort|larg|anch|estrech)[oa]s?)|"
     r"(?:ordered|picked|bought) (?:a |an )?(?:small|medium|large|xl|size [0-9]+)|"
     r"bunch\w* up|waist|a little short|loose at|centimetros|cintura|"
     r"not my (?:colour|color|style|size)|don't like|no me (?:convence|gusta)|"
     r"(?:un)?worn|(?:no )?(?:l[ao]s? )?(?:he |han )?usad[oa]s?|unopened|unused|sealed|original packaging|still in .*packaging|"
-    r"sin usar|sin estrenar|precintad\w*|embalaje original|en buen estado|"
+    r"sin usar|sin estrenar|precintad\w*|embalaje original|en (?:buen|perfecto) estado|"
+    r"(?:tried|try) (?:it |them |these |the [a-z]+ )?on(?: indoors| at home)?$|"
+    r"(?:ordered|chose|picked|bought) (?:a |one |two )?sizes? (?:up|down)(?: by accident)?$|"
     r"etiqueta (?:sigue )?(?:puesta|pegada|original)|tags? (?:(?:is|are) )?(?:still )?(?:on|attached)|"
     r"still new|never (?:wore|used|opened)|days (?:do i have|left)|time (?:do )?i have left|return window|plazo de devolucion|"
     r"(?:cuanto tiempo|cuantos dias) (?:tengo|me quedan?)|"
@@ -628,7 +631,7 @@ REASSURANCE = words(
     r"no (?:me )?(?:han |he |habian )?(?:cobrado|cobraron|facturado) dos veces|"
     r"(?:hasn't|haven't|didn't|not) (?:ever )?(?:split|cracked|snapped|torn)|"
     r"(?:not|isn't) (?:for me|my style|my thing)|no (?:esta|vino|llego) danad\w*|"
-    r"(?:nothing|not|isn't|wasn't|was not|is not|no)\b.{0,20}\b(?:wrong|defective|"
+    r"(?:nothing|not|isn't|aren't|wasn't|weren't|was not|is not|no)\b.{0,20}\b(?:wrong|defective|broke|"
     r"damaged|broken|charged twice|billed twice|faulty|roto|rota|duplicado)|"
     r"(?:don't|do not|no longer) (?:want|need) (?:a |an )?(?:refund|exchange)|"
     r"(?:payment|pago) (?:went through|was successful|correcto)|"
@@ -649,7 +652,18 @@ OWNERSHIP = words(
 )
 
 
+UNCERTAIN_RISK = words(
+    r"(?:not sure|unsure|not saying|not certain|(?:can't|cannot) (?:confirm|tell|say)|"
+    r"don't know|no (?:se (?:si|como|que)|estoy segur[oa]|puedo (?:confirmar|decir)))"
+    r"\b[^.!?;\n]{0,48}\b(?:damag\w*|broken|fault\w*|split|charg\w*|billed|pay\w*|"
+    r"rot[oa]s?|danad\w*|defect\w*|cobr\w*|pago\w*|cargo\w*)"
+)
+
+
 def extra_detail(message):
+    doubtful = UNCERTAIN_RISK.search(fold(message))
+    if doubtful:
+        return doubtful.group()
     parts = [
         part.strip(" \t¿¡:'\"")
         for part in DETAILS.split(message)

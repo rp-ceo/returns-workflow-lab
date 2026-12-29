@@ -190,7 +190,8 @@ export function story({ catalog, check, warm }) {
     if (locked) return;
     locked = true;
     const saved = run;
-    const id = "ST-" + crypto.randomUUID().slice(0, 12).toUpperCase();
+    const id = (saved.ticketId ||=
+      "ST-" + crypto.randomUUID().slice(0, 12).toUpperCase());
     const original = button.innerHTML;
     button.disabled = true;
     button.textContent = "Opening inbox…";
@@ -200,26 +201,18 @@ export function story({ catalog, check, warm }) {
     ];
     controls.forEach((el) => (el.disabled = true));
     try {
-      let result = await window.demoRequest("/api/process", {
+      const result = await window.demoRequest("/api/import-chat", {
         mode: "demo",
         ticket: { ...saved.start.ticket, ticket_id: id },
+        replies: saved.reply ? [saved.reply] : [],
       });
-      if (saved.reply) {
-        result = await window.demoRequest("/api/followup", {
-          mode: "demo",
-          ticket_id: id,
-          expected_revision: 0,
-          expected_attempt: 1,
-          event_id: crypto.randomUUID(),
-          message: saved.reply,
-        });
-      }
       const same =
         result.route === saved.run.route &&
         result.owner === saved.run.owner &&
         result.issue_name === saved.run.issue_name;
       if (
         same &&
+        !result.replayed &&
         result.draft &&
         saved.preview &&
         result.order?.order_id === saved.run.order?.order_id

@@ -84,11 +84,14 @@ def case_study(html):
         "automation/n8n/returns-triage.json",
         "gateway/draft.mjs",
         "pages/worker.js",
+        "pages/handoff.py",
         "pages/ai/model.mjs",
         "analytics/export.py",
         "analytics/report.py",
         "analytics/README.md",
         "analytics/schema.sql",
+        "analytics/probe.py",
+        "data/probe.json",
         "evaluate.py",
         "drafts.py",
         "data/policy.json",
@@ -260,6 +263,7 @@ def build(*, chat=True):
         "data/policy.json",
     ]
     bundle = {name: (ROOT / name).read_text(encoding="utf-8") for name in files}
+    bundle["handoff.py"] = (PAGES / "handoff.py").read_text(encoding="utf-8")
     bundle["session.py"] = (PAGES / "session.py").read_text(encoding="utf-8")
     (OUTPUT / "engine.json").write_text(json.dumps(bundle), encoding="utf-8")
     for path in [

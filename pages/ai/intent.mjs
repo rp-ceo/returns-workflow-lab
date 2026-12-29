@@ -153,6 +153,7 @@ export function reader(data) {
   }
 
   function details(message) {
+    if (rules.UNCERTAIN_RISK.test(fold(message))) return true;
     const parts = message
       .split(rules.DETAILS)
       .map((value) => value.replace(/^[ \t¿¡:'"]+|[ \t¿¡:'"]+$/g, ""))

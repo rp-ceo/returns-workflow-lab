@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from drafts import return_details
+from handoff import import_chat
 from operations import Operations
 from workflow import Store, TicketConflict, load_tickets, process_ticket
 
@@ -20,6 +21,8 @@ def handle(path, body, store, ops):
         return ops.preview(body.get("limit"))
     if body.get("mode") != "demo":
         raise ValueError("Only offline classification is available here.")
+    if path == "/api/import-chat":
+        return import_chat(store, body)
     if path == "/api/check-ticket":
         result = process_ticket(body.get("ticket"))
         if result["route"] == "return_instructions_draft":

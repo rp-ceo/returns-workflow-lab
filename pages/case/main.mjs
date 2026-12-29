@@ -165,7 +165,21 @@ export function startCase({ catalog, check, warm }) {
     updating = true;
     if (localViews[next] || next === "live")
       setView(localViews[next] || "live");
+    const moveFocus =
+      Boolean(selected) && document.activeElement?.closest(".study,.app-shell");
     display(next);
+    if (moveFocus) {
+      const target =
+        next === "live"
+          ? $("st-intro")
+          : body.hidden
+            ? document.querySelector(".app-shell main")
+            : body;
+      if (target) {
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    }
     updating = false;
     window.scrollTo(0, 0);
   }

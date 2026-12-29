@@ -69,6 +69,17 @@ test("A courtesy reply keeps the previous version", () => {
     2,
   );
 });
+test("Uncertain denials keep the case out of draft approval", () => {
+  for (const text of [
+    "I am not saying they are not damaged.",
+    "I can't confirm it isn't broken.",
+    "No puedo decir que no esté rota.",
+    "I'm not sure if I was charged twice.",
+  ]) {
+    assert.equal(evaluate(check, data, "en", text).run.route, "human_review");
+  }
+});
+
 test("A denial applies to its own clause", () => {
   const plain = [
     "It's not damaged, just too big.",
