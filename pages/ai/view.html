@@ -79,7 +79,11 @@
         </button>
         <button class="button" type="button" id="chat-stop" hidden>Stop</button>
       </div>
-      <div class="chat-fine">
+      <label id="hosted-option" class="chat-fine" hidden>
+        <input id="use-hosted" type="checkbox" autocomplete="off" />
+        Share this chat with OpenAI to draft with GPT-5.4 mini
+      </label>
+      <div class="chat-fine" id="chat-privacy">
         Fictional orders only. Your messages stay in this tab.
       </div>
     </form>
@@ -115,10 +119,10 @@
       </div>
     </div>
     <div class="chat-note">
-      <strong>Runs on this device</strong>
+      <strong>Store checks run on this device</strong>
       <p>
-        The model covers returns, payment issues and deliveries. Nothing is
-        sent, refunded or booked.
+        The model covers returns, payment issues and deliveries. It cannot email
+        a customer, issue a refund or book a pickup.
       </p>
       <details>
         <summary>How the model works</summary>

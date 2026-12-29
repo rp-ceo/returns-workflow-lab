@@ -79,6 +79,8 @@ Open [Live AI on localhost](http://127.0.0.1:8080/#live). The build checks pinne
 
 ## Boundaries
 
+The [optional draft service](gateway/README.md) runs separately from GitHub Pages. It supports GPT-5.4 mini for opt-in chats and switches back to the device model if a request fails or a draft fails its checks. The public demo has no service configured.
+
 The optional local OpenAI adapter needs explicit opt-in and a separate key. It can incur charges and sends message text to the provider. It is off by default. The public site, automated tests and n8n example need no API key. A separate owner-triggered GitHub workflow can publish a review issue for an unchanged fictional fixture.
 
 The email check only compares strings. There is no authenticated shopper or operator, live shop, warehouse connection or helpdesk. The [pilot plan](docs/pilot.md) covers the controls and measurements needed before introducing real data.

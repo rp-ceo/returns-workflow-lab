@@ -2,9 +2,10 @@
   "name": "returnops",
   "private": true,
   "scripts": {
+    "build:gateway": "node gateway/build.mjs",
     "test": "node --test tests/*.test.js",
-    "format": "prettier --write web pages/ai pages/*.js pages/*.cjs .github package.json tests/*.test.js",
-    "format:check": "prettier --check web pages/ai pages/*.js pages/*.cjs .github package.json tests/*.test.js"
+    "format": "prettier --write web pages/ai gateway/*.mjs pages/*.js pages/*.cjs .github package.json tests/*.test.js",
+    "format:check": "prettier --check web pages/ai gateway/*.mjs pages/*.js pages/*.cjs .github package.json tests/*.test.js"
   },
   "devDependencies": {
     "@wllama/wllama": "4.1.0",
