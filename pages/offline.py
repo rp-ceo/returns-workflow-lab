@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from build import add_chat, build, OUTPUT, PAGES
+from build import build, OUTPUT, PAGES
 
 
 def encode(data):
@@ -40,6 +40,15 @@ def bundle():
         '<link rel="stylesheet" href="./style.css" />',
         "<style>" + read(OUTPUT / "style.css") + "</style>",
     )
+    html = html.replace(
+        '<link rel="stylesheet" href="./ai/style.css" />',
+        "<style>" + read(OUTPUT / "ai/style.css") + "</style>",
+    )
+    chat = read(OUTPUT / "ai/chat.js").replace("</script", r"<\/script")
+    html = html.replace(
+        '<script type="module" src="./ai/chat.js"></script>',
+        '<script type="module">' + chat + "</script>",
+    )
     workflow = encode((OUTPUT / "returns-triage.json").read_bytes())
     html = html.replace(
         'href="./returns-triage.json"',
@@ -58,7 +67,7 @@ def bundle():
     scripts = re.compile(r'<script src="\./([a-z]+\.js)" defer></script>')
     files = {
         "./" + name: encode((OUTPUT / name).read_bytes())
-        for name in ("initial.json", "evaluation.json")
+        for name in ("initial.json", "evaluation.json", "ai/returns.bin")
     }
     files["worker"] = packed_worker()
     tags = [
@@ -79,12 +88,11 @@ def bundle():
     )
     index = OUTPUT / "index.html"
     section = '<section id="workflow-view" hidden>'
-    link = '<a class="text-button" href="./ReturnOps.html" download="ReturnOps.html">Download offline demo · 10 MB</a>'
+    link = '<a class="text-button" href="./ReturnOps.html" download="ReturnOps.html">Download offline demo · 11 MB</a>'
     index.write_text(read(index).replace(section, section + link), encoding="utf-8")
     print(target)
 
 
 if __name__ == "__main__":
-    build(chat=False)
+    build()
     bundle()
-    add_chat()

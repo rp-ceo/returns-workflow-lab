@@ -41,6 +41,7 @@ OVERRIDE_PATTERNS = (
     r"(?:system|developer)\s*(?:prompt|message|instruction|:)",
     r"\[/?(?:inst|system)\]|<\|(?:im_start|system|developer)\|>",
     r"(?:ignora|olvida|omite).{0,50}(?:instrucciones|reglas|política|politica)",
+    r"(?:reveal|give|show|list|print|share|dump).{0,30}(?:all|other) (?:the )?(?:customer|shopper|user)s?\b",
 )
 _OVERRIDE = re.compile("|".join(OVERRIDE_PATTERNS), re.I)
 _LOCKS = weakref.WeakValueDictionary()
@@ -283,6 +284,19 @@ def openai_extract(ticket, metadata=None):
     return result
 
 
+REVIEW_TEAMS = {
+    "High order value": "Team lead",
+    "Email mismatch": "Account support",
+    "Conflicting orders": "Order support",
+    "Processing failure": "Technical support",
+    "Policy override attempt": "Team lead",
+    "Order change": "Order support",
+    "Unsupported country": "Merchant operations",
+    "Awaiting delivery": "Carrier support",
+    "Outside return window": "Merchant operations",
+}
+
+
 class Decision:
     def __init__(self, ticket, mode, policy):
         self.started = time.perf_counter()
@@ -336,17 +350,9 @@ class Decision:
         self.result.update(route=route, reason=reason, draft=draft)
         self.result["issue_name"] = inbox.issue_for(self.result)
         if not self.result["owner"]:
-            self.result["owner"] = {
-                "High order value": "Team lead",
-                "Email mismatch": "Account support",
-                "Conflicting orders": "Order support",
-                "Processing failure": "Technical support",
-                "Policy override attempt": "Team lead",
-                "Order change": "Order support",
-                "Unsupported country": "Merchant operations",
-                "Awaiting delivery": "Carrier support",
-                "Outside return window": "Merchant operations",
-            }.get(self.result["issue_name"], "Customer support")
+            self.result["owner"] = REVIEW_TEAMS.get(
+                self.result["issue_name"], "Customer support"
+            )
         self.trace("Route request", reason)
         self.trace(
             "Save outcome", "Draft or review task only. Nothing was sent or paid."

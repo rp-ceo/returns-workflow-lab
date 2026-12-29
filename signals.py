@@ -52,6 +52,8 @@ def first(text, patterns, *, check_negation=True):
 
 
 RETURN = (
+    r"(?:send|post|mail|ship)\s+(?:back (?:my|these|the|this|those|a|an)\s+\w+|"
+    r"(?:my|these|the|this|those|a|an)(?:\s+\w+){1,4}\s+back)",
     r"(?:envio|enviamos|debo enviar) (?:\w+ )?de vuelta",
     r"send\s+(?:(?:it|this|them|ord-\d+|(?:this|my|the) (?:item|order|parcel))\s+)?back",
     r"(?:enviar|mandar)(?:lo|la)? de vuelta",
@@ -335,6 +337,7 @@ ACCOUNT = (
     ),
 )
 WITHDRAW = (
+    r"(?:do not|don't) (?:go ahead|do that|proceed|start it|process it)",
     r"(?:never mind|nevermind|olvidalo|dejalo)\b",
     (
         r"(?:do not|don't|no longer) (?:want |start |need |process )?(?:a |the |my |"
@@ -346,7 +349,7 @@ WITHDRAW = (
     ),
     (
         r"(?:decided|decide|want|rather|prefer|going|like) to keep|i'll keep|let me keep|"
-        r"(?:changed my mind|never mind|nevermind)\s*$"
+        r"(?:changed my mind|never mind|nevermind)[.!?\s]*$"
     ),
     (
         r"(?:anular|deshacer|parar|revocar)(?:lo|la)?|cancelar(?:la| la devolucion)|"
@@ -372,11 +375,14 @@ SPECIAL = {
     ),
     "Refund or exchange": (
         r"refunds?|reembolsos?|chargeback|money back|exchange\w*|swap|cambio|cambiar\w*|abono",
+        r"(?:devol\w*|devuelv\w*|recuper\w*) (?:mi|el) (?:dinero|importe)|"
+        r"(?:never|haven't|have not|didn't|did not) (?:received?|got|get) (?:any |my |the )?(?:money|refund)\b",
     ),
     "Existing return": (
         (
             r"(?:tried to return|requested a return|return started)|where(?: is|'s) (?:my |"
-            r"the )?return|donde esta (?:mi |la )?devolucion|etiqueta|return (?:label|status|"
+            r"the )?return|donde esta (?:mi |la )?devolucion|"
+            r"etiqueta(?! (?:sigue )?(?:puesta|pegada|original|de (?:precio|la prenda))\b)|return (?:label|status|"
             r"tracking)|label|status of (?:my |the )?return"
         ),
         (
@@ -384,7 +390,10 @@ SPECIAL = {
             r"returned|shipped)|ya (?:lo |la )?(?:devolvi|envie)"
         ),
     ),
-    "Pickup request": (r"pick[ -]?up|collection appointment|recogida|recoger",),
+    "Pickup request": (
+        r"pick[ -]?up|collection appointment|recogida|recoger",
+        r"(?:driver|courier|mensajero|repartidor)\b.{0,60}\b(?:didn't show|never came|no vino|no ha venido)",
+    ),
     "Store enquiry": (
         (
             r"(?:nearest|closest) (?:shop|store|branch)|store hours|opening hours|"
@@ -496,6 +505,23 @@ def match_intents(message):
     return matches
 
 
+UNRECOGNISED = (
+    r"(?:unauthori[zs]ed|fraud\w*|did not authori[zs]e|didn't authori[zs]e|"
+    r"never authori[zs]ed|no (?:he )?autoriz\w*|sin (?:mi )?autorizacion|"
+    r"no reconozco (?:el|este) (?:pago|cargo))",
+    r"(?:do not|don't|cannot|can't|never) (?:recogni[sz]e|remember|"
+    r"approve\w*)\b.{0,35}\b(?:payment|transaction|charge|debit|purchase)",
+    r"no reconozco\b.{0,30}\b(?:operacion|transaccion|cargo|pago)",
+)
+MISSING_EMAIL = re.compile(
+    r"(?:never|did not|didn't|haven't|have not) (?:received?|got|get) (?:a |the |any |"
+    r"my )?(?:invoice|email|receipt|reply|response|refund|money|reimbursement)\b"
+)
+STOP_RETURN = words(
+    r"cancel\w*|withdraw|revoke|undo|stop|no longer|ya no|anular|deshacer"
+)
+
+
 def inspect_request(message, matches):
     text = fold(message)
     flags = []
@@ -505,53 +531,17 @@ def inspect_request(message, matches):
             flags.append(flag(issue, evidence))
 
     add("Product safety", first(text, HAZARD))
-    add(
-        "Payment issue",
-        first(
-            text,
-            (
-                (
-                    r"(?:unauthori[zs]ed|fraud\w*|did not authori[zs]e|didn't authori[zs]e|"
-                    r"never authori[zs]ed|no (?:he )?autoriz\w*|sin (?:mi )?autorizacion|"
-                    r"no reconozco (?:el|este) (?:pago|cargo))"
-                ),
-            ),
-            check_negation=False,
-        ),
-    )
-    add(
-        "Payment issue",
-        first(
-            text,
-            (
-                (
-                    r"(?:do not|don't|cannot|can't|never) (?:recogni[sz]e|remember|"
-                    r"approve\w*)\b.{0,35}\b(?:payment|transaction|charge|debit|purchase)"
-                ),
-                r"no reconozco\b.{0,30}\b(?:operacion|transaccion|cargo|pago)",
-            ),
-            check_negation=False,
-        ),
-    )
+    add("Payment issue", first(text, UNRECOGNISED, check_negation=False))
     add("Payment issue", matches.get("payment_problem"))
     add("Account verification", first(text, ACCOUNT, check_negation=False))
     add("Missing contents", first(text, CONTENTS, check_negation=False))
-    shipping = re.sub(
-        (
-            r"(?:never|did not|didn't|haven't) (?:received?|got|get) (?:a |the |"
-            r"my )?(?:invoice|email|receipt|reply|response)"
-        ),
-        "",
-        text,
-    )
+    shipping = MISSING_EMAIL.sub("", text)
     add("Delivery dispute", first(shipping, NON_DELIVERY, check_negation=False))
     if not any(f.issue == "Product safety" for f in flags):
         add("Damaged item", matches.get("damaged_item"))
     add("Order change", first(text, CHANGE))
     withdrawal = first(text, WITHDRAW, check_negation=False)
-    explicit = words(
-        r"cancel\w*|withdraw|revoke|undo|stop|no longer|ya no|anular|deshacer"
-    ).search(withdrawal)
+    explicit = STOP_RETURN.search(withdrawal)
     if (
         "return_request" in matches
         or explicit
@@ -583,14 +573,18 @@ ROUTINE = words(
     r"not my (?:colour|color|style|size)|don't like|no me (?:convence|gusta)|"
     r"(?:un)?worn|unopened|unused|sealed|original packaging|still in .*packaging|"
     r"sin usar|sin estrenar|precintad\w*|embalaje original|en buen estado|"
+    r"etiqueta (?:sigue )?(?:puesta|pegada|original)|tags? (?:(?:is|are) )?(?:still )?(?:on|attached)|"
+    r"still new|never (?:wore|used|opened)|days (?:do i have|left)|time (?:do )?i have left|return window|plazo de devolucion|"
+    r"(?:cuanto tiempo|cuantos dias) (?:tengo|me quedan?)|"
     r"perfect condition|good condition|brand new|undamaged"
 )
 CONVERSATION = words(
     r"(?:thank\w*|gracias) (?:you )?(?:for|por) (?:the|your|tu|la) (?:help|ayuda)|"
-    r"thank\w*|gracias|hi|hey|hello|ok|okay|yes|yep|no|please|pls|por favor|hola|"
+    r"no se como(?: hacerlo)?|thank\w*|gracias|hi|hey|hello|ok|okay|yes|yep|no|please|pls|por favor|hola|"
     r"buenas?|buenos|dias|tardes|oye|dear|team|help|sorry|sorry about that|"
     r"what (?:do|should|can) i do|wht do i do|how (?:do|can) i do (?:it|that)|se puede|como lo hago|que hago|"
-    r"can you help(?: me)?|me puedes ayudar|me ayud\w*|any news|any update\w*|thanks a lot|thank you"
+    r"can you help(?: me)?|me puedes ayudar|me ayud\w*|any news|any update\w*|thanks a lot|thank you|"
+    r"como puedo hacerlo"
 )
 REFERENCE_DETAIL = words(
     r"(?:order|confirmation|reference|numero|pedido|confirmacion) (?:number|email|reference)|"

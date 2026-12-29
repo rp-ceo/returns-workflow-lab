@@ -111,6 +111,7 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome)"
           curl --fail --silent --show-error --retry 3 https://rp-ceo.github.io/returns-workflow-lab/ReturnOps.html -o "$RUNNER_TEMP/ReturnOps.html"
           node pages/smoke.cjs "file://$RUNNER_TEMP/ReturnOps.html"
+          node pages/live.cjs "file://$RUNNER_TEMP/ReturnOps.html"
       - name: Generate replies on the public site and repeat with networking disabled
         run: |
           export NODE_PATH="$RUNNER_TEMP/node_modules"

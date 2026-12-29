@@ -1,6 +1,6 @@
 # ReturnOps
 
-**[Try live AI](https://rp-ceo.github.io/returns-workflow-lab/#live)** · [Open the inbox](https://rp-ceo.github.io/returns-workflow-lab/) · [Test results](docs/verification.md) · [Pilot design](docs/pilot.md) · [n8n workflow](automation/n8n/README.md)
+**[Try live AI](https://rp-ceo.github.io/returns-workflow-lab/#live)** · [Open the inbox](https://rp-ceo.github.io/returns-workflow-lab/#inbox) · [Test results](docs/verification.md) · [Pilot design](docs/pilot.md) · [n8n workflow](automation/n8n/README.md)
 
 A shopper asks to return a pair of shoes. Then they mention the sole has split. Should the store still send the standard return instructions?
 
@@ -10,11 +10,11 @@ ReturnOps helps a support operator decide when a reply is ready to review and wh
 
 ## Write as a shopper
 
-Open [Live AI](https://rp-ceo.github.io/returns-workflow-lab/#live), choose a fictional order and type a message in English or Spanish. Select **Load & send**. Try asking to return a pair of boots, then mention a split sole. Watch the decision change from a draft to a claims review.
+[Open the chat](https://rp-ceo.github.io/returns-workflow-lab/#live) and write in English or Spanish. Try “Can I return my green boots?” Then add “Actually the sole has split.” The second message changes the case from a routine draft to a claims review.
 
-The first load downloads about 745 MB, including [Liquid AI’s LFM2.5 1.2B Instruct](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF) from Hugging Face. [wllama](https://github.com/ngxson/wllama) runs it on the browser’s CPU. No sign-in, installation, API key or cloud inference is required. A desktop browser with free memory works best. The inbox opens without downloading the model.
+The chat works without an account, installation, API key or inference server. A [small returns model](training/README.md) runs in your browser. Its weights are under 170 KB. It handles a limited set of store questions and can repeat itself or misunderstand unfamiliar wording. Messages stay in the tab. Use fictional details only.
 
-The browser saves verified model weights when storage permits. **Model and storage → Remove saved model** clears that file. Messages stay in the tab. Reloading clears the conversation and any inbox edits.
+The reply label shows which model wrote each draft. If the browser already has a language model ready, it can help with wording. Under **How the model works**, you can also choose to download [Liquid AI’s LFM2.5 1.2B](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF) and run it with [wllama](https://github.com/ngxson/wllama). This optional download is about 745 MB and requires a separate click. **Remove saved model** clears the cached weights.
 
 ## Try the inbox
 
@@ -25,9 +25,9 @@ The browser saves verified model weights when storage permits. **Model and stora
 3. Choose **New ticket** and enter your own fictional request. Try “I want to return the lamp. It smells like burning plastic.” Reverse the sentences and check whether both versions land in review.
 4. Open **Verification** to compare decisions with rules alone, the inbox classifier and a recorded local language model. **Test a policy** previews a different review threshold. **Pilot** estimates staff time under assumptions you can change.
 
-The public site needs no account. It loads 15 prepared cases and runs Python and SQLite in a browser worker for new requests. Reloading clears your changes. Use fictional data only.
+The [inbox](https://rp-ceo.github.io/returns-workflow-lab/#inbox) starts with 15 examples. Opening it loads Python and SQLite in a browser worker. Reloading clears the chat and any inbox edits.
 
-For a copy that works without a connection, open **Workflow → Download offline demo**. Save the [standalone HTML file](https://rp-ceo.github.io/returns-workflow-lab/ReturnOps.html) and open it in Chrome. It includes the inbox, Python runtime and fictional data. Live generation is available on the web version.
+For a copy that works without a connection, open **Workflow → Download offline demo**. Save the [standalone HTML file](https://rp-ceo.github.io/returns-workflow-lab/ReturnOps.html) and open it in Chrome. It includes the compact model, inbox, Python runtime and fictional data.
 
 ## How it decides
 
@@ -36,9 +36,9 @@ For a copy that works without a connection, open **Workflow → Download offline
 - **Prepare the next step.** A template asks for missing information or drafts a return or tracking reply. Conflicting records, unsupported actions and unresolved risks go to an operator with the evidence and next step.
 - **Keep the decision current.** Each change checks the processing attempt and review revision. A held draft needs an explicit release. A material customer reply invalidates the old approval. A second submission of the same event reuses its receipt.
 
-In **Live AI**, the [same Python workflow](workflow.py) checks each customer turn. The [browser model](pages/ai/model.mjs) drafts a reply using the conversation and the [decision context](pages/ai/reply.mjs). Generated text can miss details or invent facts. Wording checks can trigger one rewrite or withhold a draft. They cannot guarantee accuracy. A draft can move to the inbox for human editing only if the policy checks allow it. When a case needs investigation, only the customer messages move across.
+The live chat uses a [JavaScript policy check](pages/ai/check.mjs) with [rules and data exported from Python](pages/catalog.py). This lets the shopper type before the inbox loads. When you move a conversation to the inbox, the [Python workflow](workflow.py) checks it again. Only a matching, draftable decision can carry the generated text into the editor. A held case moves without a draft.
 
-**Verification** separately compares saved Qwen2.5 predictions against the inbox classifier. Those scores measure routing decisions. They do not measure the accuracy of live LFM replies.
+**Verification** separately compares saved Qwen2.5 predictions against the inbox classifier. Those scores measure routing decisions. Draft quality needs separate review.
 
 ## What the tests show
 
@@ -75,7 +75,7 @@ python3 pages/offline.py
 python3 -m http.server 8080 --bind 127.0.0.1 --directory runtime/site
 ```
 
-Open [Live AI on localhost](http://127.0.0.1:8080/#live). The build checks pinned Pyodide files and copies the locked wllama runtime. The model is fetched only after a visitor opts in. The standalone inbox is `runtime/site/ReturnOps.html`.
+Open [Live AI on localhost](http://127.0.0.1:8080/#live). The build checks pinned Pyodide files and copies the locked wllama runtime. The compact model ships with the site. Only the larger model requires a separate download. The standalone demo is `runtime/site/ReturnOps.html`.
 
 ## Boundaries
 

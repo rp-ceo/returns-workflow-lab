@@ -1,6 +1,30 @@
-import { clearModel, generate, hasModel, loadModel } from "./model.mjs";
+import { checker } from "./check.mjs";
+import { browserDraft } from "./browser.mjs";
+import { decoder } from "./decoder.mjs";
+import { writeDraft } from "./compose.mjs";
 import { issueWith, prompt } from "./reply.mjs";
 
+const checkTicket = checker(JSON.parse(byId("chat-catalog").textContent));
+let compact;
+async function prepare() {
+  const read = window.offlineDesk?.read || fetch;
+  const pending = window.chatDownload;
+  window.chatDownload = null;
+  const response = (await pending) || (await read("./ai/returns.bin"));
+  if (!response.ok)
+    throw new Error("Could not load the draft model. Retry to reconnect.");
+  return decoder(await response.arrayBuffer());
+}
+
+function warm() {
+  if (!compact) {
+    compact = prepare();
+    compact.catch(() => {
+      compact = null;
+    });
+  }
+  return compact;
+}
 const input = byId("shopper-text");
 const order = byId("ai-order");
 const log = byId("chat-log");
@@ -10,7 +34,7 @@ const reset = byId("clear-chat");
 const open = byId("chat-inbox");
 const remove = byId("remove-model");
 const status = byId("ai-status");
-const info = byId("model-info");
+const large = byId("load-large");
 const progress = byId("model-progress");
 const note = byId("chat-progress");
 const warning = byId("chat-error");
@@ -33,32 +57,24 @@ function controls() {
   remove.hidden = !cached;
   remove.disabled = busy;
   open.disabled = busy;
+  if (transferring) open.textContent = "Checking in Inbox…";
   input.readOnly = transferring || Boolean(task?.message);
   for (const choice of byId("chat-examples").children)
     choice.disabled = input.readOnly;
-  send.textContent = model
-    ? "Send"
+  send.disabled = !typed || busy;
+  large.disabled = busy;
+  large.textContent = model
+    ? "Use the compact model"
     : cached
-      ? typed
-        ? "Send"
-        : "Start AI"
-      : typed
-        ? "Load & send"
-        : "Load model";
-  send.disabled = Boolean(model) && !typed;
-  const fresh = !model && !cached;
-  info.hidden = busy || Boolean(model);
-  info.textContent = fresh
-    ? "First load ≈ 745 MB. You can use the inbox while it downloads."
-    : "The model is saved on this device.";
-  status.textContent = model
-    ? "Ready"
-    : busy
-      ? "Starting"
-      : cached
-        ? "Saved"
-        : "On device";
-  status.classList.toggle("ready", Boolean(model));
+      ? "Start saved LFM2.5"
+      : "Load LFM2.5 · 745 MB";
+  byId("engine-name").textContent = model ? "LFM2.5 · 1.2B" : "Local AI";
+  status.textContent = transferring
+    ? "Opening inbox"
+    : task
+      ? "Working"
+      : "Ready";
+  status.classList.toggle("ready", !busy);
   if (!busy) note.hidden = progress.hidden = true;
 }
 
@@ -141,8 +157,16 @@ function ticketFor(message) {
 }
 
 async function reply(run, turns, signal) {
+  const decode = await warm();
+  signal.throwIfAborted();
+  const text = writeDraft(decode, run, turns);
+  if (!model) {
+    const native = await browserDraft(run, turns, signal);
+    if (native) return { text: native, name: "Browser AI" };
+    return text ? { text, name: "Returns model" } : null;
+  }
+  const { generate } = await import("./model.mjs");
   let correction = "";
-  const start = performance.now();
   for (let attempt = 0; attempt < 2; attempt++) {
     update(attempt ? "Checking a new draft" : "Writing on this device");
     const answer = await generate(
@@ -155,48 +179,28 @@ async function reply(run, turns, signal) {
       },
     );
     correction = issueWith(answer.text, run, turns.at(-1));
-    if (!correction)
-      return { text: answer.text, seconds: (performance.now() - start) / 1000 };
+    if (!correction) return { text: answer.text, name: "LFM2.5" };
   }
-  return null;
+  return text ? { text, name: "Returns model" } : null;
 }
 
 async function submit(event) {
   event.preventDefault();
   if (task || transferring) return;
   const message = input.value.trim();
-  if (!message && model) return;
+  if (!message) return;
   const abort = new AbortController();
   task = { abort, message };
   controls();
   error("");
   let pending;
   try {
-    let result;
-    if (message) {
-      const ticket = ticketFor(message);
-      pending = bubble("shopper", "You · Shopper", message);
-      input.value = "";
-      update("Checking order and policy");
-      result = await window.demoRequest("/api/check-ticket", {
-        mode: "demo",
-        ticket,
-      });
-      result.policy = state.policy;
-      abort.signal.throwIfAborted();
-      decision(result);
-    }
-    if (!model) {
-      const engine = await loadModel(abort.signal, update);
-      model = engine.model;
-      cached = engine.cached;
-      byId("cache-state").hidden = Boolean(cached);
-      if (!cached)
-        byId("cache-state").textContent =
-          "The browser could not save the model. Reloading will require a new download.";
-      controls();
-    }
-    if (!message) return;
+    const ticket = ticketFor(message);
+    pending = bubble("shopper", "You · Shopper", message);
+    input.value = "";
+    const result = checkTicket(ticket);
+    decision(result);
+    update("Writing a reply");
     const answer = await reply(
       result,
       [...conversation, message],
@@ -205,7 +209,7 @@ async function submit(event) {
     abort.signal.throwIfAborted();
     if (answer) {
       result.preview = answer.text;
-      const label = `AI draft · LFM2.5 · ${answer.seconds.toFixed(1)}s`;
+      const label = "AI draft · " + answer.name;
       bubble("generated", label, answer.text);
     } else {
       bubble(
@@ -222,7 +226,6 @@ async function submit(event) {
     if (message) input.value = message;
     byId("chat-empty").hidden = Boolean(conversation.length);
     decision(current);
-    if (!model) cached = await hasModel();
     if (!abort.signal.aborted)
       error(reason.message || "Could not run the model. Retry or open Inbox.");
   } finally {
@@ -232,11 +235,18 @@ async function submit(event) {
   }
 }
 
+window.addEventListener("inbox-loading", (event) => {
+  if (transferring) byId("transfer-note").textContent = event.detail;
+});
+
 async function moveTicket() {
   if (!current || task || transferring) return;
   const { ticket, preview } = current;
   transferring = true;
+  error("");
   controls();
+  byId("transfer-note").textContent = "Opening the workspace on this device…";
+  update("Opening the inbox and checking the ticket again");
   try {
     const result = await window.demoRequest("/api/process", {
       mode: "demo",
@@ -244,6 +254,10 @@ async function moveTicket() {
     });
     const useDraft =
       preview &&
+      current.route === result.route &&
+      current.issue_name === result.issue_name &&
+      current.owner === result.owner &&
+      current.order?.order_id === result.order?.order_id &&
       !result.replayed &&
       result.draft &&
       statusOf(result) === "draft_ready";
@@ -267,6 +281,7 @@ async function moveTicket() {
     error(reason.message);
   } finally {
     transferring = false;
+    decision(current);
     controls();
   }
 }
@@ -278,7 +293,6 @@ input.onkeydown = (event) => {
     !event.shiftKey &&
     !event.isComposing &&
     !task &&
-    (model || cached) &&
     input.value.trim()
   ) {
     event.preventDefault();
@@ -321,6 +335,7 @@ remove.onclick = async () => {
   const report = byId("cache-state");
   report.hidden = false;
   try {
+    const { clearModel, hasModel } = await import("./model.mjs");
     await clearModel();
     cached = await hasModel();
     report.textContent = cached
@@ -333,12 +348,62 @@ remove.onclick = async () => {
     controls();
   }
 };
-function deepLink() {
-  if (location.hash === "#live") setView("live");
-}
-window.addEventListener("hashchange", deepLink);
-deepLink();
-hasModel().then((found) => {
-  if (!model && !task) cached = found;
+large.onclick = async () => {
+  if (task || transferring || window.offlineDesk) return;
+  const abort = new AbortController();
+  task = { abort };
   controls();
+  error("");
+  try {
+    if (model) {
+      const previous = model;
+      model = null;
+      await previous.exit();
+      return;
+    }
+    update("Starting LFM2.5");
+    const { loadModel } = await import("./model.mjs");
+    abort.signal.throwIfAborted();
+    const engine = await loadModel(abort.signal, update);
+    model = engine.model;
+    cached = engine.cached;
+    byId("cache-state").hidden = Boolean(cached);
+    if (!cached)
+      byId("cache-state").textContent =
+        "Your browser could not save the optional model.";
+  } catch (reason) {
+    if (!abort.signal.aborted)
+      error(reason.message + " The compact model is available.");
+  } finally {
+    task = null;
+    controls();
+  }
+};
+if (!window.offlineDesk) {
+  byId("large-options").hidden = false;
+  byId("large-options").parentElement.addEventListener(
+    "toggle",
+    async (event) => {
+      if (!event.target.open || task) return;
+      try {
+        const { hasModel } = await import("./model.mjs");
+        cached = await hasModel();
+        controls();
+      } catch {
+        large.disabled = true;
+      }
+    },
+  );
+}
+new ResizeObserver(() => {
+  if (conversation.length || task) log.scrollTop = log.scrollHeight;
+}).observe(log);
+if (!byId("live-view").hidden) warm();
+byId("try-ai").addEventListener("click", warm);
+window.addEventListener("hashchange", () => {
+  if (!location.hash || location.hash === "#live") {
+    setView("live");
+    warm();
+  } else if (!byId("live-view").hidden) setView("queue");
 });
+controls();

@@ -1,6 +1,7 @@
 """Build an isolated browser demo from a clean set of fictional tickets."""
 
 import base64
+import gzip
 import hashlib
 from html import escape
 import json
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from evaluate import scorecards
+from catalog import catalog
 from operations import Operations
 from workflow import Store, load_data, load_samples
 
@@ -43,6 +45,10 @@ def runtime():
         if hashlib.sha256(file.read_bytes()).hexdigest() != expected:
             raise RuntimeError(f"Checksum mismatch for {name}")
         shutil.copyfile(file, OUTPUT / "python" / name)
+        if name == "pyodide.asm.wasm":
+            (OUTPUT / "python" / "core.bin").write_bytes(
+                gzip.compress(file.read_bytes(), compresslevel=6, mtime=0)
+            )
 
 
 def seed():
@@ -70,7 +76,24 @@ def seed():
 
 def add_chat():
     target = OUTPUT / "ai"
-    shutil.copytree(PAGES / "ai", target, ignore=shutil.ignore_patterns("*.html"))
+    target.mkdir(exist_ok=True)
+    for name in ("LFM-LICENSE.txt", "style.css", "model.mjs", "returns.bin"):
+        shutil.copyfile(PAGES / "ai" / name, target / name)
+    subprocess.run(
+        [
+            str(ROOT / "node_modules/.bin/esbuild"),
+            "pages/ai/chat.mjs",
+            "--bundle",
+            "--format=esm",
+            "--target=es2022",
+            "--external:./model.mjs",
+            "--minify",
+            "--legal-comments=none",
+            "--outfile=runtime/site/ai/chat.js",
+        ],
+        cwd=ROOT,
+        check=True,
+    )
     modules = ROOT / "node_modules/@wllama"
     for name, asset in {
         "wllama.js": "wllama/esm/index.min.js",
@@ -90,12 +113,18 @@ def add_chat():
         )
     view = (PAGES / "ai/view.html").read_text(encoding="utf-8")
     view = view.replace("{{orders}}", "\n".join(options))
+    config = json.dumps(catalog(), separators=(",", ":")).replace("<", "\\u003c")
+    view += '<script id="chat-catalog" type="application/json">' + config + "</script>"
     index = OUTPUT / "index.html"
     html = index.read_text(encoding="utf-8")
     html = html.replace(
         "</head>",
+        '<script>if(!location.hash || location.hash==="#live"){'
+        'document.documentElement.classList.add("chat-first");'
+        'if(location.protocol!=="file:")window.chatDownload=fetch("./ai/returns.bin").catch(()=>null)'
+        "}</script>"
         '<link rel="stylesheet" href="./ai/style.css" />'
-        '<script type="module" src="./ai/chat.mjs"></script></head>',
+        '<script type="module" src="./ai/chat.js"></script></head>',
     )
     html = html.replace(
         '<div class="merchant">',

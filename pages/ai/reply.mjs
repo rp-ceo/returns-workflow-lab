@@ -50,22 +50,40 @@ const topics = [
 const inventory =
   /\b(stock|inventory|available in|do you (carry|sell)|in (a )?size|existencias|inventario|ten[eé]is|disponib\w*)\b/iu;
 const costs =
-  /\b(postage|shipping (cost|fee)|return (cost|fee|shipping)|free returns?|return .* for free|pay for|gastos|gratis|gratuito|coste|pagar)\b/iu;
+  /\b(postage|shipping (costs?|fees?)|returns? (costs?|fees?|shipping)|free returns?|returns?\b.{0,35}\bfree|cost to return|how much (is|does|to)|pay (for|to return)|who pays|gastos|gratis|gratuit[ao]s?|coste|cu[aá]nto (cuesta|cobr\w*)|pagar)\b/iu;
 const packaging =
   /\b(box|packaging|receipt|tags?|proof of purchase|caja|embalaje|recibo|etiqueta|ticket de compra)\b/iu;
 const missing =
-  /\b(no|without|missing|lost|cannot|don['’]t|haven['’]t|can['’]t|sin|perd\w+)\b/iu;
+  /\b(no|without|missing|lost|cannot|don['’]t|haven['’]t|can['’]t|sin|perd\w+|do i need|is .* required|necesito|es (?:necesario|obligatorio))\b/iu;
 const windowQuestion =
-  /\b(return policy|how long|how many days|return window|deadline|plazo|pol[ií]tica|cu[aá]ntos d[ií]as|cu[aá]nto tiempo)\b/iu;
+  /\b(returns? policy|how long|how many days|time (?:(?:do )?i have|left)|return window|deadline|last day|plazo|pol[ií]tica|cu[aá]ntos d[ií]as|cu[aá]nto tiempo|hasta cu[aá]ndo)\b/iu;
+
+export function questionType(run, latest) {
+  if (!topics.includes(run.issue_name)) return;
+  if (inventory.test(latest)) return "stock";
+  if (
+    /\b(?:how long|how many days)\b.{0,50}\b(?:take|process(?:ing)?)\b|\b(?:cu[aá]nto tarda|tiempo de tr[aá]mite)/iu.test(
+      latest,
+    )
+  )
+    return "processing";
+  if (costs.test(latest)) return "cost";
+  if (packaging.test(latest) && missing.test(latest))
+    return /receipt|proof|recibo|ticket de compra/i.test(latest)
+      ? "proof"
+      : "packaging";
+  if (run.policy?.return_window_days && windowQuestion.test(latest))
+    return "window";
+}
 
 function storeQuestion(run, latest) {
-  if (!topics.includes(run.issue_name)) return;
-  if (inventory.test(latest))
+  const topic = questionType(run, latest);
+  if (topic === "stock")
     return "I have no access to stock levels. I cannot check availability. I can help with existing orders and returns.";
-  if (costs.test(latest) || (packaging.test(latest) && missing.test(latest)))
+  if (["cost", "proof", "packaging", "processing"].includes(topic))
     return "We have no confirmed policy on this. We need to check that detail with our returns team before you send the item back.";
   const days = run.policy?.return_window_days;
-  if (days && windowQuestion.test(latest))
+  if (topic === "window")
     return (
       "Our usual return window is " +
       days +
@@ -232,9 +250,17 @@ export function issueWith(text, run, latest = "") {
     : [run.order?.order_id];
   let rest = text.toUpperCase();
   const days = run.policy?.return_window_days;
-  if (Number.isInteger(days))
+  const allowed = [days];
+  if (questionType(run, latest) === "window" && run.order?.delivered_at) {
+    const since =
+      (Date.parse(run.policy.reference_date) -
+        Date.parse(run.order.delivered_at)) /
+      86400000;
+    if (since >= 0 && since <= days) allowed.push(days - since);
+  }
+  for (const value of allowed.filter(Number.isInteger))
     rest = rest.replace(
-      new RegExp(`\\b${days}[ -](?:DAYS?|D[IÍ]AS?)\\b`, "gu"),
+      new RegExp(`\\b${value}[ -](?:DAYS?|D[IÍ]AS?)\\b`, "gu"),
       "",
     );
   for (const value of facts.filter(Boolean)) rest = rest.replaceAll(value, "");
