@@ -170,6 +170,7 @@ export function reader(data) {
       if (
         first(t, signals.TRACK, false) ||
         [
+          rules.APPAREL_PURCHASE,
           rules.ROUTINE,
           rules.REFERENCE_DETAIL,
           rules.REASSURANCE,

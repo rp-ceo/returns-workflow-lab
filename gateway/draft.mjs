@@ -87,7 +87,7 @@ export function draftHandler(catalog, decode, send = fetch) {
           input,
         }),
         redirect: "error",
-        signal: AbortSignal.timeout(3600),
+        signal: AbortSignal.timeout(6000),
       });
       if ([401, 402, 403, 429].includes(response.status)) {
         await env.DB.prepare(

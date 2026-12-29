@@ -15,7 +15,7 @@ def catalog():
     policy, orders = workflow.load_data()
     patterns = {}
     for name in (
-        "ORDER_PATTERN CLAUSE NEGATION SPANISH DETAILS ROUTINE CONVERSATION "
+        "ORDER_PATTERN CLAUSE NEGATION SPANISH DETAILS APPAREL_PURCHASE ROUTINE CONVERSATION "
         "REFERENCE_DETAIL REASSURANCE PART_OK OWNERSHIP MISSING_EMAIL STOP_RETURN"
     ).split():
         patterns[name] = getattr(signals, name).pattern

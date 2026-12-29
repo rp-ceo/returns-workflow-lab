@@ -88,6 +88,28 @@ test("The item can be unfamiliar and the next message can change the decision", 
   assert.match(withdrawal.text, /stop/i);
 });
 
+test("Fit questions ask about condition unless another issue needs review", () => {
+  for (const [message, question, followUp] of [
+    [
+      "I ordered green boots but they're a size too big. Can I send them back?",
+      /condition/i,
+      "I was charged twice.",
+    ],
+    [
+      "Pedí unas botas verdes pero me quedan grandes. ¿Puedo devolverlas?",
+      /estado/i,
+      "Me habéis cobrado dos veces.",
+    ],
+  ]) {
+    const first = chat([message]);
+    assert.equal(first.run.route, "return_instructions_draft");
+    assert.match(first.text, question);
+    const change = chat([message, followUp]);
+    assert.equal(change.run.issue_name, "Payment issue");
+    assert.equal(change.run.route, "human_review");
+  }
+});
+
 test("The return window differs from processing time and shipping fees", () => {
   const first = chat(["How many days do I have left to return my cap?"]);
   assert.match(first.text, /30 days/);

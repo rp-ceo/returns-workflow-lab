@@ -30,7 +30,7 @@ export function safeDraft(text, run, turns) {
   );
 }
 
-export function hostedDraft(endpoint, send = fetch, timeout = 4200) {
+export function hostedDraft(endpoint, send = fetch, timeout = 7500) {
   let available = Boolean(endpoint);
   return async (run, turns, signal) => {
     if (!available || signal.aborted || !canShare(turns)) return;
