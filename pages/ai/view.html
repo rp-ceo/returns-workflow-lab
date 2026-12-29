@@ -1,0 +1,144 @@
+<section id="live-view" aria-label="Live AI" hidden>
+  <div class="chat">
+    <header class="chat-head">
+      <div class="chat-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M5 18.5C3 16.9 2 14.9 2 12V10C2 5.8 5.3 3 10 3h4c4.7 0 8 2.8 8 7v2c0 4.8-3.5 7-8 7h-4l-5 3z"
+          />
+          <path d="M7.5 10v2m3-5v8m3-6v4m3-3v2" />
+        </svg>
+      </div>
+      <div>
+        <h2>Shopper chat</h2>
+        <div class="chat-engine">
+          Liquid LFM2.5 · 1.2B <span id="ai-status">On device</span>
+        </div>
+      </div>
+      <button id="clear-chat" class="button" type="button" hidden>
+        New chat
+      </button>
+    </header>
+    <div class="chat-order">
+      <label for="ai-order">Test order</label>
+      <select id="ai-order">
+        {{orders}}
+        <option value="" data-sender="alex@example.com">No order number</option>
+      </select>
+    </div>
+    <div
+      id="chat-log"
+      aria-label="Messages"
+      role="log"
+      aria-live="polite"
+      tabindex="0"
+    >
+      <div id="chat-empty">
+        <h3>What would you ask the store?</h3>
+        <p>Write your own message or edit an example.</p>
+        <div id="chat-examples">
+          <button type="button">Return an item</button>
+          <button type="button">Dispute a charge</button>
+          <button type="button">Try Spanish</button>
+        </div>
+      </div>
+    </div>
+    <form id="chat-form">
+      <div id="model-notice">
+        <div id="model-info">
+          First load ≈ 745 MB. Your browser can save the model.
+        </div>
+        <div id="chat-progress" role="status" hidden></div>
+        <progress
+          id="model-progress"
+          aria-label="Loading AI model"
+          max="1"
+          hidden
+        ></progress>
+      </div>
+      <div id="chat-error" role="alert" hidden></div>
+      <div class="chat-entry">
+        <textarea
+          id="shopper-text"
+          aria-label="Shopper message"
+          rows="2"
+          maxlength="800"
+          placeholder="Write in English or Spanish…"
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea>
+        <button class="button primary" id="chat-send" type="submit">
+          Load model
+        </button>
+        <button class="button" type="button" id="chat-stop" hidden>Stop</button>
+      </div>
+      <div class="chat-fine">
+        Fictional orders only. Messages stay in this tab.
+      </div>
+    </form>
+  </div>
+  <aside id="chat-case" aria-label="Case details">
+    <div class="chat-review">
+      <h2>Store decision</h2>
+      <div id="decision-empty">
+        <ol>
+          <li>
+            <strong>Check the request</strong>ReturnOps checks the message
+            against the order and store policy.
+          </li>
+          <li>
+            <strong>Write a reply</strong>LFM2.5 uses those checks to draft a
+            response to your exact question.
+          </li>
+          <li>
+            <strong>Review before acting</strong>Staff decide what to send. A
+            disputed charge goes to Payments.
+          </li>
+        </ol>
+      </div>
+      <div id="chat-decision" hidden aria-live="polite">
+        <span class="pill" id="decision-state"></span>
+        <h3 id="decision-issue"></h3>
+        <p id="decision-action"></p>
+        <div id="decision-checks"></div>
+        <button id="chat-inbox" type="button" class="button">
+          Open in Inbox →
+        </button>
+        <p id="transfer-note" class="chat-fine"></p>
+      </div>
+    </div>
+    <div class="chat-note">
+      <strong>Local generation</strong>
+      <p>AI drafts can be wrong. Nothing is sent, refunded or booked.</p>
+      <details>
+        <summary>Model and storage</summary>
+        <p>
+          <a
+            href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Liquid AI’s LFM2.5 1.2B</a
+          >
+          loads from Hugging Face and runs on your CPU using
+          <a href="./ai/LICENSE.txt" target="_blank" rel="noopener">wllama</a>.
+          <a href="./ai/LFM-LICENSE.txt" target="_blank" rel="noopener"
+            >Model license</a
+          >. A desktop browser is recommended. Refresh to clear the chat.
+        </p>
+        <button type="button" id="remove-model" class="text-button" hidden>
+          Remove saved model
+        </button>
+        <p id="cache-state" role="status" hidden></p>
+      </details>
+    </div>
+  </aside>
+</section>

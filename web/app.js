@@ -115,8 +115,17 @@ function feedback(text, error = false) {
 }
 function setView(next) {
   if (next === "queue") byId("queue-view").classList.remove("reading");
-  for (const id of ["queue", "workflow", "checks", "pilot"])
-    byId(`${id}-view`).hidden = id !== next;
+  for (const section of document.querySelectorAll(
+    'main > section[id$="-view"]',
+  ))
+    section.hidden = section.id !== `${next}-view`;
+  byId("new-request").hidden = next === "live";
+  if (byId("live-view") && (location.hash === "#live" || next === "live"))
+    history.replaceState(
+      null,
+      "",
+      next === "live" ? "#live" : location.pathname + location.search,
+    );
   document
     .querySelectorAll(".nav-item")
     .forEach((button) =>
@@ -128,6 +137,11 @@ function setView(next) {
   if (next === "checks") loadReports();
   if (next === "pilot") updateEstimate();
   const labels = {
+    live: [
+      "Live AI",
+      "Try live AI",
+      "Write as a shopper. See what the model suggests and which checks control the next step.",
+    ],
     pilot: [
       "Pilot",
       "Operations pilot",
@@ -390,6 +404,7 @@ function captureEdits() {
     edits.set(selectedId, {
       draft,
       note,
+      generated: edits.get(selectedId)?.generated,
       revision: edits.get(selectedId)?.revision ?? run.review?.revision ?? 0,
       attempt: edits.get(selectedId)?.attempt ?? run.attempt ?? 1,
     });
